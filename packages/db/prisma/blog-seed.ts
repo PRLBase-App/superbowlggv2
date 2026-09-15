@@ -724,6 +724,84 @@ This approach prevents double counting. If a quarterback's absence is already re
 
 Official regular-season injury-report procedures begin with Kickoff Weekend on September 9–14, and the league's 18-week schedule means byes, short weeks and international trips all interact with availability in ways a single report cannot capture. The live [Superbowl.gg game center](/games) carries the current schedule so a report can always be read against the right practice calendar, and our [injury report guide](/blog/nfl-injury-report-practice-game-status-explained) covers how designations map to weekly analysis in more depth.
 
-Treat the injury report as what it is: a standardized disclosure that tells you who practiced, how much, and what the club currently expects. Everything beyond that — how an absence reshapes a matchup, which backup changes the plan, whether a Limited star is truly trending toward playing — is analysis, and it should be labeled as such.`,
+    Treat the injury report as what it is: a standardized disclosure that tells you who practiced, how much, and what the club currently expects. Everything beyond that — how an absence reshapes a matchup, which backup changes the plan, whether a Limited star is truly trending toward playing — is analysis, and it should be labeled as such.`,
+  },
+  {
+    slug: "super-bowl-lxi-sofi-stadium-host-city-postseason-guide",
+    title: "Super Bowl LXI at SoFi Stadium: Date, Host City, Stadium Guide and Postseason Path",
+    excerpt: "A factual guide to Super Bowl LXI on February 14, 2027, at SoFi Stadium in Inglewood, California, covering venue architecture, broadcast milestones and the 2026–2027 postseason path.",
+    category: "Playoffs",
+    tags: ["Super Bowl LXI", "2026 NFL season", "SoFi Stadium", "NFL playoffs", "Super Bowl host city"],
+    featured: false,
+    seoTitle: "Super Bowl LXI at SoFi Stadium: Date, Host City & Playoff Path | Superbowl.gg",
+    seoDescription: "Source-backed guide to Super Bowl LXI on Feb 14, 2027 at SoFi Stadium: venue features, the historic ABC/ESPN broadcast and the full 2026–27 postseason calendar.",
+    publishedAt: "2026-09-15T10:00:00.000Z",
+    sourceLinks: [
+      { title: "NFL Football Operations — 2026–2027 important dates", url: "https://operations.nfl.com/calendar-events/nfl-important-dates" },
+      { title: "NFL.com — SoFi Stadium to host Super Bowl LXI in 2027", url: "https://www.nfl.com/news/sofi-stadium-to-host-super-bowl-lxi-in-2027" },
+      { title: "SoFi Stadium — venue specification and history", url: "https://www.sofistadium.com/about" },
+    ],
+    body: `As the opening week of the 2026 NFL regular season concludes, 32 franchises embark on an 18-week journey toward the ultimate destination in American sports: Super Bowl LXI. On Sunday, February 14, 2027, the National Football League championship game returns to SoFi Stadium in Inglewood, California.
+
+This editorial guide provides a verified, source-backed overview of Super Bowl LXI. Rather than speculating on early futures odds or projecting theoretical matchups in September, we focus on confirmed logistics: the official game date, venue specifications and architecture, Southern California's rich Super Bowl heritage, the historic television broadcast arrangement, and the structured postseason roadmap that determines the two conference champions.
+
+## The date and kickoff: Valentine's Day 2027 at SoFi Stadium
+
+Super Bowl LXI is scheduled for Sunday, February 14, 2027. This marks only the second time in league history that the Super Bowl falls on Valentine's Day, mirroring Super Bowl LVI held on February 13, 2022 at the very same venue. The game will conclude the 2026 NFL calendar, which began with the Hall of Fame Game in early August and the 18-week, 272-game regular season running from September 9, 2026, through January 10, 2027.
+
+Kickoff is slated for the traditional late-afternoon Pacific window — approximately 6:30 p.m. Eastern Time (3:30 p.m. local Pacific Time). The event is officially designated by the NFL as Super Bowl LXI (the 61st edition), continuing the Roman numeral tradition established by Lamar Hunt ahead of Super Bowl V.
+
+## SoFi Stadium: Engineering, capacity and technology
+
+Located in Inglewood, California, SoFi Stadium sits on the former grounds of the historic Hollywood Park racetrack, anchoring a 298-acre sports and entertainment district. Developed by Los Angeles Rams owner E. Stanley Kroenke and opened in September 2020, the facility serves as the dual home venue for both the Rams of the NFC and the Los Angeles Chargers of the AFC.
+
+SoFi Stadium is an architectural and engineering marvel designed to bridge the gap between open-air stadium dynamics and weatherproof domed environments:
+
+- **Seating Capacity**: The stadium maintains a base seating capacity of approximately 70,240, expandable to over 100,000 patrons for mega-events including the Super Bowl, the College Football Playoff National Championship, and the 2028 Olympic Summer Games opening and closing ceremonies.
+- **Translucent Canopy**: The roof structure is not a closed dome. Instead, a massive, independent canopy constructed from 302 ETFE (ethylene tetrafluoroethylene) panels covers the seating bowl, adjacent American Airlines Plaza, and the 6,000-seat YouTube Theater. The canopy admits natural daylight while filtering solar heat, and open perimeter sides permit Southern California coastal breezes to circulate naturally throughout the concourses.
+- **The Infinity Screen by Samsung**: Suspended 122 feet directly over the Matrix Turf playing field, the Infinity Screen is an ovular, dual-sided video board containing 80 million pixels across 70,000 square feet of digital canvas. Weighing roughly 2.2 million pounds, it remains the largest center-hung videoboard ever built for sports.
+
+## Southern California's Super Bowl hosting legacy
+
+The greater Los Angeles metropolitan area occupies a foundational place in Super Bowl history. Super Bowl LXI represents the ninth Super Bowl hosted in the region:
+
+- **Los Angeles Memorial Coliseum**: Hosted the inaugural AFL-NFL World Championship Game (Super Bowl I) on January 15, 1967 (Green Bay Packers 35, Kansas City Chiefs 10), and Super Bowl VII on January 14, 1973 (Miami Dolphins 14, Washington 7, concluding the only undefeated season in NFL history).
+- **The Rose Bowl (Pasadena)**: Hosted five Super Bowls between 1977 and 1993: Super Bowl XI (Oakland Raiders over Minnesota Vikings), Super Bowl XIV (Pittsburgh Steelers over Los Angeles Rams), Super Bowl XVII (Washington over Miami Dolphins), Super Bowl XXI (New York Giants over Denver Broncos), and Super Bowl XXVII (Dallas Cowboys over Buffalo Bills).
+- **SoFi Stadium (Inglewood)**: Hosted Super Bowl LVI on February 13, 2022, when the hometown Los Angeles Rams defeated the Cincinnati Bengals 23–20, led by MVP Cooper Kupp and defensive tackle Aaron Donald.
+
+The NFL formally awarded Super Bowl LXI to SoFi Stadium and Inglewood during the league's December 2023 owners' meetings in Dallas. The award reaffirmed Southern California as one of the premier destination anchors in the league's modern hosting rotation alongside South Florida, Arizona, and New Orleans.
+
+## Landmark television milestone: ESPN and ABC simulcast
+
+Super Bowl LXI introduces a significant milestone in sports media. Under the 11-year NFL media rights contracts spanning from 2023 through the 2033 season, the Super Bowl broadcast rotates annually between CBS, FOX, NBC, and the Disney/ESPN family of networks.
+
+For the first time in cable network history, ESPN will broadcast a Super Bowl. The game will air simultaneously on ABC and ESPN as a national simulcast. This represents ABC's first Super Bowl telecast in 21 years — since Super Bowl XL on February 5, 2006, in Detroit (Pittsburgh Steelers 21, Seattle Seahawks 10).
+
+The primary broadcast booth will be anchored by Joe Buck and Pro Football Hall of Fame quarterback Troy Aikman. The veteran duo has called six Super Bowls together, and this telecast marks their first Super Bowl assignment since joining ESPN/ABC. The broadcast ecosystem will also feature Disney's alternate viewing presentations, including the popular ESPN2 "ManningCast" hosted by Super Bowl champions Peyton Manning and Eli Manning.
+
+## The 2026–2027 postseason roadmap
+
+No team arrives at SoFi Stadium by reputation. Under the 14-team playoff format established in 2020, seven teams from the AFC and seven from the NFC earn postseason berths through 18 weeks of regular-season action:
+
+- **Week 18 (Regular Season Finale)**: January 9–10, 2027. All 32 clubs complete their 17th contest. Division champions (seeds 1–4) and wild-card qualifiers (seeds 5–7) are finalized via head-to-head and tiebreaker formulas.
+- **Wild Card Weekend**: January 16–18, 2027. Twelve teams compete across six single-elimination games (No. 2 vs. No. 7, No. 3 vs. No. 6, and No. 4 vs. No. 5 in each conference). The No. 1 seeds in the AFC and NFC enjoy the solitary postseason bye.
+- **Divisional Playoffs**: January 23–24, 2027. The top seeds return to host the lowest remaining surviving seeds in each conference.
+- **Conference Championship Sunday**: January 31, 2027. The AFC and NFC Championship Games decide the two conference champions advancing to Inglewood.
+- **Super Bowl Bye Week**: Early February 2027. The two competing clubs travel to Los Angeles for media days and game preparation while the league hosts the annual Pro Bowl Games.
+- **Super Bowl LXI**: Sunday, February 14, 2027, at SoFi Stadium.
+
+## Following the road to Super Bowl LXI on Superbowl.gg
+
+During September and October, Super Bowl future odds fluctuate heavily as sportsbooks adjust to early injury disclosures, depth-chart changes, and weekly efficiency marks. However, an early line reflects bettor action and pricing sentiment rather than a certainty.
+
+Superbowl.gg provides source-backed, data-driven tracking throughout every phase of the season:
+
+- Monitor division standings and the wild-card race on the live [NFL standings page](/nfl/standings).
+- Analyze qualification scenarios and playoff seeds through our verified [playoff picture](/nfl/playoffs) and [playoff tiebreakers guide](/blog/nfl-playoff-seeding-tiebreakers-explained).
+- Review historical outcomes, point spreads, and MVP archives in our comprehensive [Super Bowl history](/super-bowl/history).
+- Track market movements from licensed sportsbooks on our timestamped [Super Bowl odds page](/super-bowl/odds) once sportsbooks publish official lines.
+- Review official player availability in our weekly [injury disclosures](/nfl/injuries) and follow live game results directly in the [game center](/games).
+
+The road to Super Bowl LXI at SoFi Stadium will unfold across 284 total games. Bookmark this guide for confirmed event benchmarks, and consult our live data desks as the 2026 season progresses toward February 14, 2027.`,
   },
 ];
