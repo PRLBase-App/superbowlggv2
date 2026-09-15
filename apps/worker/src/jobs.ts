@@ -25,6 +25,7 @@ const ESPN_NFL_RSS = "https://www.espn.com/espn/rss/nfl/news";
 export interface JobResult {
   processed: number;
   error?: string;
+  metadata?: Record<string, unknown>;
 }
 
 /** Run a job with a durable audit record. Errors are returned so the cron process can fail visibly. */
@@ -40,7 +41,12 @@ export async function withLog(
     const result = await fn();
     await prisma.integrationSyncLog.update({
       where: { id: log.id },
-      data: { status: "SUCCESS", finishedAt: new Date(), itemsProcessed: result.processed },
+      data: {
+        status: "SUCCESS",
+        finishedAt: new Date(),
+        itemsProcessed: result.processed,
+        ...(result.metadata ? { metadata: result.metadata as Prisma.InputJsonValue } : {}),
+      },
     });
     console.info(`[worker] ${jobType}: ${result.processed} items`);
     return result;
@@ -245,9 +251,10 @@ export async function syncStandings(): Promise<JobResult> {
     const { league, season } = await currentSeason();
     const standings = await provider.getStandings("NFL", season.year);
     let processed = 0;
+    let skipped = 0;
     for (const standing of standings) {
       const teamId = await mappedId(SPORTS_PROVIDER, "TEAM", standing.teamProviderId);
-      if (!teamId) continue;
+      if (!teamId) { skipped++; continue; }
       await prisma.standing.upsert({
         where: { leagueId_seasonId_teamId: { leagueId: league.id, seasonId: season.id, teamId } },
         update: {
@@ -277,7 +284,7 @@ export async function syncStandings(): Promise<JobResult> {
       });
       processed++;
     }
-    return { processed };
+    return { processed, metadata: { skipped } };
   });
 }
 
@@ -550,6 +557,10 @@ export async function syncLiveGames(): Promise<JobResult> {
       processed++;
     }
 
+    // Backfill-Strategie: FINAL-Spiele ohne Team-/Player-Stats werden über
+    // detailCandidate nachträglich hydriert — ein Spiel pro Run (ältestes zuerst),
+    // LIVE-Spiele haben Vorrang. So bleibt der Quota-Verbrauch pro Zyklus konstant
+    // und verpasste Boxscores (z.B. nach Worker-Ausfall) werden automatisch aufgeholt.
     const liveDetailCandidate = await prisma.game.findFirst({
       where: { id: { in: [...localIds] }, status: "LIVE" },
       orderBy: { scheduledAt: "asc" },

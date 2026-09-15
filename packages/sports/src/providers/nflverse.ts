@@ -152,7 +152,12 @@ export class NflverseProvider implements SportsProvider {
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
     });
-    if (optional && response.status === 404) return [];
+    // 404 vor Saisonstart ist normal (z.B. roster_/stats_-CSVs der neuen Saison
+    // existieren noch nicht) — kein Throw, leeres Ergebnis behalten.
+    if (optional && response.status === 404) {
+      console.warn(`[nflverse] optional CSV not yet available (404 vor Saisonstart normal): ${path}`);
+      return [];
+    }
     if (!response.ok) throw new Error(`nflverse request failed for ${path} (${response.status})`);
     const rows = parse(await response.text(), {
       columns: true,

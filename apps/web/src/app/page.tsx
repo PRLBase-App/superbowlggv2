@@ -164,9 +164,25 @@ export default async function HomePage() {
 
       <section>
         <SectionTitle sub="Current-season records only"><Link href="/nfl/standings" className="text-brand-text hover:text-brand-primary">{currentYear} NFL standings snapshot</Link></SectionTitle>
-        {standings.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{standings.slice(0, 8).map((standing) => (
-          <Card key={standing.id} hover><TeamBadge abbr={standing.team.abbreviation} color={standing.team.primaryColor} logoUrl={standing.team.logoUrl} size="sm" name={standing.team.shortName} link={`/nfl/teams/${standing.team.slug}`} /><div className="mt-3 flex items-center justify-between text-sm"><span className="font-bold text-brand-text">{standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""}</span><span className="rounded-full bg-brand-success/10 px-2 py-1 text-xs font-bold text-brand-success">{standing.streak}</span></div></Card>
-        ))}</div> : <EmptyState title="2026 standings begin at 0-0" body={season ? "Standings will update after completed regular-season games." : "The current season is being synchronized from nflverse."} />}
+        {standings.length ? (
+          <div className="space-y-4">
+            {(["AFC", "NFC"] as const).map((conf) => {
+              const top4 = standings.filter((s) => s.team.conference === conf).slice(0, 4);
+              if (!top4.length) return null;
+              return (
+                <div key={conf}>
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-muted">Top 4 {conf}</p>
+                    <Link href="/nfl/standings" className="text-xs font-semibold text-brand-primary hover:underline">Full {conf} standings</Link>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{top4.map((standing) => (
+                    <Card key={standing.id} hover><TeamBadge abbr={standing.team.abbreviation} color={standing.team.primaryColor} logoUrl={standing.team.logoUrl} size="sm" name={standing.team.shortName} link={`/nfl/teams/${standing.team.slug}`} /><div className="mt-3 flex items-center justify-between text-sm"><span className="font-bold text-brand-text">{standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""}</span><span className="rounded-full bg-brand-success/10 px-2 py-1 text-xs font-bold text-brand-success">{standing.streak}</span></div></Card>
+                  ))}</div>
+                </div>
+              );
+            })}
+          </div>
+        ) : <EmptyState title="2026 standings begin at 0-0" body={season ? "Standings will update after completed regular-season games." : "The current season is being synchronized from nflverse."} />}
       </section>
 
       <section className="relative overflow-hidden rounded-[28px] bg-[#0d393a] text-white shadow-xl">

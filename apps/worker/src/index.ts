@@ -23,6 +23,12 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FAILURE_RETRY_CEILING = 6 * HOUR;
 
+/** Saison-Fenster Sept–Feb: engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
+function inSeasonNow(now = new Date()): boolean {
+  const month = now.getUTCMonth(); // 0 = Jan
+  return month <= 1 || month >= 8;
+}
+
 async function isDue(jobType: SyncJobType, intervalMs: number): Promise<boolean> {
   const latest = await prisma.integrationSyncLog.findFirst({
     where: { jobType, status: { in: ["SUCCESS", "FAILED"] }, finishedAt: { not: null } },
@@ -128,11 +134,14 @@ async function runDue(): Promise<JobResult[]> {
   const sportsJobs: SyncJobType[] = ["SYNC_TEAMS", "SYNC_SCHEDULE", "SYNC_STANDINGS", "SYNC_PLAYERS", "SYNC_INJURIES", "SYNC_LIVE_GAMES"];
 
   if (providerName() !== "unconfigured") {
+    const inSeason = inSeasonNow();
     await runScheduled("SYNC_TEAMS", 7 * DAY, "teams", syncTeams, results);
-    await runScheduled("SYNC_SCHEDULE", 6 * HOUR, "schedule", syncGames, results);
-    await runScheduled("SYNC_STANDINGS", 12 * HOUR, "standings", syncStandings, results);
+    await runScheduled("SYNC_SCHEDULE", inSeason ? HOUR : 6 * HOUR, "schedule", syncGames, results);
+    await runScheduled("SYNC_STANDINGS", inSeason ? 2 * HOUR : 12 * HOUR, "standings", syncStandings, results);
     await runScheduled("SYNC_PLAYERS", 6 * HOUR, "players", syncPlayers, results);
-    await runScheduled("SYNC_INJURIES", 6 * HOUR, "injuries", syncInjuries, results);
+    // nflverse liefert keine Injury-Daten (syncInjuries ist dort ein No-op) —
+    // daher 24h-Intervall statt 6h, um leere Runs zu vermeiden.
+    await runScheduled("SYNC_INJURIES", providerName() === "nflverse" ? DAY : 6 * HOUR, "injuries", syncInjuries, results);
     await runScheduled("SYNC_LIVE_GAMES", 15 * MINUTE, "live games", syncLiveGames, results);
   } else {
     console.warn("[worker] sports data provider is not configured; synchronization is unavailable");

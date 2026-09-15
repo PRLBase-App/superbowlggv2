@@ -28,17 +28,34 @@ export function PickBoard({ games, authenticated, initialGameId, initialOutcomeI
   const initialGame = games.find((game) => game.id === initialGameId);
   const [selection, setSelection] = useState<{ game: PickBoardGame; outcomeId?: string; marketGroup?: PredictionMarketGroupKey | "COMMUNITY" } | null>(initialGame ? { game: initialGame, outcomeId: initialOutcomeId } : null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<Element | null>(null);
 
   useEffect(() => {
     if (!selection) return;
+    triggerRef.current = document.activeElement;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButton.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setSelection(null); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setSelection(null); return; }
+      if (event.key !== "Tab") return;
+      const aside = asideRef.current;
+      if (!aside) return;
+      const focusables = Array.from(
+        aside.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input:not([type="hidden"]), select, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
+      if (!focusables.length) { event.preventDefault(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKeyDown);
+      if (triggerRef.current instanceof HTMLElement) triggerRef.current.focus();
     };
   }, [selection]);
 
@@ -94,9 +111,11 @@ export function PickBoard({ games, authenticated, initialGameId, initialOutcomeI
 
       {selection ? (
         <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Make a prediction">
-          <button type="button" className="absolute inset-0 bg-brand-nav/60 backdrop-blur-sm" onClick={() => setSelection(null)} aria-label="Close prediction composer" />
-          <aside className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] border border-brand-border bg-brand-bg p-3 shadow-2xl lg:inset-y-0 lg:left-auto lg:w-[500px] lg:max-h-none lg:rounded-none lg:p-5">
-            <button ref={closeButton} type="button" onClick={() => setSelection(null)} className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl text-brand-muted hover:bg-brand-surface2 hover:text-brand-text" aria-label="Close prediction composer"><X className="h-5 w-5" /></button>
+          <button type="button" tabIndex={-1} className="absolute inset-0 cursor-default bg-brand-nav/60 backdrop-blur-sm" onClick={() => setSelection(null)} aria-label="Close prediction composer" aria-hidden="true" />
+          <aside ref={asideRef} className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] border border-brand-border bg-brand-bg p-3 shadow-2xl lg:inset-y-0 lg:left-auto lg:w-[500px] lg:max-h-none lg:rounded-none lg:p-5">
+            <div className="sticky top-0 z-10 -mx-3 flex justify-end bg-brand-bg/95 px-3 pb-2 backdrop-blur lg:-mx-5 lg:px-5">
+              <button ref={closeButton} type="button" onClick={() => setSelection(null)} className="ml-auto flex h-11 w-11 items-center justify-center rounded-xl text-brand-muted hover:bg-brand-surface2 hover:text-brand-text" aria-label="Close prediction composer"><X className="h-5 w-5" /></button>
+            </div>
             <PredictionComposer
               key={`${selection.game.id}:${selection.outcomeId ?? "none"}:${selection.marketGroup ?? "default"}`}
               game={{ id: selection.game.id, awayAbbr: selection.game.awayTeam.abbreviation, homeAbbr: selection.game.homeTeam.abbreviation }}
