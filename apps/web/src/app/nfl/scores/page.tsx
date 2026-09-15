@@ -79,6 +79,8 @@ export default async function NflScoresPage() {
           )}
         </section>
 
+        <p className="mb-6 text-sm text-brand-muted">Finished a game? Read what the result means in <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>, compare the closing number on <Link href="/nfl/odds" className="font-semibold text-brand-primary hover:underline">NFL odds</Link>, or check how each team moved in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">power rankings</Link>.</p>
+
         <section>
           <h2 className="font-display mb-3 text-xl font-semibold">Up next</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

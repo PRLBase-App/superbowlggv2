@@ -1,0 +1,43 @@
+{
+  "$schema": "https://superbowl.gg/schemas/marketing-queue-v1.json",
+  "slot": "2026-09-02T19:10:17.674093+00:00",
+  "project": "superbowl",
+  "brand": "Superbowl.gg",
+  "status": "PUBLISHED",
+  "channel_targets": [
+    "twitter"
+  ],
+  "content_type": "nfl_news_pubity",
+  "editorial": {
+    "source_headline": "Raiders name Cousins starting QB for Week 1",
+    "source_url": "https://www.espn.com/nfl/story/_/id/49804802/raiders-name-kirk-cousins-starting-qb-week-1-fernando-mendoza",
+    "image_card": "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260902_191017.jpg"
+  },
+  "posts": [
+    {
+      "channel": "x_twitter",
+      "text": "🏈 BREAKING: Raiders name Cousins starting QB for Week 1\n\nKirk Cousins will begin the season as the Raiders' starting quarterback over rookie Fernando Mendoza.\n\n⚡ Track live 2026 NFL matchup odds, team news, and player projections at superbowl.gg\n\nWhat are your thoughts on this move? Drop your reaction below 👇\n\n#NFL #NFLNews #Football #NFLKickoff #SuperbowlGG #SportsNews #NFL2026",
+      "media": [
+        "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260902_191017.jpg"
+      ],
+      "evidence": [
+        {
+          "claim": "Raiders name Cousins starting QB for Week 1",
+          "source_url": "https://www.espn.com/nfl/story/_/id/49804802/raiders-name-kirk-cousins-starting-qb-week-1-fernando-mendoza",
+          "accessed_at": "2026-09-02T19:10:17.674156+00:00"
+        }
+      ],
+      "post_id": "6a9874bb23ad2a9c7a21e7c6",
+      "published_at": "2026-09-02T19:10:52Z",
+      "publisher": "zernio",
+      "target_account": "superbowldotgg"
+    }
+  ],
+  "human_review_required": false,
+  "review": {
+    "approved": true,
+    "reviewer": "zernio_auto_publisher",
+    "reviewed_at": "2026-09-02T19:10:52Z",
+    "notes": "Automated broadcast completed across 1 channel(s)"
+  }
+}

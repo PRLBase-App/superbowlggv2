@@ -124,6 +124,7 @@ export default async function HomePage() {
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div>
           <SectionTitle sub="Real matchups and provider updates">{liveGames.length ? "Games in progress" : todayGames.length ? "Today's NFL games" : "Next on the 2026 schedule"}</SectionTitle>
+          <p className="mb-4 text-sm text-brand-muted">Every final lands on the <Link href="/nfl/scores" className="font-semibold text-brand-primary hover:underline">NFL scores board</Link> with results for each week.</p>
           {showGames.length ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{showGames.slice(0, 6).map((game) => (
             <Link key={game.id} href={`/games/${game.id}`} className="card card-hover group !p-0">
               <div className="flex items-center justify-between border-b border-brand-border px-4 py-3"><Badge tone={game.status === "LIVE" ? "red" : game.seasonType === "PRE" ? "indigo" : "blue"}>{gameStatusLabel(game.status)}</Badge><span className="text-xs font-semibold text-brand-muted">{gameWeekTitle(game.seasonType, game.week)}</span></div>
@@ -153,6 +154,7 @@ export default async function HomePage() {
         </div>
         <div>
           <SectionTitle sub="Transparent records from settled community predictions"><Link href="/leaderboard" className="text-brand-text hover:text-brand-primary">Top predictors</Link></SectionTitle>
+          <p className="mb-4 text-sm text-brand-muted">Compare records against published <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">NFL predictions and picks</Link> before following anyone.</p>
           <div className="space-y-2">{leaderboard.map((row, index) => (
             <Link key={row.user.id} href={`/users/${row.user.profile?.username ?? row.user.email}`} className="card card-hover flex items-center justify-between">
               <div className="flex items-center gap-3"><span className={`flex h-9 w-9 items-center justify-center rounded-xl font-display text-lg font-bold ${index === 0 ? "bg-brand-gold/15 text-brand-gold" : "bg-brand-primary/10 text-brand-primary"}`}>{index + 1}</span><div><p className="text-sm font-bold text-brand-text">{row.user.profile?.displayName ?? row.user.name}</p><p className="text-xs text-brand-muted">@{row.user.profile?.username ?? "predictor"}</p></div></div>

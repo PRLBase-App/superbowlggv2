@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 
@@ -14,6 +15,7 @@ export default async function SuperBowlHistoryPage() {
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "History" }]} />
       <SeoHubShell title="Super Bowl History" description="Every Super Bowl from I (1967) to the present: winners, scores, MVPs and venues.">
+        <p className="mb-4 text-sm text-brand-muted">Browse the <Link href="/super-bowl/winners" className="font-semibold text-brand-primary hover:underline">complete winners list</Link>, explore <Link href="/super-bowl/records" className="font-semibold text-brand-primary hover:underline">championship records</Link>, or check the <Link href="/super-bowl/schedule" className="font-semibold text-brand-primary hover:underline">next Super Bowl schedule</Link>.</p>
         <div className="overflow-x-auto rounded-xl border border-brand-border">
           <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-brand-surface">

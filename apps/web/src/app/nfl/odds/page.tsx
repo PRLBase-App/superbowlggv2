@@ -32,8 +32,13 @@ export default async function NflOddsPage() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Odds" }]} />
       <SeoHubShell title="NFL Odds" description="Compare real provider moneylines, spreads, totals and available player props. Superbowl.gg never accepts wagers.">
         {markets.length === 0 ? (
-          <EmptyState title="No provider odds available right now" body="Odds appear only after a configured provider returns a current market for an upcoming NFL game." />
+          <>
+            <EmptyState title="No provider odds available right now" body="Odds appear only after a configured provider returns a current market for an upcoming NFL game." />
+            <p className="mt-3 text-sm text-brand-muted">While the board refreshes, review <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link> or the <Link href="/nfl/playoffs" className="font-semibold text-brand-primary hover:underline">playoff picture</Link> for likely postseason matchups.</p>
+          </>
         ) : (
+          <>
+            <p className="mb-4 text-sm text-brand-muted">Compare these lines with <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community NFL predictions</Link> and see which contenders moved in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">power rankings</Link>.</p>
           <div className="space-y-4">
             {games.map((game) => {
               const gameMarkets = marketsByGame.get(game.id) ?? [];
@@ -83,6 +88,7 @@ export default async function NflOddsPage() {
               );
             })}
           </div>
+          </>
         )}
         <p className="text-xs text-brand-muted">Odds are informational and may change. Every movement is retained as a timestamped snapshot. Review our <Link href="/affiliate-disclosure" className="text-brand-primary hover:underline">affiliate disclosure</Link> and <Link href="/responsible-gaming" className="text-brand-primary hover:underline">responsible gaming guidance</Link>.</p>
       </SeoHubShell>

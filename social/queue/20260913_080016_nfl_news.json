@@ -1,0 +1,44 @@
+{
+  "$schema": "https://superbowl.gg/schemas/marketing-queue-v1.json",
+  "slot": "2026-09-13T08:00:17.139033+00:00",
+  "project": "superbowl",
+  "brand": "Superbowl.gg",
+  "status": "PUBLISHED",
+  "channel_targets": [
+    "twitter"
+  ],
+  "content_type": "nfl_news_pubity",
+  "editorial": {
+    "source_headline": "Sources: Stroud, Texans to table extension talks amid looming QB market",
+    "source_url": "https://www.espn.com/nfl/story/_/id/49917836/sources-cj-stroud-texans-table-extension-talks",
+    "image_card": "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260913_080016.jpg",
+    "real_photo_source": "https://a.espncdn.com/combiner/i?img=%2Fphoto%2F2026%2F0629%2Fr1681502_1296x729_16%2D9.jpg"
+  },
+  "posts": [
+    {
+      "channel": "x_twitter",
+      "text": "🏈 BREAKING: Sources: Stroud, Texans to table extension talks amid looming QB market\n\n⚡ Live odds & insights at superbowl.gg\n\n#NFL #NFLNews #SuperbowlGG",
+      "media": [
+        "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260913_080016.jpg"
+      ],
+      "evidence": [
+        {
+          "claim": "Sources: Stroud, Texans to table extension talks amid looming QB market",
+          "source_url": "https://www.espn.com/nfl/story/_/id/49917836/sources-cj-stroud-texans-table-extension-talks",
+          "accessed_at": "2026-09-13T08:00:17.139068+00:00"
+        }
+      ],
+      "post_id": "6aa65816c2029fab59b498a3",
+      "published_at": "2026-09-13T08:00:25Z",
+      "publisher": "zernio",
+      "target_account": "superbowldotgg"
+    }
+  ],
+  "human_review_required": false,
+  "review": {
+    "approved": true,
+    "reviewer": "zernio_auto_publisher",
+    "reviewed_at": "2026-09-13T08:00:25Z",
+    "notes": "Automated broadcast completed across 1 channel(s)"
+  }
+}

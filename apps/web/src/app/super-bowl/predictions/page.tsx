@@ -40,6 +40,7 @@ export default async function SuperBowlPredictionsPage() {
             <Link href="/leaderboard" className="btn-secondary">Top predictors</Link>
           </div>
         </Card>
+        <p className="text-sm text-brand-muted">Track the contenders in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">NFL power rankings</Link> and sharpen weekly form on <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">NFL predictions</Link> before the matchup is set.</p>
         {preds.length ? (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {preds.map((p) => (

@@ -30,15 +30,21 @@ export function PickBoard({ games, authenticated, initialGameId, initialOutcomeI
   const closeButton = useRef<HTMLButtonElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<Element | null>(null);
-
   useEffect(() => {
     if (!selection) return;
-    triggerRef.current = document.activeElement;
+    if (!asideRef.current?.contains(document.activeElement)) {
+      triggerRef.current = document.activeElement;
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButton.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setSelection(null); return; }
+      if (event.key === "Escape") {
+        const tag = (event.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        setSelection(null);
+        return;
+      }
       if (event.key !== "Tab") return;
       const aside = asideRef.current;
       if (!aside) return;

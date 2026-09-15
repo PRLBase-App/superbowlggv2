@@ -1,0 +1,44 @@
+{
+  "$schema": "https://superbowl.gg/schemas/marketing-queue-v1.json",
+  "slot": "2026-09-14T18:00:44.888933+00:00",
+  "project": "superbowl",
+  "brand": "Superbowl.gg",
+  "status": "PUBLISHED",
+  "channel_targets": [
+    "twitter"
+  ],
+  "content_type": "nfl_news_pubity",
+  "editorial": {
+    "source_headline": "Joey Porter Jr. trade fits: Cowboys, 49ers, Lions could look to add star CB",
+    "source_url": "https://www.espn.com/nfl/story/_/id/49935198/joey-porter-jr-trade-fits-steelers",
+    "image_card": "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260914_180044.jpg",
+    "real_photo_source": null
+  },
+  "posts": [
+    {
+      "channel": "x_twitter",
+      "text": "🏈 BREAKING: Joey Porter Jr. trade fits: Cowboys, 49ers, Lions could look to add star CB\n\n⚡ Live odds & insights at superbowl.gg\n\n#NFL #NFLNews #SuperbowlGG",
+      "media": [
+        "/home/openclaw/projects/superbowl.gg/social/queue/nfl_news_20260914_180044.jpg"
+      ],
+      "evidence": [
+        {
+          "claim": "Joey Porter Jr. trade fits: Cowboys, 49ers, Lions could look to add star CB",
+          "source_url": "https://www.espn.com/nfl/story/_/id/49935198/joey-porter-jr-trade-fits-steelers",
+          "accessed_at": "2026-09-14T18:00:44.888970+00:00"
+        }
+      ],
+      "post_id": "6aa83651c8aeaf0c49b91dfc",
+      "published_at": "2026-09-14T18:00:53Z",
+      "publisher": "zernio",
+      "target_account": "superbowldotgg"
+    }
+  ],
+  "human_review_required": false,
+  "review": {
+    "approved": true,
+    "reviewer": "zernio_auto_publisher",
+    "reviewed_at": "2026-09-14T18:00:53Z",
+    "notes": "Automated broadcast completed across 1 channel(s)"
+  }
+}

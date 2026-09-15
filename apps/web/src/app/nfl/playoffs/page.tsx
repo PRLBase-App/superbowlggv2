@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, TeamBadge } from "@/components/ui";
 import { getStandings } from "@/lib/data";
@@ -21,7 +22,7 @@ export default async function NflPlayoffsPage() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Playoffs" }]} />
       <SeoHubShell title="NFL Playoff Picture" description="Projected playoff seeds from the current standings. Update as the season progresses.">
         <p className="text-sm text-brand-muted">
-          Current seeds are projected from standings — tiebreakers and division winners are applied as the season develops. Playoff predictions and picks will appear here in the postseason.
+          Current seeds are projected from standings — tiebreakers and division winners are applied as the season develops. Publish your take in <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">NFL predictions</Link>, compare prices on <Link href="/nfl/odds" className="font-semibold text-brand-primary hover:underline">NFL odds</Link>, or see which contenders moved in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">power rankings</Link>.
         </p>
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           {(["AFC", "NFC"] as const).map((conf) => {

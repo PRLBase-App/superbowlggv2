@@ -84,6 +84,7 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
           ))}
         </nav>
         <GamesList games={games} showVenue />
+        <p className="mt-4 text-sm text-brand-muted">Once games finish, finals appear on the <Link href="/nfl/scores" className="font-semibold text-brand-primary hover:underline">NFL scores board</Link> — then compare the result against <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>.</p>
       </SeoHubShell>
     </>
   );

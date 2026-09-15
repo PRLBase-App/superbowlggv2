@@ -62,7 +62,7 @@ export default async function SuperBowlOddsPage() {
           <p className="mt-1 text-sm text-brand-muted">MVP: {previous.mvp}</p>
         </Card>
         <p className="text-sm text-brand-muted">
-          Current weekly lines: <Link href="/nfl/odds" className="text-brand-primary hover:underline">NFL odds</Link> · <Link href="/responsible-gaming" className="text-brand-primary hover:underline">responsible gaming</Link>.
+          Sharpen your read first: <Link href="/nfl/predictions" className="text-brand-primary hover:underline">NFL predictions</Link> and the <Link href="/nfl/power-rankings" className="text-brand-primary hover:underline">NFL power rankings</Link>. Current weekly lines: <Link href="/nfl/odds" className="text-brand-primary hover:underline">NFL odds</Link> · <Link href="/responsible-gaming" className="text-brand-primary hover:underline">responsible gaming</Link>.
         </p>
       </SeoHubShell>
     </>

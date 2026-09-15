@@ -450,10 +450,11 @@ export class NflverseProvider implements SportsProvider {
   }
 
   async getGameStats(providerGameId: string): Promise<GameStatsDTO[]> {
-    const season = Number(providerGameId.slice(0, 4));
-    const rows = await this.csv(`stats_team/stats_team_week_${season}.csv`, 2 * 60 * 60_000, true);
     const game = await this.getGame(providerGameId);
     if (!game) return [];
+    if (providerGameId.startsWith("espn-") && game.providerId !== providerGameId) return [];
+    const season = Number(providerGameId.slice(0, 4));
+    const rows = await this.csv(`stats_team/stats_team_week_${season}.csv`, 2 * 60 * 60_000, true);
     return rows.filter((row) => value(row, "game_id") === providerGameId).flatMap((row): GameStatsDTO[] => {
       const rawTeam = value(row, "team");
       if (!rawTeam) return [];
@@ -474,6 +475,8 @@ export class NflverseProvider implements SportsProvider {
   }
 
   async getPlayerGameStats(providerGameId: string): Promise<PlayerGameStatsDTO[]> {
+    const game = await this.getGame(providerGameId);
+    if (!game) return [];
     const season = Number(providerGameId.slice(0, 4));
     const rows = await this.csv(`stats_player/stats_player_week_${season}.csv`, 2 * 60 * 60_000, true);
     return rows.filter((row) => value(row, "game_id") === providerGameId).flatMap((row): PlayerGameStatsDTO[] => {

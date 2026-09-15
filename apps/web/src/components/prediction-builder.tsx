@@ -32,8 +32,18 @@ function marketFamily(market: PredictionOptionMarket): string {
   return `${market.key}:${market.name}`;
 }
 
+function newRequestId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
 function parseUnitsInput(raw: string): { value: number | null; valid: boolean; error: string | null } {
-  const normalized = raw.trim().replace(",", ".");
+  const trimmed = raw.trim();
+  if (/[eExX]/.test(trimmed)) return { value: null, valid: false, error: "Enter units from 0.5 to 10 in 0.5 steps." };
+  const normalized = trimmed.replaceAll(",", ".");
   if (!normalized) return { value: null, valid: false, error: "Enter units from 0.5 to 10 in 0.5 steps." };
   const v = Number(normalized);
   if (!Number.isFinite(v)) return { value: null, valid: false, error: "Enter units from 0.5 to 10 in 0.5 steps." };
@@ -171,6 +181,7 @@ export function PredictionComposer({ game, options, authenticated, initialOutcom
       const body = await response.json().catch(() => null) as PredictionOptionsResult | { error?: string; code?: string } | null;
       if (!response.ok || !body || !("markets" in body)) {
         setError(body && "error" in body ? body.error ?? "Current options could not be loaded." : "Current options could not be loaded.");
+        setErrorCode(body && "code" in body && typeof body.code === "string" ? body.code : "NETWORK_ERROR");
         return null;
       }
       setAvailableOptions(body);
@@ -203,8 +214,8 @@ export function PredictionComposer({ game, options, authenticated, initialOutcom
       const current = await refreshOptions();
       if (!current) { setPublishing(false); return; }
       if (marketGroup !== "COMMUNITY" && outcome && !current.markets.some((market) => market.outcomes.some((item) => item.id === outcome.id))) { setError("That outcome is no longer offered. Choose another current option."); setErrorCode("OUTCOME_NOT_FOUND"); setPublishing(false); return; }
-      if (marketGroup === "COMMUNITY" && !current.community.players.some((player) => player.id === playerId)) { setError("That player is no longer available for this game."); setPublishing(false); return; }
-      requestId.current ??= crypto.randomUUID();
+      if (marketGroup === "COMMUNITY" && !current.community.players.some((player) => player.id === playerId)) { setError("That player is no longer available for this game."); setErrorCode("PLAYER_UNVERIFIED"); setPublishing(false); return; }
+      requestId.current ??= newRequestId();
       const payload = marketGroup === "COMMUNITY"
         ? { source: "COMMUNITY", clientRequestId: requestId.current, gameId: game.id, playerId, statKey, selection, line, confidence, analysis: analysis || null, virtualUnits: parsedUnits.value }
         : { source: "PROVIDER", clientRequestId: requestId.current, gameId: game.id, marketOutcomeId: outcome?.id, confidence, analysis: analysis || null, virtualUnits: parsedUnits.value };
@@ -255,7 +266,7 @@ export function PredictionComposer({ game, options, authenticated, initialOutcom
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset><legend className="label">Confidence</legend><div className="grid grid-cols-3 gap-1 rounded-xl bg-brand-surface2 p-1">{(["LOW", "MEDIUM", "HIGH"] as const).map((value) => <button key={value} type="button" aria-pressed={confidence === value} onClick={() => setConfidence(value)} className={`min-h-11 rounded-lg px-2 text-xs font-bold ${confidence === value ? "bg-brand-surface text-brand-primary shadow-sm" : "text-brand-muted hover:text-brand-text"}`}>{value === "MEDIUM" ? "Medium" : value === "LOW" ? "Low" : "High"}</button>)}</div></fieldset>
+        <fieldset><legend className="label">Confidence</legend><div className="grid grid-cols-3 gap-1 rounded-xl bg-brand-surface2 p-1">{(["LOW", "MEDIUM", "HIGH"] as const).map((value) => <button key={value} type="button" aria-pressed={confidence === value} onClick={() => { setConfidence(value); requestId.current = null; }} className={`min-h-11 rounded-lg px-2 text-xs font-bold ${confidence === value ? "bg-brand-surface text-brand-primary shadow-sm" : "text-brand-muted hover:text-brand-text"}`}>{value === "MEDIUM" ? "Medium" : value === "LOW" ? "Low" : "High"}</button>)}</div></fieldset>
         <fieldset>
           <legend className="label"><label htmlFor={`units-${game.id}`}>Virtual units</label></legend>
           <input
@@ -288,7 +299,7 @@ export function PredictionComposer({ game, options, authenticated, initialOutcom
           {parsedUnits.error ? <p id={`units-error-${game.id}`} role="alert" className="mt-1 text-xs font-semibold text-brand-danger">{parsedUnits.error}</p> : null}
         </fieldset>
       </div>
-      <div><label className="label" htmlFor={`analysis-${game.id}`}>Analysis (optional)</label><textarea id={`analysis-${game.id}`} className="input min-h-20" placeholder="What makes this your pick?" value={analysis} onChange={(event) => setAnalysis(event.target.value)} maxLength={2_000} /></div>
+      <div><label className="label" htmlFor={`analysis-${game.id}`}>Analysis (optional)</label><textarea id={`analysis-${game.id}`} className="input min-h-20" placeholder="What makes this your pick?" value={analysis} onChange={(event) => { setAnalysis(event.target.value); requestId.current = null; }} maxLength={2_000} /></div>
       {error ? <div className="rounded-xl border border-brand-danger/30 bg-brand-danger/10 p-3 text-sm text-brand-danger" role="alert"><p>{error}</p>{["ODDS_STALE", "NETWORK_ERROR", "OUTCOME_NOT_FOUND"].includes(errorCode ?? "") ? <button type="button" className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold underline" onClick={() => void refreshOptions()}><RefreshCw className="h-4 w-4" /> Refresh current options</button> : null}</div> : null}
       {publishedId ? (
         <div className="rounded-xl border border-brand-success/30 bg-brand-success/10 p-3 text-sm" role="status">

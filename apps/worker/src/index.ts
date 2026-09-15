@@ -23,10 +23,10 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FAILURE_RETRY_CEILING = 6 * HOUR;
 
-/** Saison-Fenster Sept–Feb: engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
+/** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
 function inSeasonNow(now = new Date()): boolean {
   const month = now.getUTCMonth(); // 0 = Jan
-  return month <= 1 || month >= 8;
+  return month <= 1 || month >= 7;
 }
 
 async function isDue(jobType: SyncJobType, intervalMs: number): Promise<boolean> {
@@ -88,6 +88,7 @@ async function runScheduled(
         finishedAt: new Date(),
         itemsProcessed: result.processed,
         error: result.error?.slice(0, 2_000),
+        ...(result.metadata ? { metadata: result.metadata as Prisma.InputJsonValue } : {}),
       },
     });
   }

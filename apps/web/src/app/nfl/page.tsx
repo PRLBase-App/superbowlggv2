@@ -89,7 +89,7 @@ export default async function NflHubPage() {
               ))}
             </div>
             <p className="mt-4 text-sm text-brand-muted">
-              Community predictions settle automatically — check the <Link href="/leaderboard" className="text-brand-primary hover:underline">leaderboard</Link> for the best predictors.
+              Community predictions settle automatically — check the <Link href="/leaderboard" className="text-brand-primary hover:underline">leaderboard</Link> for the best predictors. New to picking? Start with <Link href="/nfl/predictions" className="text-brand-primary hover:underline">NFL predictions and picks</Link> or see how the <Link href="/nfl/playoffs" className="text-brand-primary hover:underline">playoff race</Link> shapes each matchup.
             </p>
           </aside>
         </div>

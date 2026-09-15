@@ -47,7 +47,8 @@ export function StandingsTable({
     if (mode !== "conference") return ids;
     const byDiv = new Map<string, StandingRow[]>();
     for (const s of standings) {
-      const key = s.team.division ?? "";
+      const key = s.team.division;
+      if (!key) continue;
       if (!byDiv.has(key)) byDiv.set(key, []);
       byDiv.get(key)!.push(s);
     }
@@ -112,7 +113,7 @@ export function StandingsTable({
               <th
                 key={col.key}
                 aria-sort={
-                  sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : "none"
+                  sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined
                 }
                 className={`table-head px-2 py-2 ${col.numeric ? "text-right" : ""} ${col.key === "team" ? "px-4" : ""} ${col.hideOnMobile ? "hidden sm:table-cell" : ""}`}
               >
@@ -123,7 +124,7 @@ export function StandingsTable({
                   aria-label={`Sort by ${col.label}`}
                 >
                   {col.label}
-                  <span aria-hidden="true" className="text-[10px] text-brand-muted">
+                  <span aria-hidden="true" className="inline-block w-3 text-center text-[10px] text-brand-muted">
                     {sortKey === col.key ? (sortDir === "desc" ? "▼" : "▲") : ""}
                   </span>
                 </button>
@@ -133,11 +134,12 @@ export function StandingsTable({
         </thead>
         <tbody className="divide-y divide-brand-border">
           {rows.map(({ s, pctVal, gbVal }, index) => {
-            const isLeader = mode === "conference" && divisionLeaders.has(s.id);
+            const isLeader = mode === "conference" && Boolean(s.team.division) && divisionLeaders.has(s.id);
             const inPlayoffs = showPlayoffLine && mode === "conference" && sortKey === null && index < 7;
-            const streakTone = s.streak?.startsWith("W")
+            const streakUpper = s.streak?.toUpperCase();
+            const streakTone = streakUpper?.startsWith("W")
               ? "text-brand-success"
-              : s.streak?.startsWith("L")
+              : streakUpper?.startsWith("L")
                 ? "text-brand-danger"
                 : "text-brand-muted";
             const row = (
