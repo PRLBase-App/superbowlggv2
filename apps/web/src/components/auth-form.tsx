@@ -130,7 +130,7 @@ export function AuthForm({ mode, initialRef, returnTo, googleEnabled, telegramBo
           {mode === "sign-up" ? (
             <div>
               <label className="label" htmlFor="username">Username</label>
-              <input id="username" className="input" placeholder="e.g. joelk" value={username} onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} required minLength={3} maxLength={24} autoComplete="username" />
+              <input id="username" className="input" placeholder="e.g. gridiron_guru" value={username} onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} required minLength={3} maxLength={24} autoComplete="username" />
             </div>
           ) : null}
           <div>
