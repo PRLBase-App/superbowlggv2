@@ -933,5 +933,175 @@ Understanding the schedule formula allows readers to view the NFL regular season
 
 The 272 games of the 2026 regular season are governed by mathematics, not guesswork. Superbowl.gg maintains that same standard across all live leaderboards, game previews, and editorial analysis.`,
   },
+  {
+    slug: "super-bowl-winners-most-championships-by-team",
+    title: "Super Bowl Winners by Team: The Complete Championship History and Leaderboard",
+    excerpt: "A definitive, source-backed breakdown of every Super Bowl champion by franchise, from all-time Lombardi Trophy leaderboards to dynastic eras, repeat winners and records through Super Bowl LX.",
+    category: "Super Bowl History",
+    tags: [
+      "2026 NFL season",
+      "Super Bowl winners",
+      "Super Bowl history",
+      "Lombardi Trophy",
+      "NFL champions",
+      "Super Bowl records",
+      "Super Bowl LXI",
+    ],
+    featured: false,
+    seoTitle: "Super Bowl Winners by Team: Most Championships | Superbowl.gg",
+    seoDescription: "Complete list of Super Bowl winners by team, all-time Lombardi Trophy standings, repeat champions, and dynasty records through Super Bowl LX.",
+    publishedAt: "2026-09-22T10:00:00.000Z",
+    sourceLinks: [
+      { title: "NFL Football Operations — Super Bowl history and records", url: "https://operations.nfl.com/gameday/super-bowl/" },
+      { title: "NFL.com — official Super Bowl champions and scores", url: "https://www.nfl.com/news/super-bowl-champions-09000d5d826acbde" },
+      { title: "Pro Football Hall of Fame — Super Bowl history and box scores", url: "https://www.profootballhof.com/football-history/super-bowl-history/" },
+    ],
+    body: `Since the Green Bay Packers defeated the Kansas City Chiefs in the inaugural AFL-NFL World Championship Game on January 15, 1967, the Super Bowl has crowned the champion of professional football. In the six decades since, the championship game has evolved from a contested merger experiment at the Los Angeles Memorial Coliseum into the most-watched annual sporting event in North America.
+
+Through 60 editions—culminating in the Seattle Seahawks' 29–13 victory over the New England Patriots in Super Bowl LX—a total of 20 distinct franchises have hoisted the Vince Lombardi Trophy. As the 2026 NFL season moves forward toward Super Bowl LXI at SoFi Stadium in Inglewood, California, on February 14, 2027, this guide documents the complete history of Super Bowl champions: all-time franchise leaderboards, multi-title dynasties, back-to-back winners, and the statistical milestones that define football greatness.
+
+## All-time Super Bowl championships by franchise
+
+Winning a Super Bowl requires surviving an 18-week regular season and running a gauntlet of single-elimination playoff games. Across 60 Super Bowls, only 20 active NFL franchises have captured at least one Lombardi Trophy. Two franchises share the all-time record with six championships, while three others sit just one title behind with five.
+
+The table below details every Super Bowl-winning franchise, their total championship count, Super Bowl appearances, win-loss record, and winning editions through Super Bowl LX.
+
+| Franchise | Super Bowl Wins | Appearances | Record | Championship Editions |
+| --- | :---: | :---: | :---: | --- |
+| **New England Patriots** | 6 | 11 | 6–5 | XXXVI, XXXVIII, XXXIX, XLIX, LI, LIII |
+| **Pittsburgh Steelers** | 6 | 8 | 6–2 | IX, X, XIII, XIV, XL, XLIII |
+| **Dallas Cowboys** | 5 | 8 | 5–3 | VI, XII, XXVII, XXVIII, XXX |
+| **San Francisco 49ers** | 5 | 8 | 5–3 | XVI, XIX, XXIII, XXIV, XXIX |
+| **Kansas City Chiefs** | 4 | 6 | 4–2 | IV, LIV, LVII, LVIII |
+| **Green Bay Packers** | 4 | 5 | 4–1 | I, II, XXXI, XLV |
+| **New York Giants** | 4 | 5 | 4–1 | XXI, XXV, XLII, XLVI |
+| **Denver Broncos** | 3 | 8 | 3–5 | XXXII, XXXIII, 50 |
+| **Las Vegas / Oakland / LA Raiders** | 3 | 5 | 3–2 | XI, XV, XVIII |
+| **Washington Commanders / Redskins** | 3 | 5 | 3–2 | XVII, XXII, XXVI |
+| **Miami Dolphins** | 2 | 5 | 2–3 | VII, VIII |
+| **Los Angeles / St. Louis Rams** | 2 | 5 | 2–3 | XXXIV, LVI |
+| **Philadelphia Eagles** | 2 | 5 | 2–3 | LII, LIX |
+| **Indianapolis / Baltimore Colts** | 2 | 4 | 2–2 | V, XLI |
+| **Seattle Seahawks** | 2 | 4 | 2–2 | XLVIII, LX |
+| **Baltimore Ravens** | 2 | 2 | 2–0 | XXXV, XLVII |
+| **Tampa Bay Buccaneers** | 2 | 2 | 2–0 | XXXVII, LV |
+| **Chicago Bears** | 1 | 2 | 1–1 | XX |
+| **New York Jets** | 1 | 1 | 1–0 | III |
+| **New Orleans Saints** | 1 | 1 | 1–0 | XLIV |
+
+*(Note: Franchise records aggregate team history across relocations. The Raiders' three titles comprise two in Oakland and one in Los Angeles. The Rams won one title in St. Louis and one in Los Angeles. The Colts won Super Bowl V representing Baltimore and Super Bowl XLI representing Indianapolis.)*
+
+## The six-ring standard: Pittsburgh Steelers and New England Patriots
+
+At the peak of the all-time leaderboard sit two franchises that defined distinct eras of NFL dominance: the Pittsburgh Steelers and the New England Patriots.
+
+### The Pittsburgh Steelers: 1970s powerhouse and 2000s resurgence
+Pittsburgh became the first franchise to reach four Super Bowl victories, winning four titles in a six-year span between January 1975 and January 1980 (Super Bowls IX, X, XIII, and XIV) under Pro Football Hall of Fame head coach Chuck Noll. Anchored by the legendary "Steel Curtain" defense featuring Joe Greene, Jack Lambert, Jack Ham, and Mel Blount, paired with quarterback Terry Bradshaw and receivers Lynn Swann and John Stallworth, Pittsburgh went a perfect 4–0 in Super Bowls during the 1970s.
+
+A quarter-century later, the Steelers added two more Lombardi Trophies under head coaches Bill Cowher and Mike Tomlin. In Super Bowl XL (February 2006 in Detroit), Pittsburgh defeated the Seattle Seahawks 21–10. Three years later in Super Bowl XLIII (February 2009 in Tampa), Ben Roethlisberger engineered a game-winning touchdown drive to Santonio Holmes to edge the Arizona Cardinals 27–23, making Pittsburgh the first franchise in NFL history to win six Super Bowls.
+
+### The New England Patriots: Two decades of 21st-century supremacy
+While Pittsburgh captured its six titles across two distinct generations, New England achieved its six championships during a single dynastic era orchestrated by head coach Bill Belichick and quarterback Tom Brady from 2001 through 2018.
+
+New England's run began with three championships in four seasons: Super Bowl XXXVI (20–17 over the St. Louis Rams), Super Bowl XXXVIII (32–29 over the Carolina Panthers), and Super Bowl XXXIX (24–21 over the Philadelphia Eagles). A decade later, the Patriots launched a second championship wave, winning Super Bowl XLIX (28–24 over Seattle), staging the greatest comeback in Super Bowl history in Super Bowl LI (overcoming a 28–3 deficit to defeat Atlanta 34–28 in overtime), and clamping down defensively in Super Bowl LIII (a 13–3 triumph over the Los Angeles Rams). With 11 total appearances, New England has played in more Super Bowls than any other franchise.
+
+## The five-ring tier: Dallas Cowboys and San Francisco 49ers
+
+Just one championship behind the leaders sit the Dallas Cowboys and San Francisco 49ers, both boasting five Lombardi Trophies.
+
+### San Francisco 49ers: Precision passing and the West Coast offense
+Under head coach Bill Walsh, the 49ers transformed professional football during the 1980s with the West Coast offense. San Francisco captured four titles with Hall of Fame quarterback Joe Montana at the helm: Super Bowl XVI (26–21 over Cincinnati), Super Bowl XIX (38–16 over Miami), Super Bowl XXIII (20–16 over Cincinnati), and Super Bowl XXIV (a record-setting 55–10 rout of Denver).
+
+In Super Bowl XXIX (January 1995), Steve Young threw a Super Bowl-record six touchdown passes in a 49–26 victory over the San Diego Chargers, giving the 49ers five titles and an unblemished 5–0 Super Bowl record through their first five appearances.
+
+### Dallas Cowboys: Dominance across two separate decades
+The Cowboys established themselves as "America's Team" under legendary head coach Tom Landry, appearing in five Super Bowls during the 1970s and winning Super Bowl VI (24–3 over Miami) and Super Bowl XII (27–10 over Denver).
+
+In the 1990s, Dallas returned to the summit with one of the most talented rosters ever assembled. Led by the "Triplets"—quarterback Troy Aikman, running back Emmitt Smith, and wide receiver Michael Irvin—Dallas won three titles in four years: Super Bowl XXVII (52–17 over Buffalo), Super Bowl XXVIII (30–13 over Buffalo), and Super Bowl XXX (27–17 over Pittsburgh).
+
+## The modern powerhouse: Kansas City Chiefs and the Patrick Mahomes era
+
+The Kansas City Chiefs occupy a singular place in Super Bowl lore. After winning Super Bowl IV in January 1970 behind Hall of Fame quarterback Len Dawson and head coach Hank Stram, the franchise endured a 50-year championship drought.
+
+That drought ended with the arrival of head coach Andy Reid and quarterback Patrick Mahomes. Kansas City captured Super Bowl LIV (31–20 over San Francisco), repeated in Super Bowl LVII (38–35 over Philadelphia), and won back-to-back titles in Super Bowl LVIII (25–22 in overtime over San Francisco). With four championships in six total appearances, Kansas City stands alongside Green Bay and the New York Giants in the four-title club, having reached five Super Bowls in a six-season span.
+
+## The back-to-back champions: Eight repeat winners
+
+Repeating as Super Bowl champion is widely considered the most demanding feat in American sports. Roster turnover, coaching departures, championship hangover, drafting 32nd overall, and an expanded target on the defending champion make consecutive titles extraordinarily rare.
+
+In NFL history, exactly eight franchises have achieved back-to-back Super Bowl titles (with Pittsburgh accomplishing the feat twice):
+
+1. **Green Bay Packers**: Super Bowl I (1967) and Super Bowl II (1968)
+2. **Miami Dolphins**: Super Bowl VII (1973) and Super Bowl VIII (1974)
+3. **Pittsburgh Steelers**: Super Bowl IX (1975) and Super Bowl X (1976)
+4. **Pittsburgh Steelers**: Super Bowl XIII (1979) and Super Bowl XIV (1980)
+5. **San Francisco 49ers**: Super Bowl XXIII (1989) and Super Bowl XXIV (1990)
+6. **Dallas Cowboys**: Super Bowl XXVII (1993) and Super Bowl XXVIII (1994)
+7. **Denver Broncos**: Super Bowl XXXII (1998) and Super Bowl XXXIII (1999)
+8. **New England Patriots**: Super Bowl XXXVIII (2004) and Super Bowl XXXIX (2005)
+9. **Kansas City Chiefs**: Super Bowl LVII (2023) and Super Bowl LVIII (2024)
+
+### The elusive "three-peat" barrier
+No team in NFL history has ever won three consecutive Super Bowls. Several dynasties reached the brink of a three-peat before falling short:
+- The 1970 Green Bay Packers failed to reach the postseason following Vince Lombardi's retirement.
+- The 1974 Miami Dolphins lost to Oakland in the Divisional round ("The Sea of Hands").
+- The 1976 Pittsburgh Steelers lost the AFC Championship Game to Oakland after injuries sidelined running backs Franco Harris and Rocky Bleier.
+- The 1980 Pittsburgh Steelers finished 9–7 and missed the playoffs.
+- The 1990 San Francisco 49ers fell 15–13 to the New York Giants in the NFC Championship Game on a walk-off Matt Bahr field goal.
+- The 1994 Dallas Cowboys lost 38–28 to San Francisco in the NFC Championship Game.
+- The 1999 Denver Broncos slipped to 8–8 following John Elway's retirement.
+- The 2005 New England Patriots were eliminated in the Divisional round by Denver.
+- The 2024 Kansas City Chiefs advanced to Super Bowl LIX seeking the first three-peat in modern NFL history, but were defeated 40–22 by the Philadelphia Eagles at Caesars Superdome.
+
+The three-peat remains the final unconquered frontier in professional football.
+
+## Perfection and heartbreak: Super Bowl extremes
+
+The Super Bowl record book features both pristine perfection and painful near-misses.
+
+### Undefeated franchises in Super Bowl play
+Four franchises have played in at least one Super Bowl and have never suffered a defeat:
+- **Baltimore Ravens (2–0)**: Won Super Bowl XXXV (34–7 over the Giants behind Ray Lewis and a historically dominant defense) and Super Bowl XLVII (34–31 over San Francisco).
+- **Tampa Bay Buccaneers (2–0)**: Won Super Bowl XXXVII (48–21 over Oakland) and Super Bowl LV (31–9 over Kansas City).
+- **New York Jets (1–0)**: Won Super Bowl III (16–7 over the heavily favored Baltimore Colts, fulfilling Joe Namath's famous guarantee).
+- **New Orleans Saints (1–0)**: Won Super Bowl XLIV (31–17 over Indianapolis, highlighted by Sean Payton's "Ambush" onside kick).
+
+### The franchises seeking their first Lombardi Trophy
+Of the 32 active NFL franchises, 12 have never won a Super Bowl:
+- **Minnesota Vikings (0–4)**: Reached four Super Bowls between 1970 and 1977 (IV, VIII, IX, XI) but fell short in all four.
+- **Buffalo Bills (0–4)**: Reached an unprecedented four consecutive Super Bowls from 1991 through 1994 (XXV, XXVI, XXVII, XXVIII), losing all four during the NFC's streak of dominance.
+- **Cincinnati Bengals (0–3)**: Lost two tight fourth-quarter contests to San Francisco (XVI, XXIII) and Super Bowl LVI to the Rams.
+- **Carolina Panthers (0–2)**: Lost Super Bowl XXXVIII to New England and Super Bowl 50 to Denver.
+- **Atlanta Falcons (0–2)**: Lost Super Bowl XXXIII to Denver and Super Bowl LI to New England.
+- **Los Angeles Chargers (0–1)**: Lost Super Bowl XXIX to San Francisco.
+- **Tennessee Titans (0–1)**: Came one yard short in Super Bowl XXXIV against the Rams.
+- **Arizona Cardinals (0–1)**: Lost Super Bowl XLIII in the closing seconds to Pittsburgh.
+
+Four franchises have never appeared in a Super Bowl: the **Cleveland Browns**, **Detroit Lions**, **Houston Texans**, and **Jacksonville Jaguars**.
+
+## Era cycles: How conference dominance has shifted
+
+Super Bowl history is marked by pronounced cyclical shifts in power between the AFC and NFC:
+
+- **1967–1970 (Merger Dawn)**: Green Bay dominated the first two games for the NFL before Joe Namath's Jets and Hank Stram's Chiefs proved AFL legitimacy by winning Super Bowls III and IV.
+- **1971–1981 (AFC Golden Age)**: The AFC captured 11 of 13 Super Bowls during the 1970s and early 1980s, led by the Dolphins (2), Steelers (4), and Raiders (2).
+- **1985–1997 (The NFC 13-Game Streak)**: Beginning with the 49ers in Super Bowl XIX and ending with the Packers in Super Bowl XXXI, NFC franchises won 13 consecutive Super Bowls. Many were blowouts: the Bears (46–10), 49ers (55–10), and Cowboys (52–17) established historic margins over AFC opponents.
+- **1998–2020s (The Parity Era)**: Denver's victory in Super Bowl XXXII snapped the NFC's streak, inaugurating an era of intense competitive balance. Over the last 28 Super Bowls, the AFC has won 16 titles and the NFC 12, reflecting the equalizing effects of the NFL salary cap and free agency introduced in 1994.
+
+## How to use Super Bowl history on Superbowl.gg
+
+Understanding Super Bowl history provides essential perspective when evaluating current NFL action. While past championships do not determine regular-season outcomes, historical data illuminates how difficult it is to sustain elite performance, why repeat titles are so rare, and how defensive and quarterback play consistently decide championships.
+
+On Superbowl.gg, historical records integrate directly with our live data hubs:
+
+- **Championship Archive**: Browse every game, score, and franchise tally in our dedicated [Super Bowl winners hub](/super-bowl/winners) and detailed [Super Bowl history page](/super-bowl/history).
+- **Point Spread & Betting History**: Review archived closing spreads, moneylines, and totals across past title games in our [Super Bowl results and point spread analysis](/blog/super-bowl-results-point-spread-history).
+- **Super Bowl LXI Roadmap**: Track logistics, venue specifications, and postseason dates for February 14, 2027, in our [Super Bowl LXI at SoFi Stadium guide](/blog/super-bowl-lxi-sofi-stadium-host-city-postseason-guide).
+- **Current Odds & Futures**: Monitor timestamped provider lines for the 2026 champion on the [Super Bowl odds page](/super-bowl/odds) and [NFL odds hub](/nfl/odds).
+- **Live Season Standings**: Follow the division races and wild-card hunt leading toward the postseason on the [NFL standings page](/nfl/standings) and [playoff picture](/nfl/playoffs).
+
+Every Lombardi Trophy tells a story of tactical execution, roster construction, and resilience under pressure. As 32 teams compete through the 2026 season for the right to play at SoFi Stadium on February 14, 2027, Superbowl.gg preserves the factual record while tracking the next chapter of championship history.`,
+  },
 ];
+
 
