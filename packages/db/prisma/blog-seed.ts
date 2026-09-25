@@ -1102,6 +1102,239 @@ On Superbowl.gg, historical records integrate directly with our live data hubs:
 
 Every Lombardi Trophy tells a story of tactical execution, roster construction, and resilience under pressure. As 32 teams compete through the 2026 season for the right to play at SoFi Stadium on February 14, 2027, Superbowl.gg preserves the factual record while tracking the next chapter of championship history.`,
   },
+  {
+    slug: "super-bowl-mvp-winners-history-leaders",
+    title: "Super Bowl MVP Winners: The Complete Award History, Multi-Time Leaders and Positional Breakdown",
+    excerpt: "A comprehensive, source-backed breakdown of every Super Bowl MVP from Bart Starr to Kenneth Walker III, analyzing multi-time winners, positional voting trends, defensive milestones and the Pete Rozelle Trophy voting process.",
+    category: "Super Bowl History",
+    tags: [
+      "2026 NFL season",
+      "Super Bowl MVP",
+      "Super Bowl history",
+      "Pete Rozelle Trophy",
+      "NFL records",
+      "Super Bowl LXI",
+    ],
+    featured: false,
+    seoTitle: "Super Bowl MVP Winners: Complete History & Leaders | Superbowl.gg",
+    seoDescription: "Complete list of Super Bowl MVP winners, all-time award leaders, positional breakdown, and voting procedures from Super Bowl I through Super Bowl LX.",
+    publishedAt: "2026-09-25T10:00:00.000Z",
+    sourceLinks: [
+      { title: "NFL Football Operations — Super Bowl history and records", url: "https://operations.nfl.com/gameday/super-bowl/" },
+      { title: "NFL.com — official Super Bowl MVPs and game recaps", url: "https://www.nfl.com/news/super-bowl-mvps" },
+      { title: "Pro Football Hall of Fame — Super Bowl MVPs and records", url: "https://www.profootballhof.com/football-history/super-bowl-history/" },
+    ],
+    body: `While the Vince Lombardi Trophy honors the champion franchise of professional football, the Pete Rozelle Trophy honors the individual player who defines the game's ultimate stage. Awarded at the conclusion of every Super Bowl since January 1967, the Super Bowl Most Valuable Player award represents the individual pinnacle of NFL competition.
+
+Across 60 editions of the championship game—culminating in running back Kenneth Walker III powering the Seattle Seahawks to victory in Super Bowl LX—the award has been presented 61 times. From legendary quarterbacks orchestrating game-winning two-minute drives to ferocious defenders forcing game-clinching turnovers and a return specialist turning the momentum on special teams, the Super Bowl MVP honor reflects how football games are won under maximum pressure.
+
+As the 2026 NFL regular season advances toward Super Bowl LXI at SoFi Stadium in Inglewood, California, on February 14, 2027, this guide documents the complete history of Super Bowl MVPs: the multi-time award fraternity, the overwhelming statistical lean toward quarterbacks, the select defenders who broke through, historical voting anomalies, and the full chronology from Super Bowl I through Super Bowl LX.
+
+## The multi-time Super Bowl MVP fraternity
+
+Winning Super Bowl MVP once places a player in rare company; winning it multiple times is a feat accomplished by only six players in NFL history. Every multi-time recipient is a quarterback, underscoring the decisive role the position plays on championship Sunday.
+
+The table below lists all six multiple-time Super Bowl MVP winners, their primary position, franchises, total MVP awards, and the specific editions won.
+
+| Player | Position | Franchise(s) | Total MVPs | Super Bowl Editions |
+| --- | :---: | --- | :---: | --- |
+| **Tom Brady** | QB | New England Patriots (4), Tampa Bay Buccaneers (1) | 5 | XXXVI, XXXVIII, XLIX, LI, LV |
+| **Joe Montana** | QB | San Francisco 49ers | 3 | XVI, XIX, XXIV |
+| **Patrick Mahomes** | QB | Kansas City Chiefs | 3 | LIV, LVII, LVIII |
+| **Bart Starr** | QB | Green Bay Packers | 2 | I, II |
+| **Terry Bradshaw** | QB | Pittsburgh Steelers | 2 | XIII, XIV |
+| **Eli Manning** | QB | New York Giants | 2 | XLII, XLVI |
+
+### Tom Brady: The five-trophy benchmark across two franchises
+Tom Brady stands alone atop Super Bowl individual accolades with five MVP awards. Remarkably, Brady captured his five awards across three distinct decades (2000s, 2010s, and 2020s) and with two different organizations:
+
+1. **Super Bowl XXXVI (2002)**: In his second NFL season, Brady orchestrated a five-play, 53-yard drive with no timeouts remaining, setting up Adam Vinatieri's walk-off 48-yard field goal to shock the St. Louis Rams 20–17.
+2. **Super Bowl XXXVIII (2004)**: Brady threw for 354 yards and three touchdowns in a 32–29 shootout against the Carolina Panthers, again executing a game-winning final drive.
+3. **Super Bowl XLIX (2015)**: Facing Seattle's "Legion of Boom" defense, Brady completed 37 of 50 passes for 328 yards and four touchdowns, erasing a 10-point fourth-quarter deficit to win 28–24.
+4. **Super Bowl LI (2017)**: In the greatest comeback in Super Bowl history, Brady passed for a record 466 yards and two touchdowns, leading New England from a 28–3 deficit to a 34–28 overtime triumph over Atlanta.
+5. **Super Bowl LV (2021)**: In his first season with Tampa Bay, Brady completed 21 of 29 passes for 201 yards, three touchdowns, and zero interceptions in a 31–9 rout of Kansas City, becoming the only player to win Super Bowl MVP representing both the AFC and NFC.
+
+### Joe Montana and Patrick Mahomes: Peak dynastic mastery
+Before Brady's surge, Joe Montana set the gold standard for Super Bowl perfection. In four Super Bowl starts for the San Francisco 49ers, Montana never threw an interception, compiling 11 touchdowns and three MVP honors: Super Bowl XVI (26–21 over Cincinnati), Super Bowl XIX (331 passing yards, 3 passing TDs, 1 rushing TD in a 38–16 rout of Dan Marino's Dolphins), and Super Bowl XXIV (a record five touchdown passes in a 55–10 destruction of Denver).
+
+Patrick Mahomes matched Montana's three MVP awards before his 29th birthday. Leading the Kansas City Chiefs to three championships in five seasons, Mahomes directed second-half comebacks in Super Bowl LIV (erasing a 10-point deficit against San Francisco), Super Bowl LVII (posting an 88% second-half completion rate with a sprained ankle against Philadelphia), and Super Bowl LVIII (throwing the game-winning touchdown pass to Mecole Hardman in overtime).
+
+### The back-to-back MVP winners
+Consecutive Super Bowl MVP honors are among the rarest feats in team sports. Only three players have ever won MVP in back-to-back editions:
+- **Bart Starr (Super Bowls I and II)**: The Green Bay Packers quarterback inaugurated the award with 250 yards and two touchdowns against Kansas City in Super Bowl I, followed by 202 yards and a touchdown against Oakland in Super Bowl II.
+- **Terry Bradshaw (Super Bowls XIII and XIV)**: Pittsburgh's Hall of Fame signal-caller unleashed vertical passing clinics, throwing for 318 yards and four touchdowns against Dallas in XIII, followed by 309 yards and two long touchdowns against the Rams in XIV.
+- **Patrick Mahomes (Super Bowls LVII and LVIII)**: Mahomes rallied Kansas City to back-to-back titles over the Eagles and 49ers, matching Bradshaw and Starr as repeat MVP honorees.
+
+### Eli Manning: The fourth-quarter giant killer
+Eli Manning's two MVP trophies share a singular distinction: both came in games where the New York Giants trailed the New England Patriots in the fourth quarter. In Super Bowl XLII, Manning escaped a swarm of pass rushers to complete the iconic "Helmet Catch" to David Tyree before hitting Plaxico Burress for the game-winning touchdown with 35 seconds remaining, ending New England's bid for a 19–0 season. Four years later in Super Bowl XLVI, Manning opened the winning drive with a pinpoint 38-yard sideline strike to Mario Manningham to secure a 21–17 victory.
+
+## Positional breakdown: Why quarterbacks dominate the ballot
+
+Because the quarterback touches the ball on virtually every offensive play and serves as the public face of team success, the position has historically dominated award balloting. Across 60 Super Bowls, quarterbacks have claimed 34 of the 61 individual awards (55.7%).
+
+The table below breaks down all 61 Super Bowl MVP awards by position, showing total honors, share of total awards, and the most recent recipient.
+
+| Position | Total Awards | Percentage (of 61) | Most Recent Recipient (Game) |
+| --- | :---: | :---: | --- |
+| **Quarterback (QB)** | 34 | 55.7% | Jalen Hurts (LIX) |
+| **Running Back (RB)** | 8 | 13.1% | Kenneth Walker III (LX) |
+| **Wide Receiver (WR)** | 8 | 13.1% | Cooper Kupp (LVI) |
+| **Linebacker (LB)** | 4 | 6.6% | Von Miller (50) |
+| **Defensive End (DE)** | 2 | 3.3% | Richard Dent (XX) |
+| **Safety (S)** | 2 | 3.3% | Dexter Jackson (XXXVII) |
+| **Defensive Tackle (DT)** | 1 | 1.6% | Randy White (XII co-MVP) |
+| **Cornerback (CB)** | 1 | 1.6% | Larry Brown (XXX) |
+| **Kick/Punt Returner (KR/PR)** | 1 | 1.6% | Desmond Howard (XXXI) |
+
+### Running backs: From ground-and-pound staples to Kenneth Walker III
+During the NFL's first three decades, running backs frequently carried the offensive load in championship games. Miami's Larry Csonka bulldozed for 145 yards and two touchdowns in Super Bowl VIII, followed a year later by Franco Harris's 158-yard effort for Pittsburgh in Super Bowl IX. John Riggins powered Washington in Super Bowl XVII with 166 yards on 38 carries, highlighted by his iconic 43-yard fourth-and-1 touchdown run. Marcus Allen delivered a 191-yard virtuoso performance in Super Bowl XVIII, including a 74-yard reverse-field touchdown gallop.
+
+In the 1990s, Ottis Anderson (XXV), Emmitt Smith (XXVIII), and Terrell Davis (XXXII) earned MVPs on the ground. Davis's performance in Super Bowl XXXII was especially remarkable: he rushed for 157 yards and three touchdowns despite missing nearly the entire second quarter due to a severe migraine.
+
+Following Davis's 1998 triumph, the league shifted toward pass-heavy schemes, resulting in a 28-year running back drought. That dry spell finally ended in Super Bowl LX, when Seattle Seahawks running back Kenneth Walker III rushed for 138 yards and two touchdowns on 24 carries against New England, capturing the MVP trophy and re-establishing backfield prominence.
+
+### Wide receivers: Explosive plays and high-volume consistency
+Wide receivers share second place on the positional leaderboard with eight awards. The group features both explosive big-play specialists and high-volume possession targets:
+- **Lynn Swann (Super Bowl X)**: Caught four passes for 161 yards, including acrobatic sideline circus grabs and a decisive 64-yard touchdown reception.
+- **Fred Biletnikoff (Super Bowl XI)**: Caught four passes for 79 yards, three of which set up Oakland touchdowns inside the 2-yard line.
+- **Jerry Rice (Super Bowl XXIII)**: Set all-time Super Bowl single-game records with 11 catches for 215 yards and one touchdown in San Francisco's 20–16 victory over Cincinnati.
+- **Deion Branch (Super Bowl XXXIX)**: Tied Rice's single-game catch record with 11 receptions for 133 yards against Philadelphia.
+- **Hines Ward (Super Bowl XL)**: Caught five passes for 123 yards, including a game-sealing 43-yard touchdown pass on a gadget play from Antwaan Randle El.
+- **Santonio Holmes (Super Bowl XLIII)**: Caught nine passes for 131 yards, including an unforgettable 6-yard touchdown catch in the back-right corner of the end zone with 35 seconds left.
+- **Julian Edelman (Super Bowl LIII)**: Accounted for more than half of New England's passing offense, hauling in 10 passes for 141 yards in a 13–3 defensive slugfest against the Rams.
+- **Cooper Kupp (Super Bowl LVI)**: Capped a historic triple-crown season with eight catches for 92 yards and two touchdowns, including the game-winning 1-yard score with 1:25 remaining.
+
+## The defensive standouts: 10 players who defied offensive dominance
+
+Only 10 defensive players have ever won Super Bowl MVP across 60 games. Each produced a signature game plan disruption:
+
+1. **Chuck Howley (Super Bowl V, Dallas Cowboys LB)**: Intercepted two passes and forced a fumble against Baltimore.
+2. **Jake Scott (Super Bowl VII, Miami Dolphins S)**: Intercepted two passes, including a key end-zone theft, in Miami's 14–7 win over Washington to preserve the NFL's only 17–0 perfect season.
+3. **Harvey Martin & Randy White (Super Bowl XII, Dallas Cowboys DE/DT)**: Martin posted two sacks and White anchored the interior as Dallas forced eight Denver turnovers.
+4. **Richard Dent (Super Bowl XX, Chicago Bears DE)**: Recorded 1.5 sacks, two forced fumbles, and a pass deflection as the 1985 Bears defense held New England to seven rushing yards.
+5. **Larry Brown (Super Bowl XXX, Dallas Cowboys CB)**: Intercepted two Neil O'Donnell passes in the second half, returning both inside Pittsburgh's 20-yard line to set up two game-clinching touchdowns.
+6. **Ray Lewis (Super Bowl XXXV, Baltimore Ravens LB)**: Led a defense that allowed zero offensive touchdowns, recording three passes defensed and four tackles while directing Baltimore's front seven.
+7. **Dexter Jackson (Super Bowl XXXVII, Tampa Bay Buccaneers S)**: Intercepted two Rich Gannon passes in the first half to build a commanding lead over Oakland.
+8. **Malcolm Smith (Super Bowl XLVIII, Seattle Seahawks LB)**: Returned a Peyton Manning interception 69 yards for a touchdown, recovered a fumble, and recorded nine tackles in a 43–8 blowout of Denver's record-setting offense.
+9. **Von Miller (Super Bowl 50, Denver Broncos LB)**: Terrorized Carolina with 2.5 sacks and two strip-sacks of Cam Newton, both of which led directly to Denver touchdowns in a 24–10 win.
+
+Defensive MVPs remain extraordinary achievements. Rule changes favoring passing efficiency, pass-interference penalties, and roughing-the-passer enforcement have made it increasingly challenging for a defensive player to outshine the winning quarterback on the ballot.
+
+## Historical anomalies: The losing-team MVP, co-MVPs and special teams
+
+Three Super Bowl MVP awards stand as unique historical anomalies that have never been duplicated:
+
+### Chuck Howley: The only MVP from the losing team
+In Super Bowl V (January 17, 1971, at the Miami Orange Bowl), the Baltimore Colts defeated the Dallas Cowboys 16–13 on Jim O'Brien's 32-yard field goal with five seconds remaining. The matchup was plagued by 11 combined turnovers, earning it the moniker "The Blunder Bowl."
+
+Despite the defeat, Dallas linebacker Chuck Howley's defensive dominance—two interceptions and a forced fumble—convinced the voting panel that he was the best player on the field. To this day, Howley remains the only player from the losing team to be named Super Bowl MVP. Howley famously declined to accept the trophy in the locker room, remarking that individual accolades meant nothing without the team championship.
+
+### Randy White and Harvey Martin: The only shared award
+In Super Bowl XII (January 15, 1978, at the Louisiana Superdome), the Dallas Cowboys defeated the Denver Broncos 27–10. The Cowboys' "Doomsday Defense" dismantled Denver's offense, recording four sacks, forcing four fumbles, and intercepting four passes.
+
+Voters found it impossible to separate the contributions of defensive tackle Randy White and defensive end Harvey Martin, whose combined pass rush caused constant disruption. For the first and only time in Super Bowl history, the NFL awarded co-MVPs. Following Super Bowl XII, the league tightened its voting procedures to prevent future ties.
+
+### Desmond Howard: The lone special-teams specialist
+In Super Bowl XXXI (January 26, 1997, at the Louisiana Superdome), the Green Bay Packers led the New England Patriots 27–21 late in the third quarter after New England scored to pull within six.
+
+On the ensuing kickoff, Desmond Howard fielded the ball at the Green Bay 1-yard line, broke through the wedge, and sprinted 99 yards untouched for a touchdown. A successful two-point conversion stretched Green Bay's lead to 35–21, extinguishing New England's momentum permanently. Howard finished the game with 154 kickoff return yards and 90 punt return yards; his 244 combined return yards remain an all-time Super Bowl record. Howard remains the only pure return specialist to capture the MVP award.
+
+## How Super Bowl MVP voting works: Media panel, fan ballot and timing
+
+The Super Bowl MVP award was originally administered by *SPORT* magazine from Super Bowl I through Super Bowl XXIII. In 1990, the NFL assumed full administration of the award and named the trophy the **Pete Rozelle Trophy** in honor of the commissioner who guided the league through the 1970 AFL-NFL merger and established the Super Bowl as an American cultural landmark.
+
+### The modern voting breakdown
+The recipient of the Pete Rozelle Trophy is determined through a weighted voting procedure combining accredited journalists and fans:
+
+- **The Media Panel (80% weight)**: A selected committee of 16 professional football journalists, broadcasters, and Pro Football Writers of America (PFWA) members covers the game in person from the press box. Each panelist casts one vote for the individual they deem most valuable.
+- **The Electronic Fan Ballot (20% weight)**: Beginning in the fourth quarter of the game, fans can cast votes electronically via NFL.com. The collective fan vote is tabulated and counts for four votes toward the final tally (equivalent to 20% of the overall 20-vote total).
+
+### Balloting logistics and late-game drama
+Ballots are collected during the final minutes of the fourth quarter. If the game is close, panelists frequently submit contingency selections based on the game's final outcome. In games featuring dramatic late scores—such as Santonio Holmes' toe-tap catch in Super Bowl XLIII or Malcolm Butler's goal-line interception in Super Bowl XLIX—late votes can rapidly shift the final outcome before the postgame podium presentation.
+
+## Chronological list of Super Bowl MVPs (Super Bowl I through Super Bowl LX)
+
+The complete historical ledger below documents every Super Bowl MVP from the inaugural contest in January 1967 through Super Bowl LX in February 2026.
+
+| SB | Year | Winning Team | Score | Opponent | MVP | Position |
+| :---: | :---: | --- | :---: | --- | --- | :---: |
+| **I** | 1967 | Green Bay Packers | 35–10 | Kansas City Chiefs | Bart Starr | QB |
+| **II** | 1968 | Green Bay Packers | 33–14 | Oakland Raiders | Bart Starr | QB |
+| **III** | 1969 | New York Jets | 16–7 | Baltimore Colts | Joe Namath | QB |
+| **IV** | 1970 | Kansas City Chiefs | 23–7 | Minnesota Vikings | Len Dawson | QB |
+| **V** | 1971 | Baltimore Colts | 16–13 | Dallas Cowboys | Chuck Howley | LB |
+| **VI** | 1972 | Dallas Cowboys | 24–3 | Miami Dolphins | Roger Staubach | QB |
+| **VII** | 1973 | Miami Dolphins | 14–7 | Washington Redskins | Jake Scott | S |
+| **VIII** | 1974 | Miami Dolphins | 24–7 | Minnesota Vikings | Larry Csonka | RB |
+| **IX** | 1975 | Pittsburgh Steelers | 16–6 | Minnesota Vikings | Franco Harris | RB |
+| **X** | 1976 | Pittsburgh Steelers | 21–17 | Dallas Cowboys | Lynn Swann | WR |
+| **XI** | 1977 | Oakland Raiders | 32–14 | Minnesota Vikings | Fred Biletnikoff | WR |
+| **XII** | 1978 | Dallas Cowboys | 27–10 | Denver Broncos | Randy White / Harvey Martin | DT / DE |
+| **XIII** | 1979 | Pittsburgh Steelers | 35–31 | Dallas Cowboys | Terry Bradshaw | QB |
+| **XIV** | 1980 | Pittsburgh Steelers | 31–19 | Los Angeles Rams | Terry Bradshaw | QB |
+| **XV** | 1981 | Oakland Raiders | 27–10 | Philadelphia Eagles | Jim Plunkett | QB |
+| **XVI** | 1982 | San Francisco 49ers | 26–21 | Cincinnati Bengals | Joe Montana | QB |
+| **XVII** | 1983 | Washington Redskins | 27–17 | Miami Dolphins | John Riggins | RB |
+| **XVIII** | 1984 | Los Angeles Raiders | 38–9 | Washington Redskins | Marcus Allen | RB |
+| **XIX** | 1985 | San Francisco 49ers | 38–16 | Miami Dolphins | Joe Montana | QB |
+| **XX** | 1986 | Chicago Bears | 46–10 | New England Patriots | Richard Dent | DE |
+| **XXI** | 1987 | New York Giants | 39–20 | Denver Broncos | Phil Simms | QB |
+| **XXII** | 1988 | Washington Redskins | 42–10 | Denver Broncos | Doug Williams | QB |
+| **XXIII** | 1989 | San Francisco 49ers | 20–16 | Cincinnati Bengals | Jerry Rice | WR |
+| **XXIV** | 1990 | San Francisco 49ers | 55–10 | Denver Broncos | Joe Montana | QB |
+| **XXV** | 1991 | New York Giants | 20–19 | Buffalo Bills | Ottis Anderson | RB |
+| **XXVI** | 1992 | Washington Redskins | 37–24 | Buffalo Bills | Mark Rypien | QB |
+| **XXVII** | 1993 | Dallas Cowboys | 52–17 | Buffalo Bills | Troy Aikman | QB |
+| **XXVIII** | 1994 | Dallas Cowboys | 30–13 | Buffalo Bills | Emmitt Smith | RB |
+| **XXIX** | 1995 | San Francisco 49ers | 49–26 | San Diego Chargers | Steve Young | QB |
+| **XXX** | 1996 | Dallas Cowboys | 27–17 | Pittsburgh Steelers | Larry Brown | CB |
+| **XXXI** | 1997 | Green Bay Packers | 35–21 | New England Patriots | Desmond Howard | KR/PR |
+| **XXXII** | 1998 | Denver Broncos | 31–24 | Green Bay Packers | Terrell Davis | RB |
+| **XXXIII** | 1999 | Denver Broncos | 34–19 | Atlanta Falcons | John Elway | QB |
+| **XXXIV** | 2000 | St. Louis Rams | 23–16 | Tennessee Titans | Kurt Warner | QB |
+| **XXXV** | 2001 | Baltimore Ravens | 34–7 | New York Giants | Ray Lewis | LB |
+| **XXXVI** | 2002 | New England Patriots | 20–17 | St. Louis Rams | Tom Brady | QB |
+| **XXXVII** | 2003 | Tampa Bay Buccaneers | 48–21 | Oakland Raiders | Dexter Jackson | S |
+| **XXXVIII** | 2004 | New England Patriots | 32–29 | Carolina Panthers | Tom Brady | QB |
+| **XXXIX** | 2005 | New England Patriots | 24–21 | Philadelphia Eagles | Deion Branch | WR |
+| **XL** | 2006 | Pittsburgh Steelers | 21–10 | Seattle Seahawks | Hines Ward | WR |
+| **XLI** | 2007 | Indianapolis Colts | 29–17 | Chicago Bears | Peyton Manning | QB |
+| **XLII** | 2008 | New York Giants | 17–14 | New England Patriots | Eli Manning | QB |
+| **XLIII** | 2009 | Pittsburgh Steelers | 27–23 | Arizona Cardinals | Santonio Holmes | WR |
+| **XLIV** | 2010 | New Orleans Saints | 31–17 | Indianapolis Colts | Drew Brees | QB |
+| **XLV** | 2011 | Green Bay Packers | 31–25 | Pittsburgh Steelers | Aaron Rodgers | QB |
+| **XLVI** | 2012 | New York Giants | 21–17 | New England Patriots | Eli Manning | QB |
+| **XLVII** | 2013 | Baltimore Ravens | 34–31 | San Francisco 49ers | Joe Flacco | QB |
+| **XLVIII** | 2014 | Seattle Seahawks | 43–8 | Denver Broncos | Malcolm Smith | LB |
+| **XLIX** | 2015 | New England Patriots | 28–24 | Seattle Seahawks | Tom Brady | QB |
+| **50** | 2016 | Denver Broncos | 24–10 | Carolina Panthers | Von Miller | LB |
+| **LI** | 2017 | New England Patriots | 34–28 | Atlanta Falcons | Tom Brady | QB |
+| **LII** | 2018 | Philadelphia Eagles | 41–33 | New England Patriots | Nick Foles | QB |
+| **LIII** | 2019 | New England Patriots | 13–3 | Los Angeles Rams | Julian Edelman | WR |
+| **LIV** | 2020 | Kansas City Chiefs | 31–20 | San Francisco 49ers | Patrick Mahomes | QB |
+| **LV** | 2021 | Tampa Bay Buccaneers | 31–9 | Kansas City Chiefs | Tom Brady | QB |
+| **LVI** | 2022 | Los Angeles Rams | 23–20 | Cincinnati Bengals | Cooper Kupp | WR |
+| **LVII** | 2023 | Kansas City Chiefs | 38–35 | Philadelphia Eagles | Patrick Mahomes | QB |
+| **LVIII** | 2024 | Kansas City Chiefs | 25–22 | San Francisco 49ers | Patrick Mahomes | QB |
+| **LIX** | 2025 | Philadelphia Eagles | 40–22 | Kansas City Chiefs | Jalen Hurts | QB |
+| **LX** | 2026 | Seattle Seahawks | 29–13 | New England Patriots | Kenneth Walker III | RB |
+
+## How to explore Super Bowl MVP data on Superbowl.gg
+
+The Super Bowl MVP record book provides essential context for evaluating postseason performances and championship legacies. While regular-season stats measure endurance over 18 weeks, the Pete Rozelle Trophy measures performance under the most intense scrutiny in American athletics.
+
+On Superbowl.gg, historical MVP data is integrated directly across our live database hubs:
+
+- **Dedicated Super Bowl MVP Hub**: Explore every award winner and all-time leaderboard rankings on our canonical [Super Bowl MVPs page](/super-bowl/mvp).
+- **Super Bowl History & Winners**: Review all 60 game results, franchise championship tallies, and box score summaries in our [Super Bowl winners hub](/super-bowl/winners) and comprehensive [Super Bowl history page](/super-bowl/history).
+- **All-Time Super Bowl Records**: Compare scoring records, margins of victory, and individual milestones on the [Super Bowl records page](/super-bowl/records).
+- **Franchise Championships Analysis**: Read our detailed breakdown of championship dynasties and multi-title franchises in [Super Bowl Winners by Team](/blog/super-bowl-winners-most-championships-by-team).
+- **Super Bowl LXI Host & Postseason Path**: Track dates, venue specifications, and playoff milestones for February 14, 2027, at SoFi Stadium in our [Super Bowl LXI guide](/blog/super-bowl-lxi-sofi-stadium-host-city-postseason-guide).
+- **Live Season Tracking**: Follow current division races and wild-card seeding toward the 2026–2027 playoffs on the [NFL standings page](/nfl/standings) and the live [playoff picture](/nfl/playoffs).
+- **Verified Odds & Predictions**: Monitor timestamped provider lines for the next champion on the [Super Bowl odds page](/super-bowl/odds) and test game forecasts in the [Super Bowl predictions hub](/super-bowl/predictions).
+
+As 32 franchises contest the 2026 regular season for the opportunity to lift the Lombardi Trophy in Southern California, Superbowl.gg preserves the verifiable history of the players who rose to meet football's greatest moment.`,
+  },
 ];
 
 
