@@ -10,7 +10,7 @@ import {
 import { getSportsProvider, providerName, type GameDTO, type SeasonDTO, type TeamDTO } from "@sbgg/sports";
 import { getOddsProvider, type GameOdds, type OddsOutcome } from "@sbgg/odds";
 import { checkAchievements, grantXpAndCoins, recordSettlementRewards } from "@sbgg/gamification";
-import { communityStatValue } from "@sbgg/core";
+import { communityStatValue, sumObserved } from "@sbgg/core";
 import { XMLParser } from "fast-xml-parser";
 import { matchNewsTeam } from "./news";
 import { shouldCaptureOddsSnapshot } from "./odds-snapshot";
@@ -184,6 +184,9 @@ export async function syncTeams(): Promise<JobResult> {
 }
 
 async function upsertGame(leagueId: string, seasonId: string, game: GameDTO): Promise<string> {
+  if (game.homeTeamProviderId === game.awayTeamProviderId || !Number.isInteger(game.week) || game.week < 1 || game.week > 22 || ![game.homeScore, game.awayScore].every(score => Number.isInteger(score) && score >= 0)) throw new Error("Invalid provider game identity, week or score");
+  const expectedSeason = await prisma.season.findUnique({ where: { id: seasonId }, select: { year: true } });
+  if (expectedSeason?.year !== game.seasonYear) throw new Error("Provider game season does not match target season");
   const [homeTeamId, awayTeamId] = await Promise.all([
     mappedId(SPORTS_PROVIDER, "TEAM", game.homeTeamProviderId),
     mappedId(SPORTS_PROVIDER, "TEAM", game.awayTeamProviderId),
@@ -193,6 +196,7 @@ async function upsertGame(leagueId: string, seasonId: string, game: GameDTO): Pr
   }
   const entityId = await mappedId(SPORTS_PROVIDER, "GAME", game.providerId);
   const mapped = entityId ? await prisma.game.findUnique({ where: { id: entityId } }) : null;
+  const finalSnapshot = mapped?.status === "FINAL" && game.status !== "FINAL" ? mapped : null;
   const data = {
     leagueId,
     seasonId,
@@ -201,9 +205,9 @@ async function upsertGame(leagueId: string, seasonId: string, game: GameDTO): Pr
     homeTeamId,
     awayTeamId,
     scheduledAt: validDate(game.scheduledAt),
-    status: game.status,
-    homeScore: game.homeScore,
-    awayScore: game.awayScore,
+    status: finalSnapshot?.status ?? game.status,
+    homeScore: finalSnapshot?.homeScore ?? game.homeScore,
+    awayScore: finalSnapshot?.awayScore ?? game.awayScore,
     quarter: game.quarter,
     clock: game.clock,
     venue: game.venue,
@@ -250,6 +254,9 @@ export async function syncStandings(): Promise<JobResult> {
     const provider = getSportsProvider();
     const { league, season } = await currentSeason();
     const standings = await provider.getStandings("NFL", season.year);
+    if (standings.length !== 32 || new Set(standings.map(row => row.teamProviderId)).size !== 32) throw new Error("Standings import requires 32 unique NFL teams; previous records preserved");
+    if (standings.some(s => ![s.wins, s.losses, s.ties, s.pointsFor, s.pointsAgainst].every(n => Number.isInteger(n) && n >= 0) || s.wins + s.losses + s.ties > 17)) throw new Error("Invalid regular-season standing; previous records preserved");
+    if (standings.reduce((n, s) => n + s.wins - s.losses, 0) !== 0 || standings.reduce((n, s) => n + s.pointsFor - s.pointsAgainst, 0) !== 0) throw new Error("Standings totals do not reconcile; previous records preserved");
     let processed = 0;
     let skipped = 0;
     for (const standing of standings) {
@@ -322,7 +329,7 @@ export async function syncPlayers(): Promise<JobResult> {
         const mapped = entityId
           ? await prisma.player.findUnique({ where: { id: entityId } })
           : await prisma.player.findFirst({ where: { leagueId: league.id, teamId, name: player.name } });
-        const slug = await uniquePlayerSlug(player.slug, player.providerId, mapped?.id ?? null);
+        const slug = mapped?.slug ?? await uniquePlayerSlug(player.slug, player.providerId, null);
         const data = {
           teamId,
           leagueId: league.id,
@@ -337,6 +344,8 @@ export async function syncPlayers(): Promise<JobResult> {
           college: player.college,
           headshotUrl: player.imageUrl,
           status: player.status,
+          rosterSeason: season.year,
+          rosterSyncedAt: new Date(),
         };
         const row = mapped
           ? await prisma.player.update({ where: { id: mapped.id }, data })
@@ -412,6 +421,8 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
         where: { gameId_teamId: { gameId, teamId } },
         update: {
           isHome: stat.isHome,
+          source: SPORTS_PROVIDER,
+          fetchedAt: new Date(),
           totalYards: stat.totalYards,
           passYards: stat.passYards,
           rushYards: stat.rushYards,
@@ -422,6 +433,8 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
           gameId,
           teamId,
           leagueId: game.leagueId,
+          source: SPORTS_PROVIDER,
+          fetchedAt: new Date(),
           isHome: stat.isHome,
           totalYards: stat.totalYards,
           passYards: stat.passYards,
@@ -445,6 +458,8 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
         update: {
           teamId,
           passingYards: stat.passingYards,
+          source: SPORTS_PROVIDER,
+          fetchedAt: new Date(),
           passingTds: stat.passingTds,
           interceptions: stat.interceptions,
           rushingYards: stat.rushingYards,
@@ -459,6 +474,8 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
           playerId,
           teamId,
           leagueId: game.leagueId,
+          source: SPORTS_PROVIDER,
+          fetchedAt: new Date(),
           passingYards: stat.passingYards,
           passingTds: stat.passingTds,
           interceptions: stat.interceptions,
@@ -813,7 +830,7 @@ function playerPropValue(marketKey: string, stats: PlayerGameStats): number | nu
   if (key.includes("rush_yds") || key.includes("rushing_yards")) return stats.rushingYards;
   if (key.includes("reception_yds") || key.includes("receiving_yards")) return stats.receivingYards;
   if (key.includes("receptions")) return stats.receptions;
-  if (key.includes("touchdown")) return (stats.rushingTds ?? 0) + (stats.receivingTds ?? 0);
+  if (key.includes("touchdown")) return sumObserved([stats.rushingTds, stats.receivingTds]);
   return undefined;
 }
 

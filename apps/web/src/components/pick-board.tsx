@@ -129,7 +129,6 @@ export function PickBoard({ games, authenticated, initialGameId, initialOutcomeI
               authenticated={authenticated}
               initialOutcomeId={selection.outcomeId}
               initialMarketGroup={selection.marketGroup}
-              onClose={() => setSelection(null)}
             />
           </aside>
         </div>

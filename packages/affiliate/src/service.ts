@@ -25,10 +25,13 @@ export async function recordAffiliateClick(opts: {
   utm?: { source?: string; medium?: string; campaign?: string };
   device?: string;
   placementKey?: string;
-}): Promise<{ destinationUrl: string; allowed: boolean; reason?: string } | null> {
-  const offer = await prisma.affiliateOffer.findUnique({ where: { slug: opts.offerSlug }, include: { partner: true } });
+}): Promise<{ destinationUrl: string; allowed: boolean; reason?: string; clickId?: string } | null> {
+  const [offer, affiliateFlag] = await Promise.all([
+    prisma.affiliateOffer.findUnique({ where: { slug: opts.offerSlug }, include: { partner: true } }),
+    prisma.featureFlag.findUnique({ where: { key: "affiliate" }, select: { enabled: true } }),
+  ]);
   const now = new Date();
-  if (!offer || !offer.partner.active || offer.status !== "ACTIVE") return null;
+  if (!affiliateFlag?.enabled || !offer || !offer.partner.active || !offer.partner.approvedAt || offer.status !== "ACTIVE") return null;
   if ((offer.startAt && offer.startAt > now) || (offer.endAt && offer.endAt < now)) return null;
 
   const storedRule = parseGeoRestrictions(offer.geoRestrictions);
@@ -36,7 +39,14 @@ export async function recordAffiliateClick(opts: {
   const check = isOfferAllowed(geoRule, opts.visitor);
   if (!check.allowed) return { destinationUrl: offer.destinationUrl, allowed: false, reason: check.reason };
 
-  await prisma.affiliateClick.create({
+  let destination: URL;
+  try {
+    destination = new URL(offer.destinationUrl);
+  } catch {
+    return null;
+  }
+  if (destination.protocol !== "https:" || destination.username || destination.password) return null;
+  const click = await prisma.affiliateClick.create({
     data: {
       offerId: offer.id,
       partnerId: offer.partnerId,
@@ -52,7 +62,8 @@ export async function recordAffiliateClick(opts: {
       placementKey: opts.placementKey,
     },
   });
-  return { destinationUrl: offer.destinationUrl, allowed: true };
+  if (offer.partner.clickIdParam) destination.searchParams.set(offer.partner.clickIdParam, click.id);
+  return { destinationUrl: destination.toString(), allowed: true, clickId: click.id };
 }
 
 /** Record conversions idempotently when an external provider reference is available. */
@@ -71,6 +82,15 @@ export async function recordAffiliateConversion(opts: {
     opts.offerSlug ? prisma.affiliateOffer.findUnique({ where: { slug: opts.offerSlug } }) : null,
     opts.clickId ? prisma.affiliateClick.findUnique({ where: { id: opts.clickId } }) : null,
   ]);
+  if (opts.clickId && !click) throw new Error("Unknown affiliate click");
+  if (opts.offerSlug && !offer) throw new Error("Unknown affiliate offer");
+  if (offer && click && offer.id !== click.offerId) throw new Error("Conversion offer does not match click");
+  if (!offer && !click) throw new Error("A verified offer or click is required");
+  if (opts.amount != null && (!Number.isFinite(opts.amount) || opts.amount < 0)) throw new Error("Invalid commission amount");
+  if (opts.currency && !/^[A-Z]{3}$/.test(opts.currency)) throw new Error("Invalid currency");
+  const partnerId = offer?.partnerId ?? click?.partnerId;
+  if (!partnerId) throw new Error("Unknown affiliate partner");
+  const externalRef = opts.externalRef ? `${partnerId}:${opts.externalRef}` : undefined;
   const data = {
     clickId: click?.id,
     offerId: offer?.id ?? click?.offerId,
@@ -80,10 +100,10 @@ export async function recordAffiliateConversion(opts: {
     amount: opts.amount,
     currency: opts.currency ?? "USD",
     source: opts.source,
-    externalRef: opts.externalRef,
+    externalRef,
   };
-  if (opts.externalRef) {
-    await prisma.affiliateConversion.upsert({ where: { externalRef: opts.externalRef }, update: data, create: data });
+  if (externalRef) {
+    await prisma.affiliateConversion.upsert({ where: { externalRef }, update: data, create: data });
   } else {
     await prisma.affiliateConversion.create({ data });
   }

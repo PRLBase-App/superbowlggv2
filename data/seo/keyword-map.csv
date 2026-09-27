@@ -5,6 +5,16 @@ NFL odds,unmeasured,commercial-investigation,/nfl/odds,/nfl/odds
 NFL schedule,unmeasured,informational,/nfl/schedule,/nfl/schedule
 NFL scores,unmeasured,informational-fresh,/nfl/scores,/nfl/scores
 NFL standings,unmeasured,informational,/nfl/standings,/nfl/standings
+NFC standings,measured-position-36,informational,/nfl/standings,/nfl/standings
+AFC standings,unmeasured,informational,/nfl/standings,/nfl/standings
+NFC East standings,unmeasured,informational,/nfl/standings#nfc-east,/nfl/standings
+NFC North standings,unmeasured,informational,/nfl/standings#nfc-north,/nfl/standings
+NFC South standings,unmeasured,informational,/nfl/standings#nfc-south,/nfl/standings
+NFC West standings,unmeasured,informational,/nfl/standings#nfc-west,/nfl/standings
+AFC East standings,unmeasured,informational,/nfl/standings#afc-east,/nfl/standings
+AFC North standings,unmeasured,informational,/nfl/standings#afc-north,/nfl/standings
+AFC South standings,unmeasured,informational,/nfl/standings#afc-south,/nfl/standings
+AFC West standings,unmeasured,informational,/nfl/standings#afc-west,/nfl/standings
 NFL injuries,unmeasured,informational-fresh,/nfl/injuries,/nfl/injuries
 NFL player stats,unmeasured,informational,/nfl/stats,/nfl/stats
 Super Bowl predictions,unmeasured,informational-community,/super-bowl/predictions,/super-bowl/predictions

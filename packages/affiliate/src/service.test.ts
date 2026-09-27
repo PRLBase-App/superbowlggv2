@@ -19,7 +19,7 @@ vi.mock("@sbgg/db", () => ({
   },
 }));
 
-import { redeemMarketplaceOffer } from "./service";
+import { recordAffiliateClick, recordAffiliateConversion, redeemMarketplaceOffer } from "./service";
 
 type State = {
   offer: any;
@@ -124,5 +124,72 @@ describe("rewards store redemption", () => {
     await expect(redeemMarketplaceOffer("user-1", "test-reward")).resolves.toMatchObject({ ok: true, duplicate: true, promoCode: "PROMO" });
     expect(mocks.prisma.marketplaceRedemption.findFirst).toHaveBeenCalledOnce();
     expect(state.balance).toBe(100);
+  });
+});
+
+describe("affiliate tracking safeguards", () => {
+  function installAffiliateStore(overrides: Record<string, unknown> = {}) {
+    const offer = {
+      id: "affiliate-offer-1",
+      partnerId: "partner-1",
+      slug: "licensed-offer",
+      destinationUrl: "https://partner.example/signup?campaign=nfl",
+      geoRestrictions: JSON.stringify({ allowedCountries: ["US"] }),
+      minimumAge: 21,
+      status: "ACTIVE",
+      startAt: null,
+      endAt: null,
+      partner: { id: "partner-1", active: true, approvedAt: new Date(), clickIdParam: "subid" },
+      ...overrides,
+    };
+    mocks.prisma.affiliateOffer = {
+      findUnique: vi.fn(async ({ where }: any) => where.slug === offer.slug ? offer : null),
+    };
+    mocks.prisma.featureFlag = { findUnique: vi.fn(async () => ({ enabled: true })) };
+    mocks.prisma.affiliateClick = {
+      create: vi.fn(async ({ data }: any) => ({ id: "click-1", ...data })),
+      findUnique: vi.fn(async ({ where }: any) => where.id === "click-1" ? { id: "click-1", offerId: offer.id, partnerId: offer.partnerId, userId: null } : null),
+    };
+    mocks.prisma.affiliateConversion = {
+      create: vi.fn(),
+      upsert: vi.fn(),
+    };
+    return offer;
+  }
+
+  it("requires an approved partner before an offer can produce a click", async () => {
+    installAffiliateStore({ partner: { active: true, approvedAt: null, clickIdParam: "subid" } });
+    await expect(recordAffiliateClick({ offerSlug: "licensed-offer", visitor: { country: "US", age: 21 } })).resolves.toBeNull();
+    expect(mocks.prisma.affiliateClick.create).not.toHaveBeenCalled();
+  });
+
+  it("keeps every direct redirect disabled behind the affiliate feature flag", async () => {
+    installAffiliateStore();
+    mocks.prisma.featureFlag.findUnique.mockResolvedValue({ enabled: false });
+    await expect(recordAffiliateClick({ offerSlug: "licensed-offer", visitor: { country: "US", age: 21 } })).resolves.toBeNull();
+    expect(mocks.prisma.affiliateClick.create).not.toHaveBeenCalled();
+  });
+
+  it("records attribution and passes the internal click id to a safe HTTPS destination", async () => {
+    installAffiliateStore();
+    const result = await recordAffiliateClick({ offerSlug: "licensed-offer", visitor: { country: "us", age: 21 }, placementKey: "standings_inline" });
+    expect(result).toMatchObject({ allowed: true, clickId: "click-1" });
+    expect(new URL(result!.destinationUrl).searchParams.get("subid")).toBe("click-1");
+    expect(mocks.prisma.affiliateClick.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ country: "US", placementKey: "standings_inline" }) }));
+  });
+
+  it("fails closed for invalid or non-HTTPS partner destinations", async () => {
+    installAffiliateStore({ destinationUrl: "http://partner.example/signup" });
+    await expect(recordAffiliateClick({ offerSlug: "licensed-offer", visitor: { country: "US", age: 21 } })).resolves.toBeNull();
+    expect(mocks.prisma.affiliateClick.create).not.toHaveBeenCalled();
+  });
+
+  it("namespaces idempotent conversion references by partner", async () => {
+    installAffiliateStore();
+    await recordAffiliateConversion({ clickId: "click-1", source: "CSV", externalRef: "conversion-9", amount: 12.5, currency: "USD", status: "CONFIRMED" });
+    expect(mocks.prisma.affiliateConversion.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { externalRef: "partner-1:conversion-9" },
+      create: expect.objectContaining({ clickId: "click-1", partnerId: "partner-1", amount: 12.5 }),
+    }));
   });
 });

@@ -5,15 +5,15 @@ import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Badge, TeamBadge, EmptyState } from "@/components/ui";
 import { getTeam } from "@/lib/data";
 import { kickoffDisplay, gameStatusLabel } from "@sbgg/core";
-import { gameWeekLabel } from "@/lib/season";
+import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const team = await getTeam(slug);
   if (!team) return { title: "Team not found" };
   return {
-    title: `${team.name} — Schedule, Stats, Predictions & Odds`,
-    description: `${team.name} (${team.abbreviation}): 2026 NFL schedule, recent results, standings context and community predictions.`,
+    title: `${team.name} Standings, Schedule & Stats`,
+    description: `${team.name} (${team.abbreviation}): ${currentNflSeasonYear()} NFL standings, schedule, recent results and team statistics.`,
     alternates: { canonical: `/nfl/teams/${team.slug}` },
   };
 }
@@ -42,16 +42,20 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Teams", href: "/nfl/teams" }, { label: team.name }]} />
       <SeoHubShell
         title={team.name}
-        description={`${team.city} · ${team.conference} ${team.division}${standing ? ` · Record ${standing.wins}-${standing.losses}${standing.ties ? `-${standing.ties}` : ""}` : ""}${team.stadium ? ` · ${team.stadium}` : ""}`}
+        description={`${currentNflSeasonYear()} NFL season · ${team.division ?? team.conference ?? "NFL"}${standing ? ` · Record ${standing.wins}-${standing.losses}${standing.ties ? `-${standing.ties}` : ""}` : " · Record unavailable"}`}
         links={[
           { href: `/nfl/teams/${team.slug}/predictions`, label: "Team predictions" },
-          { href: `/nfl/teams/${team.slug}/stats`, label: "Team stats" },
-          { href: "/nfl/standings", label: "Standings" },
+          { href: "#team-stats", label: "Team stats" },
+          { href: `/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`, label: `${team.conference ?? "NFL"} standings` },
         ]}
       >
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
-            <h2 className="font-display mb-3 text-xl font-semibold">Games</h2>
+            <section id="team-stats" className="card mb-6 scroll-mt-20 space-y-2">
+              <h2 className="font-display text-xl font-semibold">{team.name} standings</h2>
+              {standing ? <><p>Regular-season record: <strong data-team-record>{standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""}</strong> · Points scored: {standing.pointsFor} · Points allowed: {standing.pointsAgainst}</p><p className="text-xs text-brand-muted">Standings last synced {standing.lastUpdated.toLocaleString("en-US", { timeZone: "UTC" })} UTC. <Link href="/data-methodology" className="underline">Data methodology</Link></p></> : <p>Current-season standings are not available yet.</p>}
+            </section>
+            <h2 className="font-display mb-3 text-xl font-semibold">{currentNflSeasonYear()} schedule and results</h2>
             {games.length === 0 ? (
               <EmptyState title="No games yet" />
             ) : (
@@ -98,8 +102,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             <section>
               <h2 className="font-display mb-3 text-xl font-semibold">Context</h2>
               <div className="card text-sm text-brand-muted">
-                <p><span className="font-semibold text-brand-text">Stadium:</span> {team.stadium}</p>
-                <p className="mt-1"><span className="font-semibold text-brand-text">Conference:</span> {team.conference} {team.division}</p>
+                {team.stadium ? <p><span className="font-semibold text-brand-text">Stadium:</span> {team.stadium}</p> : null}
+                <p className="mt-1"><span className="font-semibold text-brand-text">Division:</span> {team.division ?? team.conference ?? "Not available"}</p>
                 {standing ? (
                   <p className="mt-1"><span className="font-semibold text-brand-text">Record:</span> {standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""} · PF {standing.pointsFor} / PA {standing.pointsAgainst}</p>
                 ) : null}

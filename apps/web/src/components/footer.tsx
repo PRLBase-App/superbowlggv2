@@ -24,6 +24,7 @@ const COMMUNITY_LINKS = [
 ];
 
 const LEGAL = [
+  { href: "/data-methodology", label: "Data sources & corrections" },
   { href: "/affiliate-disclosure", label: "Affiliate disclosure" },
   { href: "/responsible-gaming", label: "Responsible gaming" },
   { href: "/privacy", label: "Privacy policy" },

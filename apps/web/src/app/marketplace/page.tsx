@@ -77,7 +77,7 @@ export default async function MarketplacePage() {
           <SectionTitle sub="Partner offers · 21+ · you leave Superbowl.gg to claim">Sponsored Offers</SectionTitle>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {affiliateOffers.map((o) => (
-              <Link key={o.id} href={`/go/${o.slug}`} className="card card-hover">
+              <Link key={o.id} href={`/go/${o.slug}?p=marketplace_grid`} className="card card-hover">
                 <Badge tone="blue">Sponsored · {o.partner?.name}</Badge>
                 <p className="mt-2 font-semibold text-brand-text">{o.title}</p>
                 <p className="mt-1 line-clamp-2 text-xs text-brand-muted">{o.description}</p>

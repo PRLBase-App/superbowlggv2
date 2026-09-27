@@ -442,6 +442,8 @@ model Player {
   college      String?
   headshotUrl  String?
   status       String? // ACT, IR, OUT, DOUBTFUL, QUESTIONABLE, PUP, NFI
+  rosterSeason Int?
+  rosterSyncedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -562,6 +564,9 @@ model GameTeamStats {
   penaltyYards     Int?
   timeOfPossession Int?
   thirdDownConv    String?
+  source           String?
+  sourceUpdatedAt  DateTime?
+  fetchedAt        DateTime?
 
   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
   team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -589,6 +594,9 @@ model PlayerGameStats {
   tackles        Int?
   sacks          Float?
   fantasyPoints  Float?
+  source         String?
+  sourceUpdatedAt DateTime?
+  fetchedAt      DateTime?
 
   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
   player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
@@ -954,6 +962,8 @@ model AffiliatePartner {
   logoUrl     String?
   description String?
   active      Boolean  @default(true)
+  approvedAt  DateTime?
+  clickIdParam String?
   createdAt   DateTime @default(now())
 
   offers     AffiliateOffer[]

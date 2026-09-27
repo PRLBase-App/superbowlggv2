@@ -39,6 +39,8 @@ data/seo/*.json
 !data/seo/semrush-existing-rankings.csv
 !data/seo/semrush-existing-rankings.json
 !data/seo/semrush-opportunities.csv
+!data/seo/semrush-screenshot-baseline-2026-09-27.json
+!data/seo/ai-visibility-prompts.csv
 
 # local design references + local-only helpers (not part of the deployed app)
 example.PNG

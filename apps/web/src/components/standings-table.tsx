@@ -105,8 +105,11 @@ export function StandingsTable({
   const showCut = showPlayoffLine && mode === "conference" && sortKey === null && rows.length > 7;
 
   return (
-    <div>
-      <table className="w-full text-sm">
+    <div className="min-w-0 max-w-full">
+      <p className="px-4 py-2 text-xs text-brand-muted sm:hidden">Swipe horizontally to see every statistic. Team names stay in view.</p>
+      <div className="max-w-full overflow-x-auto overscroll-x-contain" role="region" aria-label="Scrollable standings table" tabIndex={0}>
+      <table className="w-full min-w-[680px] text-sm">
+        <caption className="sr-only">NFL {mode} records. Sort columns using the header buttons. Record order is not playoff seeding.</caption>
         <thead className="bg-brand-surface/60">
           <tr>
             {COLUMNS.map((col) => (
@@ -115,7 +118,8 @@ export function StandingsTable({
                 aria-sort={
                   sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined
                 }
-                className={`table-head px-2 py-2 ${col.numeric ? "text-right" : ""} ${col.key === "team" ? "px-4" : ""} ${col.hideOnMobile ? "hidden sm:table-cell" : ""}`}
+                scope="col"
+                className={`table-head px-2 py-2 ${col.numeric ? "text-right" : ""} ${col.key === "team" ? "sticky left-0 z-20 bg-brand-surface px-4" : ""}`}
               >
                 <button
                   type="button"
@@ -144,21 +148,22 @@ export function StandingsTable({
                 : "text-brand-muted";
             const row = (
               <tr key={s.id} className={`hover:bg-brand-surface ${inPlayoffs ? "font-semibold" : ""}`}>
-                <td className="px-4 py-2.5">
-                  <Link href={`/nfl/teams/${s.team.slug}`} className="flex items-center gap-2.5">
+                <td className="sticky left-0 z-10 w-[116px] max-w-[200px] bg-brand-bg px-2 py-2.5 sm:w-auto sm:px-4">
+                  <Link href={`/nfl/teams/${s.team.slug}`} className="flex items-center gap-2 sm:gap-2.5" aria-label={`${s.team.name} team page`}>
                     <TeamBadge
                       abbr={s.team.abbreviation}
+                      name={s.team.name}
                       color={s.team.primaryColor}
                       logoUrl={s.team.logoUrl}
                       size="sm"
                     />
-                    <span className="font-medium text-brand-text">{s.team.name}</span>
+                    <span className="min-w-[38px] font-medium text-brand-text sm:min-w-[90px]"><span className="sm:hidden">{s.team.abbreviation}</span><span className="hidden sm:inline">{s.team.name}</span></span>
                     {showDivision && s.team.division ? (
                       <span className="rounded-full bg-brand-surface2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-muted">
                         {s.team.division}
                       </span>
                     ) : null}
-                    {isLeader ? (
+                    {isLeader && showPlayoffLine ? (
                       <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-primary">
                         Div Leader
                       </span>
@@ -170,13 +175,13 @@ export function StandingsTable({
                 <td className="scoreboard-num px-2 py-2.5 text-right">{s.ties}</td>
                 <td className="scoreboard-num px-2 py-2.5 text-right">{formatPct(pctVal)}</td>
                 <td className="scoreboard-num px-2 py-2.5 text-right text-brand-muted">{formatGb(gbVal)}</td>
-                <td className="scoreboard-num hidden px-4 py-2.5 text-right text-brand-muted sm:table-cell">
+                <td className="scoreboard-num px-4 py-2.5 text-right text-brand-muted">
                   {s.pointsFor}
                 </td>
-                <td className="scoreboard-num hidden px-4 py-2.5 text-right text-brand-muted sm:table-cell">
+                <td className="scoreboard-num px-4 py-2.5 text-right text-brand-muted">
                   {s.pointsAgainst}
                 </td>
-                <td className={`hidden px-4 py-2.5 text-right text-xs font-bold sm:table-cell ${streakTone}`}>
+                <td className={`px-4 py-2.5 text-right text-xs font-bold ${streakTone}`}>
                   {s.streak ?? "—"}
                 </td>
               </tr>
@@ -195,6 +200,7 @@ export function StandingsTable({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

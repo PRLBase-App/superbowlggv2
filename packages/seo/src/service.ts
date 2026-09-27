@@ -9,7 +9,7 @@ export const CORE_PUBLIC_PATHS = [
   "/nfl/stats", "/nfl/teams", "/nfl/players", "/nfl/injuries", "/nfl/playoffs", "/nfl/power-rankings",
   "/super-bowl", "/super-bowl/predictions", "/super-bowl/odds", "/super-bowl/schedule", "/super-bowl/history",
   "/super-bowl/winners", "/super-bowl/mvp", "/super-bowl/records", "/super-bowl/locations", "/super-bowl/stadiums",
-  "/how-it-works", "/affiliate-disclosure", "/responsible-gaming", "/privacy", "/terms",
+  "/how-it-works", "/data-methodology", "/affiliate-disclosure", "/responsible-gaming", "/privacy", "/terms",
 ] as const;
 
 function htmlText(value: string | undefined): string | undefined {

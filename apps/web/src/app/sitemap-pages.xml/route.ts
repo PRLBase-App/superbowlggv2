@@ -29,6 +29,7 @@ const publicPages: { path: string; frequency: SitemapEntry["changefreq"]; priori
   { path: "/nfl/playoffs", frequency: "daily", priority: 0.7 },
   { path: "/nfl/power-rankings", frequency: "weekly", priority: 0.6 },
   { path: "/affiliate-disclosure", frequency: "monthly", priority: 0.3 },
+  { path: "/data-methodology", frequency: "monthly", priority: 0.4 },
   { path: "/responsible-gaming", frequency: "monthly", priority: 0.3 },
   { path: "/privacy", frequency: "monthly", priority: 0.2 },
   { path: "/terms", frequency: "monthly", priority: 0.2 },

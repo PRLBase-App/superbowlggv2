@@ -14,7 +14,7 @@ export const revalidate = 3600;
 export default async function NflTeamsPage() {
   const teams = await getTeams();
   const grouped: Record<string, typeof teams> = {};
-  for (const t of teams) (grouped[`${t.conference} ${t.division}`] ??= []).push(t);
+  for (const t of teams) (grouped[t.division ?? t.conference ?? "NFL"] ??= []).push(t);
 
   return (
     <>

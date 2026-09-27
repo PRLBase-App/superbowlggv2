@@ -112,13 +112,12 @@ function BookmakerCarousel({ markets, selectedId, onSelect }: {
   );
 }
 
-export function PredictionComposer({ game, options, authenticated, initialOutcomeId, initialMarketGroup, onClose }: {
+export function PredictionComposer({ game, options, authenticated, initialOutcomeId, initialMarketGroup }: {
   game: GameOption;
   options: PredictionOptionsResult;
   authenticated: boolean;
   initialOutcomeId?: string;
   initialMarketGroup?: ComposerMarket;
-  onClose?: () => void;
 }) {
   const router = useRouter();
   const restoredMarket = options.markets.find((candidate) => candidate.outcomes.some((outcome) => outcome.id === initialOutcomeId));

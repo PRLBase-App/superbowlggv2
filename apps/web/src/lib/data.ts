@@ -57,26 +57,43 @@ export async function getGameWithOdds(gameId: string) {
 }
 
 export async function getTeams() {
-  return prisma.team.findMany({ orderBy: [{ conference: "asc" }, { division: "asc" }, { name: "asc" }] });
+  return prisma.team.findMany({ where: { league: { slug: "NFL" }, conference: { in: ["NFC", "AFC"] } }, orderBy: [{ conference: "asc" }, { division: "asc" }, { name: "asc" }] });
 }
 
 export async function getTeam(slug: string) {
   const season = await getSeason();
+  const rosterYear = season?.year ?? currentNflSeasonYear();
+  const hasSeasonRoster = await prisma.player.count({
+    where: { league: { slug: "NFL" }, rosterSeason: rosterYear },
+  }) > 0;
   return prisma.team.findUnique({
     where: { slug },
     include: {
       homeGames: { where: season ? { seasonId: season.id } : { id: "__no_current_season__" }, include: { awayTeam: true, homeTeam: true }, orderBy: { scheduledAt: "desc" }, take: 20 },
       awayGames: { where: season ? { seasonId: season.id } : { id: "__no_current_season__" }, include: { homeTeam: true, awayTeam: true }, orderBy: { scheduledAt: "desc" }, take: 20 },
-      players: { take: 20 },
-      standings: { include: { season: true } },
+      // Keep the directory usable during the additive migration until the
+      // first full provider sync stamps the active roster.
+      players: {
+        where: hasSeasonRoster ? { rosterSeason: rosterYear } : { rosterSeason: null },
+        orderBy: [{ position: "asc" }, { name: "asc" }],
+      },
+      standings: { where: { seasonId: season?.id ?? "__no_current_season__" }, include: { season: true } },
     },
   });
 }
 
-export async function getPlayer(slug: string) {
+export async function getPlayer(slug: string, year = currentNflSeasonYear(), phase: SeasonType = "REGULAR") {
   return prisma.player.findUnique({
     where: { slug },
-    include: { team: true, gameStats: { include: { game: { include: { homeTeam: true, awayTeam: true } } }, orderBy: { game: { scheduledAt: "desc" } }, take: 10 }, injuries: true },
+    include: {
+      team: true,
+      gameStats: {
+        where: { game: { season: { year, league: { slug: "NFL" } }, seasonType: phase, status: "FINAL" } },
+        include: { game: { include: { homeTeam: true, awayTeam: true } } },
+        orderBy: { game: { scheduledAt: "desc" } },
+      },
+      injuries: { where: { reportedAt: { gte: new Date(Date.UTC(year, 2, 1)), lt: new Date(Date.UTC(year + 1, 2, 1)) } }, orderBy: { reportedAt: "desc" } },
+    },
   });
 }
 
@@ -230,10 +247,12 @@ export async function getMarketplaceOffers() {
 
 export async function getAffiliateOffers() {
   const now = new Date();
+  const flag = await prisma.featureFlag.findUnique({ where: { key: "affiliate" }, select: { enabled: true } });
+  if (!flag?.enabled) return [];
   return prisma.affiliateOffer.findMany({
     where: {
       status: "ACTIVE",
-      partner: { active: true },
+      partner: { active: true, approvedAt: { not: null } },
       AND: [
         { OR: [{ startAt: null }, { startAt: { lte: now } }] },
         { OR: [{ endAt: null }, { endAt: { gte: now } }] },

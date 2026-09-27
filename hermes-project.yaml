@@ -23,6 +23,9 @@ policies:
   monitoring_profile: devops
   backlink_outreach_requires_approval: true
   production_backup_and_rollback_required: true
+  seo_autopublish_scope: one-small-reversible-change
+  seo_preserve_indexed_urls_and_canonicals: true
+  seo_affiliate_activation_requires_manual_approval: true
 marketing:
   publisher: zernio
   status: credentials-required

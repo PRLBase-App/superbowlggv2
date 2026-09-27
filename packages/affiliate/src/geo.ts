@@ -57,7 +57,7 @@ export function parseGeoRestrictions(json: string | null): GeoRule | null {
         return { invalid: true };
       }
     }
-    if (value.minimumAge !== undefined && (typeof value.minimumAge !== "number" || !Number.isFinite(value.minimumAge))) return { invalid: true };
+    if (value.minimumAge !== undefined && (typeof value.minimumAge !== "number" || !Number.isInteger(value.minimumAge) || value.minimumAge < 18 || value.minimumAge > 100)) return { invalid: true };
     return {
       allowedCountries: (value.allowedCountries as string[] | undefined)?.map((entry) => entry.toUpperCase()),
       blockedCountries: (value.blockedCountries as string[] | undefined)?.map((entry) => entry.toUpperCase()),

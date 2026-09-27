@@ -7,11 +7,11 @@ import { Card, EmptyState } from "@/components/ui";
 import { getSeason } from "@/lib/data";
 import { currentNflSeasonYear } from "@/lib/season";
 import { prisma } from "@sbgg/db";
+import { sumObserved } from "@sbgg/core";
 
-export const metadata: Metadata = {
-  title: "2026 NFL Stats & Player Leaders",
-  description: "Current 2026 NFL statistical leaders aggregated from genuine regular-season game data: passing, rushing, receiving and fantasy points.",
-};
+export function generateMetadata(): Metadata {
+  return { title: `${currentNflSeasonYear()} NFL Stats & Player Leaders`, description: `Current ${currentNflSeasonYear()} NFL statistical leaders from available completed regular-season game records.` };
+}
 
 export const revalidate = 600;
 
@@ -23,13 +23,13 @@ type LeaderRow = {
   headshotUrl: string | null;
   team: { abbreviation: string; logoUrl: string | null } | null;
   games: number;
-  passingYards: number;
-  rushingYards: number;
-  receivingYards: number;
-  fantasyPoints: number;
+  passingYards: number | null;
+  rushingYards: number | null;
+  receivingYards: number | null;
+  fantasyPoints: number | null;
 };
 
-function LeaderTable({ title, rows, value, format }: { title: string; rows: LeaderRow[]; value: (row: LeaderRow) => number; format: (number: number) => string }) {
+function LeaderTable({ title, rows, value, format }: { title: string; rows: LeaderRow[]; value: (row: LeaderRow) => number | null; format: (number: number) => string }) {
   return (
     <Card className="overflow-hidden !p-0">
       <div className="flex items-center justify-between border-b border-brand-border bg-brand-surface2 px-4 py-3"><h2 className="font-display text-base font-semibold normal-case text-brand-text">{title}</h2><BarChart3 className="h-4 w-4 text-brand-primary" /></div>
@@ -37,9 +37,9 @@ function LeaderTable({ title, rows, value, format }: { title: string; rows: Lead
         <tr key={row.playerId} className="transition hover:bg-brand-surface2">
           <td className="px-4 py-3 font-display font-bold text-brand-muted">{index + 1}</td>
           <td className="px-2 py-3"><div className="flex items-center gap-2.5">{row.headshotUrl ? <Image src={row.headshotUrl} alt="" width={36} height={36} className="h-9 w-9 rounded-xl bg-brand-surface2 object-cover" /> : <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-primary/10 text-xs font-bold text-brand-primary">{row.position ?? "NFL"}</span>}<div><Link href={`/nfl/players/${row.slug}`} className="font-semibold text-brand-text hover:text-brand-primary">{row.name}</Link><p className="text-[11px] text-brand-muted">{row.team?.abbreviation ?? "NFL"} · {row.games} game{row.games === 1 ? "" : "s"}</p></div></div></td>
-          <td className="scoreboard-num px-4 py-3 text-right font-bold text-brand-primary">{format(value(row))}</td>
+          <td className="scoreboard-num px-4 py-3 text-right font-bold text-brand-primary">{value(row) == null ? "—" : format(value(row)!)}</td>
         </tr>
-      ))}</tbody></table> : <div className="p-5 text-sm leading-6 text-brand-muted">No qualifying 2026 regular-season statistics are available yet.</div>}
+      ))}</tbody></table> : <div className="p-5 text-sm leading-6 text-brand-muted">No qualifying current-season statistics are available yet.</div>}
     </Card>
   );
 }
@@ -71,18 +71,18 @@ export default async function NflStatsPage() {
       fantasyPoints: 0,
     };
     existing.games++;
-    existing.passingYards += stat.passingYards ?? 0;
-    existing.rushingYards += stat.rushingYards ?? 0;
-    existing.receivingYards += stat.receivingYards ?? 0;
-    existing.fantasyPoints += stat.fantasyPoints ?? 0;
+    existing.passingYards = sumObserved([existing.passingYards, stat.passingYards]);
+    existing.rushingYards = sumObserved([existing.rushingYards, stat.rushingYards]);
+    existing.receivingYards = sumObserved([existing.receivingYards, stat.receivingYards]);
+    existing.fantasyPoints = sumObserved([existing.fantasyPoints, stat.fantasyPoints]);
     totals.set(stat.playerId, existing);
   }
   const all = [...totals.values()];
-  const top = (key: keyof Pick<LeaderRow, "passingYards" | "rushingYards" | "receivingYards" | "fantasyPoints">) => [...all].filter((row) => row[key] > 0).sort((left, right) => right[key] - left[key]).slice(0, 10);
+  const top = (key: keyof Pick<LeaderRow, "passingYards" | "rushingYards" | "receivingYards" | "fantasyPoints">) => [...all].filter((row) => row[key] != null && row[key]! > 0).sort((left, right) => right[key]! - left[key]!).slice(0, 10);
 
   return (
     <>
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "2026 stats" }]} />
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: `${currentYear} stats` }]} />
       <SeoHubShell title={`${currentYear} NFL Stats`} description="Season totals calculated from genuine completed regular-season games. Historical game rows are excluded from every current leaderboard.">
         <div className="grid gap-3 sm:grid-cols-3">
           <Card className="flex items-center gap-3"><Database className="h-6 w-6 text-brand-primary" /><div><p className="scoreboard-num text-xl text-brand-text">{gameStats.length.toLocaleString()}</p><p className="text-xs text-brand-muted">player-game stat lines</p></div></Card>

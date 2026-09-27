@@ -38,6 +38,12 @@ function number(value: unknown): number | null {
   return null;
 }
 
+function requiredNumber(value: unknown, field: string): number {
+  const parsed = number(value);
+  if (parsed == null) throw new Error(`API-Sports returned no numeric ${field}`);
+  return parsed;
+}
+
 function bool(value: unknown): boolean {
   return value === true;
 }
@@ -245,11 +251,11 @@ export class ApiSportsProvider implements SportsProvider {
         division: text(row.division),
         divisionRank: number(row.position),
         conferenceRank: null,
-        wins: number(row.won) ?? 0,
-        losses: number(row.lost) ?? 0,
-        ties: number(row.ties) ?? 0,
-        pointsFor: number(points.for) ?? 0,
-        pointsAgainst: number(points.against) ?? 0,
+        wins: requiredNumber(row.won, "standings wins"),
+        losses: requiredNumber(row.lost, "standings losses"),
+        ties: requiredNumber(row.ties, "standings ties"),
+        pointsFor: requiredNumber(points.for, "standings points for"),
+        pointsAgainst: requiredNumber(points.against, "standings points against"),
         streak: text(row.streak),
       }];
     });
@@ -395,6 +401,12 @@ export class ApiSportsProvider implements SportsProvider {
     if (providerId == null || homeId == null || awayId == null || !homeName || !awayName || timestamp == null) return [];
     const stage = text(game.stage) ?? "Regular Season";
     const short = text(status.short);
+    const mappedStatus = gameStatus(short);
+    const homeScore = number(homeScores.total);
+    const awayScore = number(awayScores.total);
+    if ((mappedStatus === "LIVE" || mappedStatus === "FINAL") && (homeScore == null || awayScore == null)) {
+      throw new Error(`API-Sports returned ${mappedStatus.toLowerCase()} game ${providerId} without complete scores`);
+    }
     const quarterMatch = short?.match(/^(?:Q(\d)|(\d)Q)$/);
     return [{
       providerId: String(providerId),
@@ -408,9 +420,9 @@ export class ApiSportsProvider implements SportsProvider {
       homeTeamName: homeName,
       awayTeamName: awayName,
       scheduledAt: new Date(timestamp * 1000).toISOString(),
-      status: gameStatus(short),
-      homeScore: number(homeScores.total) ?? 0,
-      awayScore: number(awayScores.total) ?? 0,
+      status: mappedStatus,
+      homeScore: homeScore ?? 0,
+      awayScore: awayScore ?? 0,
       quarter: quarterMatch ? Number(quarterMatch[1] ?? quarterMatch[2]) : short === "OT" ? 5 : null,
       clock: text(status.timer),
       venue: text(venue.name),

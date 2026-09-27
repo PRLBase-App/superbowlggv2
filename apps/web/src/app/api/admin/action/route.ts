@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma, type UserRole } from "@sbgg/db";
 import { grantXpAndCoins } from "@sbgg/gamification";
 import { requireAdmin } from "@/lib/session";
+import { parseGeoRestrictions } from "@sbgg/affiliate";
 
 const baseSchema = z.object({ action: z.string().min(1), requestId: z.string().uuid() }).passthrough();
 
@@ -105,6 +106,40 @@ export async function POST(request: Request) {
       await audit("MarketplaceOffer", offer.id, { status: parsed.data.status });
       return NextResponse.json({ ok: true });
     }
+    case "affiliate.partnerApproval": {
+      if (session.user.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Super-admin role required" }, { status: 403 });
+      const parsed = z.object({ partnerId: z.string().min(1), approved: z.boolean() }).safeParse(raw);
+      if (!parsed.success) return NextResponse.json({ error: "Invalid partner approval" }, { status: 400 });
+      const partner = await prisma.affiliatePartner.findUnique({ where: { id: parsed.data.partnerId } });
+      if (!partner) return NextResponse.json({ error: "Partner not found" }, { status: 404 });
+      await prisma.$transaction([
+        prisma.affiliatePartner.update({ where: { id: partner.id }, data: { approvedAt: parsed.data.approved ? new Date() : null } }),
+        ...(!parsed.data.approved ? [prisma.affiliateOffer.updateMany({ where: { partnerId: partner.id, status: "ACTIVE" }, data: { status: "PAUSED" } })] : []),
+      ]);
+      await audit("AffiliatePartner", partner.id, { approved: parsed.data.approved });
+      return NextResponse.json({ ok: true });
+    }
+    case "affiliate.offerStatus": {
+      const parsed = z.object({ offerId: z.string().min(1), status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "EXPIRED", "ARCHIVED"]) }).safeParse(raw);
+      if (!parsed.success) return NextResponse.json({ error: "Invalid affiliate offer status" }, { status: 400 });
+      const offer = await prisma.affiliateOffer.findUnique({ where: { id: parsed.data.offerId }, include: { partner: true } });
+      if (!offer) return NextResponse.json({ error: "Affiliate offer not found" }, { status: 404 });
+      if (parsed.data.status === "ACTIVE") {
+        if (!offer.partner.active || !offer.partner.approvedAt) return NextResponse.json({ error: "Approve the partner contract before activation" }, { status: 409 });
+        if (!offer.description?.trim()) return NextResponse.json({ error: "A clear offer description is required" }, { status: 409 });
+        let destination: URL;
+        try { destination = new URL(offer.destinationUrl); } catch { return NextResponse.json({ error: "A valid destination URL is required" }, { status: 409 }); }
+        if (destination.protocol !== "https:" || destination.username || destination.password) return NextResponse.json({ error: "Destination must be a credential-free HTTPS URL" }, { status: 409 });
+        const restrictions = parseGeoRestrictions(offer.geoRestrictions);
+        if (restrictions?.invalid) return NextResponse.json({ error: "Geo restrictions are invalid" }, { status: 409 });
+        if (offer.category === "SPORTSBOOK" && (offer.minimumAge == null || offer.minimumAge < 21 || !restrictions?.allowedCountries?.length)) {
+          return NextResponse.json({ error: "Sportsbook offers require age 21+ and an explicit country allowlist" }, { status: 409 });
+        }
+      }
+      await prisma.affiliateOffer.update({ where: { id: offer.id }, data: { status: parsed.data.status } });
+      await audit("AffiliateOffer", offer.id, { status: parsed.data.status });
+      return NextResponse.json({ ok: true });
+    }
     case "setting.set": {
       const parsed = z.object({ key: z.string().regex(/^[a-zA-Z0-9._-]+$/).max(100), value: z.string().max(10_000), group: z.string().max(100).optional() }).safeParse(raw);
       if (!parsed.success) return NextResponse.json({ error: "Invalid setting" }, { status: 400 });
@@ -114,6 +149,20 @@ export async function POST(request: Request) {
         create: { key: parsed.data.key, value: parsed.data.value, group: parsed.data.group ?? "general" },
       });
       await audit("AppSetting", parsed.data.key, { group: parsed.data.group });
+      return NextResponse.json({ ok: true });
+    }
+    case "featureFlag.set": {
+      if (session.user.role !== "SUPER_ADMIN") return NextResponse.json({ error: "Super-admin role required" }, { status: 403 });
+      const parsed = z.object({ key: z.string().regex(/^[a-zA-Z0-9._-]+$/).max(100), enabled: z.boolean() }).safeParse(raw);
+      if (!parsed.success) return NextResponse.json({ error: "Invalid feature flag" }, { status: 400 });
+      const flag = await prisma.featureFlag.findUnique({ where: { key: parsed.data.key } });
+      if (!flag) return NextResponse.json({ error: "Feature flag not found" }, { status: 404 });
+      if (parsed.data.key === "affiliate" && parsed.data.enabled) {
+        const readyOffers = await prisma.affiliateOffer.count({ where: { status: "ACTIVE", partner: { active: true, approvedAt: { not: null } } } });
+        if (readyOffers === 0) return NextResponse.json({ error: "At least one approved active affiliate offer is required" }, { status: 409 });
+      }
+      await prisma.featureFlag.update({ where: { id: flag.id }, data: { enabled: parsed.data.enabled } });
+      await audit("FeatureFlag", flag.id, { key: flag.key, enabled: parsed.data.enabled });
       return NextResponse.json({ ok: true });
     }
     case "sync.request": {

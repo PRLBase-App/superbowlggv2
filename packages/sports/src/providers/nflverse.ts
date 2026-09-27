@@ -1,4 +1,5 @@
 import { parse } from "csv-parse/sync";
+import { sumObserved } from "@sbgg/core";
 import type {
   CoverageDTO,
   GameDTO,
@@ -468,8 +469,8 @@ export class NflverseProvider implements SportsProvider {
         totalYards: passYards != null && rushYards != null ? passYards + rushYards : null,
         passYards,
         rushYards,
-        turnovers: (integer(row, "passing_interceptions") ?? 0) + (integer(row, "fumbles_lost_total") ?? 0),
-        firstDowns: (integer(row, "passing_first_downs") ?? 0) + (integer(row, "rushing_first_downs") ?? 0),
+        turnovers: sumObserved([integer(row, "passing_interceptions"), integer(row, "fumbles_lost_total")]),
+        firstDowns: sumObserved([integer(row, "passing_first_downs"), integer(row, "rushing_first_downs")]),
       }];
     });
   }

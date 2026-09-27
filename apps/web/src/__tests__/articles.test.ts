@@ -58,9 +58,9 @@ describe("article publishing validation", () => {
 });
 
 describe("launch editorial library", () => {
-  it("contains ten unique, substantial, sourced articles", () => {
-    expect(editorialSeedArticles).toHaveLength(10);
-    expect(new Set(editorialSeedArticles.map((article) => article.slug)).size).toBe(10);
+  it("contains at least ten unique, substantial, sourced articles", () => {
+    expect(editorialSeedArticles.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(editorialSeedArticles.map((article) => article.slug)).size).toBe(editorialSeedArticles.length);
     for (const article of editorialSeedArticles) {
       expect(articleWordCount(article.body), article.slug).toBeGreaterThanOrEqual(700);
       expect(article.sourceLinks.length, article.slug).toBeGreaterThan(0);

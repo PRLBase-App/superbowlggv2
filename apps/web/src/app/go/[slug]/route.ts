@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { recordAffiliateClick } from "@sbgg/affiliate";
 import { getSessionUser } from "@/lib/session";
 import { env } from "@sbgg/core";
+import { cookies } from "next/headers";
+import { ADULT_ATTESTATION_COOKIE, verifyAdultAttestation } from "@/lib/adult-attestation";
 
 /**
  * /go/[slug] — affiliate redirect. Records the click (with geo/utm/device),
@@ -11,6 +13,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const url = new URL(req.url);
   const user = await getSessionUser();
+  const configuration = env();
+  const cookieStore = await cookies();
+  const adultAttested = verifyAdultAttestation(cookieStore.get(ADULT_ATTESTATION_COOKIE)?.value, configuration.AUTH_SECRET);
+  const value = (name: string, max = 120) => url.searchParams.get(name)?.slice(0, max) || undefined;
+  const placementKey = value("p", 80);
 
   const country = req.headers.get("cf-ipcountry")
     ?? req.headers.get("x-vercel-ip-country")
@@ -19,24 +26,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const regionCode = req.headers.get("cf-region-code") ?? req.headers.get("x-vercel-ip-country-region") ?? undefined;
   const result = await recordAffiliateClick({
     offerSlug: slug,
-    visitor: { country, region: country && regionCode ? `${country}-${regionCode}` : undefined, age: null },
+    visitor: { country, region: country && regionCode ? `${country}-${regionCode}` : undefined, age: adultAttested ? 21 : null },
     userId: user?.id,
-    sessionId: url.searchParams.get("s") ?? undefined,
+    sessionId: value("s"),
     referrer: req.headers.get("referer") ?? undefined,
     utm: {
-      source: url.searchParams.get("utm_source") ?? undefined,
-      medium: url.searchParams.get("utm_medium") ?? undefined,
-      campaign: url.searchParams.get("utm_campaign") ?? undefined,
+      source: value("utm_source"),
+      medium: value("utm_medium"),
+      campaign: value("utm_campaign"),
     },
     device: /mobile|android|iphone/i.test(req.headers.get("user-agent") ?? "") ? "mobile" : "desktop",
+    placementKey: placementKey && /^[a-z0-9_-]+$/i.test(placementKey) ? placementKey : undefined,
   });
 
   if (!result) {
-    return NextResponse.redirect(new URL("/marketplace", env().APP_URL), 302);
+    return NextResponse.redirect(new URL("/marketplace", configuration.APP_URL), 302);
   }
   if (!result.allowed) {
+    if (!adultAttested && /age|must be/i.test(result.reason ?? "")) {
+      const ageCheck = new URL(`/offer-age-check/${slug}`, configuration.APP_URL);
+      if (placementKey) ageCheck.searchParams.set("p", placementKey);
+      return NextResponse.redirect(ageCheck, 302);
+    }
     // geo-restricted: show notice instead of redirecting
-    const notice = new URL("/offer-restricted", env().APP_URL);
+    const notice = new URL("/offer-restricted", configuration.APP_URL);
     notice.searchParams.set("offer", slug);
     notice.searchParams.set("reason", result.reason ?? "restricted");
     return NextResponse.redirect(notice, 302);

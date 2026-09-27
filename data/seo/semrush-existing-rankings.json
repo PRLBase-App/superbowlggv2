@@ -1,10 +1,21 @@
 {
-  "capturedAt": "2026-08-11T00:00:00Z",
+  "capturedAt": "2026-09-27T00:00:00Z",
   "domain": "superbowl.gg",
   "database": "us",
-  "source": "semrush-mcp",
+  "source": "semrush-screenshots-with-mcp-fallback",
   "complete": false,
   "error": "NO_API_UNITS",
-  "message": "Authentication succeeded, but the subscription has no API units. No ranking report was executed.",
-  "rankings": []
+  "message": "Authentication succeeded, but the subscription has no API units. The one legible keyword observation below is transcribed from the supplied screenshots; unknown metrics remain null.",
+  "rankings": [
+    {
+      "keyword": "nfc standings",
+      "position": 36,
+      "previousPosition": null,
+      "searchVolume": null,
+      "traffic": null,
+      "url": "https://superbowl.gg/nfl/standings",
+      "intent": "informational",
+      "source": "user-provided-semrush-screenshot"
+    }
+  ]
 }
