@@ -11,6 +11,7 @@ export const brand = {
   legalCompanyName: "Superbowl.gg",
   socialLinks: {
     x: "https://x.com/superbowldotgg",
+    telegram: "https://t.me/superbowldotgg",
   },
   colors: {
     primary: "#3E7DD5",

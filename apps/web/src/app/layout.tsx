@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     "@type": "Organization",
     name: "Superbowl",
     url: `https://${brand.domain}`,
-    sameAs: ["https://x.com/superbowldotgg"],
+    sameAs: [brand.socialLinks.x, brand.socialLinks.telegram],
   };
   return (
     <html lang="en" className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"}>
