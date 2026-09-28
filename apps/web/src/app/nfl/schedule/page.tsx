@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { GamesList } from "@/components/games-list";
+import { ExternalMarkets } from "@/components/external-markets";
 import { getGames, getSeason } from "@/lib/data";
 import { isHistoricalNflSeason, nflSeasonLabel } from "@/lib/season";
 
@@ -84,6 +85,7 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
           ))}
         </nav>
         <GamesList games={games} showVenue />
+        {games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE") ? <ExternalMarkets gameId={games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE")!.id} /> : null}
         <p className="mt-4 text-sm text-brand-muted">Once games finish, finals appear on the <Link href="/nfl/scores" className="font-semibold text-brand-primary hover:underline">NFL scores board</Link> — then compare the result against <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>.</p>
       </SeoHubShell>
     </>

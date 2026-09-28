@@ -1,0 +1,12 @@
+[Unit]
+Description=Superbowl.gg source-backed editorial writer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/home/openclaw/.hermes/.env
+EnvironmentFile=-/home/openclaw/.config/hermes-control-plane/control-plane.env
+Environment=PATH=/home/openclaw/.local/bin:/home/openclaw/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/flock -n /tmp/sbgg-editorial.lock /usr/bin/node /home/openclaw/projects/superbowl.gg/scripts/hermes-editorial-runner.mjs
+TimeoutStartSec=1500

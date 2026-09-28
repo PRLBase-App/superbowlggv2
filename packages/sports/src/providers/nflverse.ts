@@ -43,7 +43,7 @@ const TEAM_ALIASES: Record<string, string> = {
   STL: "LAR",
 };
 const COVERAGE: CoverageDTO = {
-  events: false,
+  events: true,
   teamGameStats: true,
   playerGameStats: true,
   seasonPlayerStats: true,
@@ -442,6 +442,11 @@ export class NflverseProvider implements SportsProvider {
         college: value(row, "college"),
         imageUrl: value(row, "headshot_url"),
         status: value(row, "status_description_abbr") ?? value(row, "status"),
+        birthDate: value(row, "birth_date"),
+        experienceYears: integer(row, "years_exp"),
+        draftYear: integer(row, "draft_year"),
+        draftRound: integer(row, "draft_round"),
+        draftPick: integer(row, "draft_pick"),
       }];
     });
   }
@@ -496,12 +501,60 @@ export class NflverseProvider implements SportsProvider {
         receivingYards: integer(row, "receiving_yards"),
         receivingTds: integer(row, "receiving_tds"),
         fantasyPoints: numeric(row, "fantasy_points"),
+        completions: integer(row, "completions"),
+        attempts: integer(row, "attempts"),
+        passingFirstDowns: integer(row, "passing_first_downs"),
+        passingSacks: integer(row, "sacks_suffered"),
+        carries: integer(row, "carries"),
+        rushingFirstDowns: integer(row, "rushing_first_downs"),
+        targets: integer(row, "targets"),
+        receivingFirstDowns: integer(row, "receiving_first_downs"),
+        fumbles: integer(row, "fumbles_total"),
+        fumblesLost: integer(row, "fumbles_lost_total"),
+        soloTackles: integer(row, "def_tackles_solo"),
+        assistTackles: integer(row, "def_tackle_assists"),
+        tacklesForLoss: numeric(row, "def_tackles_for_loss"),
+        sacks: numeric(row, "def_sacks"),
+        defensiveInterceptions: integer(row, "def_interceptions"),
+        passesDefended: integer(row, "def_pass_defended"),
+        forcedFumbles: integer(row, "def_fumbles_forced"),
+        fieldGoalAttempts: integer(row, "fg_att"),
+        fieldGoalsMade: integer(row, "fg_made"),
+        fieldGoalLongest: integer(row, "fg_long"),
+        extraPointAttempts: integer(row, "pat_att"),
+        extraPointsMade: integer(row, "pat_made"),
+        punts: integer(row, "pt_att"),
+        puntYards: integer(row, "pt_yards"),
+        puntLongest: integer(row, "pt_long"),
+        kickReturns: integer(row, "kickoff_returns"),
+        kickReturnYards: integer(row, "kickoff_return_yards"),
+        puntReturns: integer(row, "punt_returns"),
+        puntReturnYards: integer(row, "punt_return_yards"),
       }];
     });
   }
 
-  async getGameEvents(_providerGameId: string): Promise<GameEventDTO[]> {
-    return [];
+  async getGameEvents(providerGameId: string): Promise<GameEventDTO[]> {
+    const season = Number(providerGameId.slice(0, 4));
+    if (!Number.isInteger(season) || season < 1999 || season > currentNflSeasonYear(this.now())) return [];
+    const rows = await this.csv(`pbp/play_by_play_${season}.csv`, 2 * 60 * 60_000, true);
+    return rows.filter((row) => value(row, "game_id") === providerGameId).flatMap((row): GameEventDTO[] => {
+      const playId = integer(row, "play_id");
+      if (playId == null) return [];
+      return [{
+        gameProviderId: providerGameId,
+        providerEventKey: `${providerGameId}:${playId}`,
+        sequence: playId,
+        quarter: value(row, "qtr"),
+        clock: value(row, "time"),
+        teamProviderId: value(row, "posteam") ? canonicalTeamId(value(row, "posteam")!) : null,
+        playerProviderId: value(row, "passer_player_id") ?? value(row, "rusher_player_id") ?? value(row, "receiver_player_id"),
+        type: value(row, "play_type") ?? "PLAY",
+        description: value(row, "desc"),
+        homeScore: integer(row, "total_home_score"),
+        awayScore: integer(row, "total_away_score"),
+      }];
+    });
   }
 }
 

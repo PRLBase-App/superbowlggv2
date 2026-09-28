@@ -2,6 +2,9 @@ import { env } from "@sbgg/core";
 import { Prisma, prisma, type SyncJobType } from "@sbgg/db";
 import { SeoService } from "@sbgg/seo";
 import { providerName } from "@sbgg/sports";
+import { startSportsScoreFeed } from "./sports-live";
+import { enqueueEditorialJobs } from "./editorial";
+import { syncMarketQuotes } from "./market-quotes";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -161,6 +164,15 @@ async function runDue(): Promise<JobResult[]> {
   await runScheduled("PROCESS_GAMIFICATION", 30 * MINUTE, "referrals", processReferrals, results);
   await runScheduled("SEND_NOTIFICATIONS", 15 * MINUTE, "notifications", sendFollowNotifications, results);
   await runScheduled("SYNC_NEWS", 30 * MINUTE, "NFL news", syncNews, results);
+  try { const count = await syncMarketQuotes(); if (count) console.info(`[markets] recorded ${count} quotes`); }
+  catch (error) { results.push({ processed: 0, error: error instanceof Error ? error.message : String(error) }); }
+  try {
+    const queued = await enqueueEditorialJobs();
+    if (queued) console.info(`[editorial] queued ${queued} game jobs`);
+  } catch (error) {
+    console.error("[editorial] enqueue failed", error);
+    results.push({ processed: 0, error: error instanceof Error ? error.message : String(error) });
+  }
 
   const seo = new SeoService();
   try {
@@ -209,6 +221,7 @@ async function waitForNextCycle(durationMs: number): Promise<void> {
 
 /** Always-on Railway worker wrapper around the durable due dispatcher. */
 async function runLoop(): Promise<JobResult[]> {
+  const stopSportsFeed = startSportsScoreFeed();
   const handleSigterm = () => requestStop("SIGTERM");
   const handleSigint = () => requestStop("SIGINT");
   process.once("SIGTERM", handleSigterm);
@@ -223,9 +236,10 @@ async function runLoop(): Promise<JobResult[]> {
       } catch (error) {
         console.error("[worker] cycle failed; due jobs will retry", error);
       }
-      if (!stopRequested) await waitForNextCycle(Math.max(MINUTE, 10 * MINUTE - (Date.now() - startedAt)));
+      if (!stopRequested) await waitForNextCycle(Math.max(MINUTE, 5 * MINUTE - (Date.now() - startedAt)));
     }
   } finally {
+    stopSportsFeed();
     process.off("SIGTERM", handleSigterm);
     process.off("SIGINT", handleSigint);
   }
@@ -246,6 +260,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   settle: settlePredictions,
   referrals: processReferrals,
   notifications: sendFollowNotifications,
+  editorial: async () => ({ processed: await enqueueEditorialJobs() }),
 };
 
 async function main(): Promise<void> {

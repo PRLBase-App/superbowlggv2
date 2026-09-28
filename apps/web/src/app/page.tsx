@@ -12,6 +12,7 @@ import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 import { currentNflSeasonYear, gameWeekLabel, gameWeekTitle } from "@/lib/season";
 import { getPublishedArticles } from "@/lib/articles";
 import { ArticleCard } from "@/components/article-card";
+import { ExternalMarkets } from "@/components/external-markets";
 
 export const metadata: Metadata = {
   title: "NFL Predictions, News, Stats & Super Bowl Odds",
@@ -135,6 +136,7 @@ export default async function HomePage() {
               </div>
             </Link>
           ))}</div> : <EmptyState title="The 2026 schedule is synchronizing" body="No historical game is substituted while current provider data is unavailable." />}
+          {showGames[0] ? <div className="mt-5"><ExternalMarkets gameId={showGames[0].id} /></div> : null}
         </div>
         <aside className="card h-fit overflow-hidden !p-0 lg:sticky lg:top-28">
           <div className="bg-[#0d393a] p-5 text-white"><p className="text-xs font-bold uppercase tracking-[0.14em] text-white/50">Prediction coupon</p><h2 className="mt-2 font-display text-2xl font-semibold">Build your next pick</h2><p className="mt-2 text-sm leading-6 text-white/65">Choose a real scheduled game, select an available market and publish your reasoning before kickoff.</p></div>

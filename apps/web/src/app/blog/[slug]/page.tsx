@@ -8,6 +8,8 @@ import { ArticleContent } from "@/components/article-content";
 import { Breadcrumbs } from "@/components/seo-shell";
 import { Badge } from "@/components/ui";
 import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, getPublishedArticle, getRelatedArticles, safeJsonLd } from "@/lib/articles";
+import { prisma } from "@sbgg/db";
+import { ExternalMarkets } from "@/components/external-markets";
 
 export const revalidate = 300;
 
@@ -43,7 +45,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) notFound();
-  const [related] = await Promise.all([getRelatedArticles(article)]);
+  const [related, games] = await Promise.all([
+    getRelatedArticles(article),
+    prisma.articleGame.findMany({ where: { articleId: article.id }, include: { game: { include: { homeTeam: true, awayTeam: true } } } }),
+  ]);
   const sources = articleSources(article.sourceLinks);
   const headings = articleHeadings(article.body);
   const published = article.publishedAt ?? article.createdAt;
@@ -66,6 +71,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     publisher: { "@type": "Organization", name: "Superbowl.gg", url: "https://superbowl.gg", logo: { "@type": "ImageObject", url: "https://superbowl.gg/android-chrome-512x512.png" } },
     image: article.heroImageUrl || "https://superbowl.gg/opengraph-image",
     citation: sources.map((source) => source.url),
+    about: games.map(({ game }) => ({ "@type": "SportsEvent", name: `${game.awayTeam.name} at ${game.homeTeam.name}`, url: `https://superbowl.gg/games/${game.id}`, startDate: game.scheduledAt.toISOString() })),
   };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -103,9 +109,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
+        {games.length ? <div className="mx-auto mt-5 grid max-w-6xl gap-3 sm:grid-cols-2">{games.map(({ game, role }) => <Link key={game.id} href={`/games/${game.id}`} className="card card-hover flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-brand-primary">{role === "RECAP" ? "Game recap" : role === "PREVIEW" ? "Game preview" : "Featured game"}</p><p className="mt-1 font-semibold">{game.awayTeam.name} at {game.homeTeam.name}</p><p className="text-xs text-brand-muted">Week {game.week} · {game.status === "FINAL" ? `Final ${game.awayScore}–${game.homeScore}` : game.scheduledAt.toLocaleString("en-US", { timeZone: "America/New_York" })}</p></div><span className="text-brand-primary">View game →</span></Link>)}</div> : null}
+        {games.length ? <div className="mx-auto mt-5 max-w-6xl space-y-4">{games.map(({ game }) => <ExternalMarkets key={game.id} gameId={game.id} />)}</div> : null}
+
         <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,760px)_270px] lg:items-start">
           <div className="min-w-0 rounded-[24px] border border-brand-border bg-brand-surface px-5 py-7 shadow-sm sm:px-9 sm:py-10">
-            <ArticleContent body={article.body} />
+            <ArticleContent body={article.body.replace(/\s*\[\[E:[A-Za-z0-9_.:-]+\]\]/g, "")} />
 
             {oddsEducation ? (
               <aside className="mt-10 rounded-2xl border border-brand-warning/30 bg-brand-warning/10 p-5 text-sm leading-6 text-brand-text">

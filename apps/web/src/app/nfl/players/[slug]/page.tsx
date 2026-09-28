@@ -3,19 +3,37 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
+import { PlayerPortrait } from "@/components/player-portrait";
+import { ExternalMarkets } from "@/components/external-markets";
 import { getPlayer } from "@/lib/data";
+import { playerStatColumns } from "@/lib/player-stats";
 import { currentNflSeasonYear } from "@/lib/season";
-import { observedStat, sumObserved } from "@sbgg/core";
-import { prisma } from "@sbgg/db";
+import { observedStat } from "@sbgg/core";
+import { prisma, type PlayerGameStats } from "@sbgg/db";
+
+export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const player = await prisma.player.findUnique({ where: { slug } });
   if (!player) return { title: "Player not found" };
-  return { title: `${player.name} — Stats & Game Log`, description: `${player.name}: season-specific NFL statistics and game logs, with coverage and missing values explained.`, alternates: { canonical: `/nfl/players/${player.slug}` } };
+  return { title: `${player.name} — Stats & Game Log`, description: `${player.name}: NFL profile, season statistics and game logs with source coverage explained.`, alternates: { canonical: `/nfl/players/${player.slug}` } };
 }
 
-export const revalidate = 600;
+function ageOn(birthDate: Date, date: Date): number {
+  let years = date.getUTCFullYear() - birthDate.getUTCFullYear();
+  if (date.getUTCMonth() < birthDate.getUTCMonth() || (date.getUTCMonth() === birthDate.getUTCMonth() && date.getUTCDate() < birthDate.getUTCDate())) years--;
+  return years;
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+async function nextTeamGame(teamId: string) {
+  const cutoff = new Date(Date.now() - 6 * 60 * 60_000);
+  return prisma.game.findFirst({ where: { status: { in: ["SCHEDULED", "LIVE"] }, scheduledAt: { gte: cutoff }, OR: [{ homeTeamId: teamId }, { awayTeamId: teamId }] }, orderBy: { scheduledAt: "asc" }, select: { id: true } });
+}
 
 export default async function PlayerPage({ params, searchParams }: {
   params: Promise<{ slug: string }>;
@@ -29,58 +47,82 @@ export default async function PlayerPage({ params, searchParams }: {
   const phase = query.phase === "PRE" || query.phase === "POST" ? query.phase : "REGULAR";
   const player = await getPlayer(slug, year, phase);
   if (!player) notFound();
+  const [careerRows, linkedArticles, nextGame] = await Promise.all([
+    prisma.playerGameStats.findMany({
+      where: { playerId: player.id, game: { league: { slug: "NFL" }, status: "FINAL" } },
+      include: { game: { select: { seasonType: true, season: { select: { year: true } } } } },
+      orderBy: { game: { scheduledAt: "desc" } },
+    }),
+    prisma.articleGame.findMany({
+      where: { gameId: { in: player.gameStats.slice(0, 20).map((row) => row.gameId) }, article: { status: "PUBLISHED", publishedAt: { lte: new Date() } } },
+      include: { article: true }, take: 6,
+    }),
+    player.teamId ? nextTeamGame(player.teamId) : Promise.resolve(null),
+  ]);
+  const columns = playerStatColumns(player.position);
   const pageCount = Math.max(1, Math.ceil(player.gameStats.length / 10));
   const page = Math.min(pageCount, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
   const rows = player.gameStats.slice((page - 1) * 10, page * 10);
-  const availableSeasons = await prisma.season.findMany({ where: { league: { slug: "NFL" }, year: { lte: current } }, orderBy: { year: "desc" }, select: { year: true } });
-  const years = [...new Set([current, year, ...availableSeasons.map(s => s.year)])].sort((a, b) => b - a);
-  const statKeys = ["passingYards", "passingTds", "rushingYards", "receptions", "receivingYards", "fantasyPoints"] as const;
-  const totals = Object.fromEntries(statKeys.map(key => [key, sumObserved(player.gameStats.map(s => s[key]))]));
+  const years = [...new Set([current, year, ...careerRows.map((row) => row.game.season.year)])].sort((a, b) => b - a);
   const phaseLabel = phase === "PRE" ? "Preseason" : phase === "POST" ? "Postseason" : "Regular season";
-  const offense = ["QB", "RB", "FB", "WR", "TE"].includes(player.position ?? "");
   const pageUrl = (next: number) => `/nfl/players/${slug}?season=${year}&phase=${phase}&page=${next}`;
-  const schema = { "@context": "https://schema.org", "@type": "Person", name: player.name, jobTitle: player.position ?? undefined, url: `https://superbowl.gg/nfl/players/${player.slug}` };
+  const career = new Map<string, PlayerGameStats[]>();
+  for (const row of careerRows) {
+    const key = `${row.game.season.year}|${row.game.seasonType}`;
+    career.set(key, [...(career.get(key) ?? []), row]);
+  }
+  const articles = [...new Map(linkedArticles.map((row) => [row.article.id, row.article])).values()];
+  const profileFacts = [
+    ["Position", player.position], ["Jersey", player.jerseyNumber == null ? null : `#${player.jerseyNumber}`],
+    ["Roster status", player.status], ["Height", player.height], ["Weight", player.weight == null ? null : `${player.weight} lb`],
+    ["Born", player.birthDate ? `${formatDate(player.birthDate)} · age ${ageOn(player.birthDate, new Date())}` : null],
+    ["College", player.college], ["Experience", player.experienceYears == null ? null : `${player.experienceYears} season${player.experienceYears === 1 ? "" : "s"}`],
+    ["Draft", player.draftYear == null ? null : `${player.draftYear}${player.draftRound == null ? "" : ` · Round ${player.draftRound}`}${player.draftPick == null ? "" : ` · Pick ${player.draftPick}`}`],
+  ] as const;
+  const schema = {
+    "@context": "https://schema.org", "@type": "Person", name: player.name,
+    description: `${player.name}${player.position ? `, ${player.position}` : ""}${player.team ? ` for the ${player.team.name}` : ""}. NFL statistics and game log with data provenance.`,
+    jobTitle: player.position ?? undefined,
+    url: `https://superbowl.gg/nfl/players/${player.slug}`,
+    image: player.headshotUrl ?? undefined,
+    birthDate: player.birthDate?.toISOString().slice(0, 10),
+    height: player.height ?? undefined,
+    weight: player.weight == null ? undefined : { "@type": "QuantitativeValue", value: player.weight, unitText: "lb" },
+    memberOf: player.team ? { "@type": "SportsTeam", name: player.team.name, url: `https://superbowl.gg/nfl/teams/${player.team.slug}` } : undefined,
+    alumniOf: player.college ? { "@type": "CollegeOrUniversity", name: player.college } : undefined,
+  };
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
     <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Players", href: "/nfl/players" }, { label: player.name }]} />
     <SeoHubShell title={player.name} description={`${player.position ?? "Player"} · ${year} ${phaseLabel.toLowerCase()} statistics`}>
+      <Card className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <PlayerPortrait name={player.name} src={player.headshotUrl} team={player.team?.abbreviation ?? null} />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">NFL player profile</p>
+          <h2 className="mt-1 font-display text-2xl font-bold">{player.name}</h2>
+          {player.team ? <Link href={`/nfl/teams/${player.team.slug}`} className="mt-1 inline-block font-semibold text-brand-primary hover:underline">{player.team.name}</Link> : <p className="mt-1 text-sm text-brand-muted">Team unavailable</p>}
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">{profileFacts.filter(([, value]) => value != null).map(([label, value]) => <div key={label}><dt className="text-xs text-brand-muted">{label}</dt><dd className="font-medium">{value}</dd></div>)}</dl>
+          {player.injuries[0] ? <p className="mt-4 text-sm text-brand-muted">Latest injury report: <strong className="text-brand-text">{player.injuries[0].status}</strong>{player.injuries[0].bodyPart ? ` · ${player.injuries[0].bodyPart}` : ""} · {formatDate(player.injuries[0].reportedAt)}</p> : null}
+        </div>
+      </Card>
+      {nextGame ? <ExternalMarkets gameId={nextGame.id} /> : null}
       <form className="flex flex-wrap items-end gap-3" method="get">
         <label className="text-sm">Season<select name="season" defaultValue={year} className="ml-2 rounded border border-brand-border bg-brand-surface p-2">{years.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
         <label className="text-sm">Phase<select name="phase" defaultValue={phase} className="ml-2 rounded border border-brand-border bg-brand-surface p-2"><option value="REGULAR">Regular season</option><option value="PRE">Preseason</option><option value="POST">Playoffs</option></select></label>
         <button className="tab" type="submit">Show statistics</button>
       </form>
-      <div className="grid min-w-0 gap-6 lg:grid-cols-3">
-        <section className="min-w-0 space-y-3 lg:col-span-2">
-          <h2 className="font-display text-xl font-semibold">{year} game log</h2>
-          {!rows.length ? <EmptyState title="Statistics unavailable for this selection" body="No completed-game statistics have been supplied for this season and phase. This does not mean the player appeared in zero games." /> : <>
-            <div className="max-w-full overflow-x-auto rounded-xl border border-brand-border" role="region" aria-label="Scrollable player game log" tabIndex={0}>
-              <table className="w-full min-w-[740px] text-sm">
-                <caption className="sr-only">{player.name}, {year} {phaseLabel}. A dash means unavailable.</caption>
-                <thead><tr>{["Date / game", "Pass yds", "Pass TD", "INT", "Rush yds", "Rec", "Rec yds", "Fantasy"].map(label => <th scope="col" key={label} className="bg-brand-surface px-3 py-3 text-left">{label}</th>)}</tr></thead>
-                <tbody>{rows.map(s => <tr key={s.id} className="border-t border-brand-border">
-                  <td className="px-3 py-3"><Link className="text-brand-primary" href={`/games/${s.gameId}`}>{s.game.awayTeam.abbreviation} @ {s.game.homeTeam.abbreviation}</Link><p className="text-xs text-brand-muted">{s.game.scheduledAt.toLocaleDateString("en-US", { timeZone: "America/New_York" })} · Week {s.game.week}</p></td>
-                  {[s.passingYards, s.passingTds, s.interceptions, s.rushingYards, s.receptions, s.receivingYards, s.fantasyPoints].map((value, i) => <td key={i} className="scoreboard-num px-3 py-3">{observedStat(value, i === 6 ? 1 : undefined)}</td>)}
-                </tr>)}</tbody>
-              </table>
-            </div>
-            <nav aria-label="Game log pages" className="flex items-center gap-4 text-sm">{page > 1 ? <Link href={pageUrl(page - 1)} className="underline">Previous</Link> : null}<span>Page {page} of {pageCount}</span>{page < pageCount ? <Link href={pageUrl(page + 1)} className="underline">Next</Link> : null}</nav>
-          </>}
-        </section>
-        <aside className="space-y-3">
-          <h2 className="font-display text-xl font-semibold">{year} season totals</h2>
-          <Card>
-            <p className="mb-3 text-sm text-brand-muted">{phaseLabel} · {player.gameStats.length} available game {player.gameStats.length === 1 ? "record" : "records"}. Totals include every available record, across all log pages.</p>
-            {player.gameStats.length > 0 && offense ? <dl className="grid grid-cols-2 gap-3 text-sm">
-              {player.position === "QB" ? <><div><dt>Passing yards</dt><dd className="scoreboard-num text-lg">{observedStat(totals.passingYards)}</dd></div><div><dt>Passing TD</dt><dd className="scoreboard-num text-lg">{observedStat(totals.passingTds)}</dd></div></> : null}
-              <div><dt>Rushing yards</dt><dd className="scoreboard-num text-lg">{observedStat(totals.rushingYards)}</dd></div>
-              {player.position !== "QB" ? <><div><dt>Receptions</dt><dd className="scoreboard-num text-lg">{observedStat(totals.receptions)}</dd></div><div><dt>Receiving yards</dt><dd className="scoreboard-num text-lg">{observedStat(totals.receivingYards)}</dd></div></> : null}
-              <div><dt>Fantasy points</dt><dd className="scoreboard-num text-lg">{observedStat(totals.fantasyPoints, 1)}</dd></div>
-            </dl> : <p className="text-sm text-brand-muted">Position-appropriate season totals are not available in this dataset.</p>}
-          </Card>
-        </aside>
-      </div>
-      <p className="text-sm leading-6 text-brand-muted">A dash means a value is unavailable or the aggregate has missing observations. A measured zero is displayed as 0. Available game records do not prove complete season coverage. Team abbreviations in the log describe that game, including games before a transfer. <Link href="/data-methodology" className="underline">Data sources and corrections</Link>.</p>
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold">{year} {phaseLabel.toLowerCase()} totals</h2>
+        {player.gameStats.length ? <Card><p className="mb-4 text-sm text-brand-muted">{player.gameStats.length} available game records. A dash means at least one observation is missing.</p><dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">{columns.map((column) => <div key={column.label}><dt className="text-xs text-brand-muted">{column.label}</dt><dd className="scoreboard-num text-xl">{observedStat(column.value(player.gameStats), column.decimals)}</dd></div>)}</dl></Card> : <EmptyState title="Season statistics unavailable" body="No completed-game statistics have been supplied for this selection. This does not mean the player appeared in zero games." />}
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold">Recent games</h2>
+        {rows.length ? <><div className="max-w-full overflow-x-auto rounded-xl border border-brand-border" role="region" aria-label="Scrollable player game log" tabIndex={0}><table className="w-full min-w-[740px] text-sm"><caption className="sr-only">{player.name}, {year} {phaseLabel}. A dash means unavailable.</caption><thead><tr><th scope="col" className="bg-brand-surface px-3 py-3 text-left">Date / game</th>{columns.map((column) => <th scope="col" key={column.label} className="bg-brand-surface px-3 py-3 text-left">{column.label}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row.id} className="border-t border-brand-border"><td className="px-3 py-3"><Link className="text-brand-primary" href={`/games/${row.gameId}`}>{row.game.awayTeam.abbreviation} @ {row.game.homeTeam.abbreviation}</Link><p className="text-xs text-brand-muted">{row.game.scheduledAt.toLocaleDateString("en-US", { timeZone: "America/New_York" })} · Week {row.game.week}</p></td>{columns.map((column) => <td key={column.label} className="scoreboard-num px-3 py-3">{observedStat(column.value([row]), column.decimals)}</td>)}</tr>)}</tbody></table></div><nav aria-label="Game log pages" className="flex items-center gap-4 text-sm">{page > 1 ? <Link href={pageUrl(page - 1)} className="underline">Previous</Link> : null}<span>Page {page} of {pageCount}</span>{page < pageCount ? <Link href={pageUrl(page + 1)} className="underline">Next</Link> : null}</nav></> : <p className="text-sm text-brand-muted">No game log is available for this selection.</p>}
+      </section>
+      {career.size ? <section className="space-y-3"><h2 className="font-display text-xl font-semibold">Career by season</h2><div className="max-w-full overflow-x-auto rounded-xl border border-brand-border" role="region" aria-label="Scrollable career by season table" tabIndex={0}><table className="w-full min-w-[740px] text-sm"><thead><tr><th className="bg-brand-surface px-3 py-3 text-left">Season</th><th className="bg-brand-surface px-3 py-3 text-left">Games with data</th>{columns.map((column) => <th key={column.label} className="bg-brand-surface px-3 py-3 text-left">{column.label}</th>)}</tr></thead><tbody>{[...career.entries()].map(([key, gameRows]) => <tr key={key} className="border-t border-brand-border"><td className="px-3 py-3">{key.replace("|", " · ")}</td><td className="px-3 py-3">{gameRows.length}</td>{columns.map((column) => <td key={column.label} className="scoreboard-num px-3 py-3">{observedStat(column.value(gameRows), column.decimals)}</td>)}</tr>)}</tbody></table></div></section> : null}
+      {articles.length ? <section className="space-y-3"><h2 className="font-display text-xl font-semibold">Game analysis</h2><div className="grid gap-3 sm:grid-cols-2">{articles.map((article) => <Link key={article.id} href={`/blog/${article.slug}`} className="card card-hover block"><h3 className="font-semibold">{article.title}</h3><p className="mt-1 text-sm text-brand-muted">{article.excerpt}</p></Link>)}</div></section> : null}
+      <p className="text-sm leading-6 text-brand-muted">A dash means a value is unavailable or an aggregate includes missing observations. A measured zero appears as 0. Game records do not prove complete season coverage. <Link href="/data-methodology" className="underline">Data sources and corrections</Link>.</p>
     </SeoHubShell>
   </>;
 }

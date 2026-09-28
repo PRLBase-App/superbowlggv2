@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import {
   Prisma,
   prisma,
@@ -197,6 +196,7 @@ async function upsertGame(leagueId: string, seasonId: string, game: GameDTO): Pr
   const entityId = await mappedId(SPORTS_PROVIDER, "GAME", game.providerId);
   const mapped = entityId ? await prisma.game.findUnique({ where: { id: entityId } }) : null;
   const finalSnapshot = mapped?.status === "FINAL" && game.status !== "FINAL" ? mapped : null;
+  const liveSnapshot = mapped?.status === "LIVE" && mapped.liveSource === "polymarket-sports" && game.status !== "FINAL" ? mapped : null;
   const data = {
     leagueId,
     seasonId,
@@ -205,15 +205,17 @@ async function upsertGame(leagueId: string, seasonId: string, game: GameDTO): Pr
     homeTeamId,
     awayTeamId,
     scheduledAt: validDate(game.scheduledAt),
-    status: finalSnapshot?.status ?? game.status,
-    homeScore: finalSnapshot?.homeScore ?? game.homeScore,
-    awayScore: finalSnapshot?.awayScore ?? game.awayScore,
-    quarter: game.quarter,
-    clock: game.clock,
+    status: finalSnapshot?.status ?? liveSnapshot?.status ?? game.status,
+    homeScore: finalSnapshot?.homeScore ?? liveSnapshot?.homeScore ?? game.homeScore,
+    awayScore: finalSnapshot?.awayScore ?? liveSnapshot?.awayScore ?? game.awayScore,
+    quarter: finalSnapshot?.quarter ?? liveSnapshot?.quarter ?? game.quarter,
+    clock: finalSnapshot?.clock ?? liveSnapshot?.clock ?? game.clock,
     venue: game.venue,
     broadcast: game.broadcast,
     stage: game.stage,
-    providerUpdatedAt: new Date(),
+    providerUpdatedAt: finalSnapshot?.providerUpdatedAt ?? liveSnapshot?.providerUpdatedAt ?? new Date(),
+    liveSource: finalSnapshot?.liveSource ?? liveSnapshot?.liveSource ?? (game.status === "FINAL" ? SPORTS_PROVIDER : mapped?.liveSource ?? null),
+    ...(mapped?.status !== "FINAL" && game.status === "FINAL" ? { finalObservedAt: new Date() } : {}),
   };
   const row = mapped
     ? await prisma.game.update({ where: { id: mapped.id }, data })
@@ -342,6 +344,11 @@ export async function syncPlayers(): Promise<JobResult> {
           height: player.height,
           weight: player.weight,
           college: player.college,
+          birthDate: player.birthDate && !Number.isNaN(Date.parse(player.birthDate)) ? new Date(player.birthDate) : null,
+          experienceYears: player.experienceYears ?? null,
+          draftYear: player.draftYear ?? null,
+          draftRound: player.draftRound ?? null,
+          draftPick: player.draftPick ?? null,
           headshotUrl: player.imageUrl,
           status: player.status,
           rosterSeason: season.year,
@@ -453,6 +460,37 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
       const playerId = await mappedId(SPORTS_PROVIDER, "PLAYER", stat.playerProviderId);
       if (!playerId) continue;
       const teamId = stat.teamProviderId ? await mappedId(SPORTS_PROVIDER, "TEAM", stat.teamProviderId) : null;
+      const extended = {
+        completions: stat.completions ?? null,
+        attempts: stat.attempts ?? null,
+        passingFirstDowns: stat.passingFirstDowns ?? null,
+        passingSacks: stat.passingSacks ?? null,
+        carries: stat.carries ?? null,
+        rushingFirstDowns: stat.rushingFirstDowns ?? null,
+        targets: stat.targets ?? null,
+        receivingFirstDowns: stat.receivingFirstDowns ?? null,
+        fumbles: stat.fumbles ?? null,
+        fumblesLost: stat.fumblesLost ?? null,
+        soloTackles: stat.soloTackles ?? null,
+        assistTackles: stat.assistTackles ?? null,
+        tacklesForLoss: stat.tacklesForLoss ?? null,
+        sacks: stat.sacks ?? null,
+        defensiveInterceptions: stat.defensiveInterceptions ?? null,
+        passesDefended: stat.passesDefended ?? null,
+        forcedFumbles: stat.forcedFumbles ?? null,
+        fieldGoalAttempts: stat.fieldGoalAttempts ?? null,
+        fieldGoalsMade: stat.fieldGoalsMade ?? null,
+        fieldGoalLongest: stat.fieldGoalLongest ?? null,
+        extraPointAttempts: stat.extraPointAttempts ?? null,
+        extraPointsMade: stat.extraPointsMade ?? null,
+        punts: stat.punts ?? null,
+        puntYards: stat.puntYards ?? null,
+        puntLongest: stat.puntLongest ?? null,
+        kickReturns: stat.kickReturns ?? null,
+        kickReturnYards: stat.kickReturnYards ?? null,
+        puntReturns: stat.puntReturns ?? null,
+        puntReturnYards: stat.puntReturnYards ?? null,
+      };
       await prisma.playerGameStats.upsert({
         where: { gameId_playerId: { gameId, playerId } },
         update: {
@@ -468,6 +506,7 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
           receivingYards: stat.receivingYards,
           receivingTds: stat.receivingTds,
           fantasyPoints: stat.fantasyPoints,
+          ...extended,
         },
         create: {
           gameId,
@@ -485,18 +524,23 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
           receivingYards: stat.receivingYards,
           receivingTds: stat.receivingTds,
           fantasyPoints: stat.fantasyPoints,
+          ...extended,
         },
       });
       processed++;
     }
   }
 
-  if (coverage.events !== false) {
+  if (coverage.events !== false && game.status === "FINAL") {
     const events = await provider.getGameEvents(providerGameId);
-    for (const [index, event] of events.entries()) {
-      const providerEventKey = createHash("sha256")
-        .update(JSON.stringify([providerGameId, index, event.quarter, event.clock, event.teamProviderId, event.playerProviderId, event.type, event.description, event.homeScore, event.awayScore]))
-        .digest("hex");
+    for (const event of events) {
+      const providerEventKey = event.providerEventKey;
+      const previous = await prisma.gameEvent.findUnique({
+        where: { provider_providerEventKey: { provider: SPORTS_PROVIDER, providerEventKey } },
+        select: { quarter: true, clock: true, type: true, description: true, homeScore: true, awayScore: true },
+      });
+      const corrected = previous != null && ["quarter", "clock", "type", "description", "homeScore", "awayScore"].some((key) =>
+        previous[key as keyof typeof previous] !== event[key as keyof typeof event]);
       const [teamId, playerId] = await Promise.all([
         event.teamProviderId ? mappedId(SPORTS_PROVIDER, "TEAM", event.teamProviderId) : null,
         event.playerProviderId ? mappedId(SPORTS_PROVIDER, "PLAYER", event.playerProviderId) : null,
@@ -504,6 +548,9 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
       await prisma.gameEvent.upsert({
         where: { provider_providerEventKey: { provider: SPORTS_PROVIDER, providerEventKey } },
         update: {
+          sequence: event.sequence,
+          providerUpdatedAt: new Date(),
+          ...(corrected ? { correctedAt: new Date(), revision: { increment: 1 } } : {}),
           quarter: event.quarter,
           clock: event.clock,
           teamId,
@@ -517,6 +564,9 @@ async function syncGameDetails(gameId: string, providerGameId: string): Promise<
           gameId,
           provider: SPORTS_PROVIDER,
           providerEventKey,
+          sequence: event.sequence,
+          observedAt: new Date(),
+          providerUpdatedAt: new Date(),
           quarter: event.quarter,
           clock: event.clock,
           teamId,
@@ -544,7 +594,7 @@ export async function syncLiveGames(): Promise<JobResult> {
         OR: [
           { status: "LIVE" },
           { scheduledAt: { gte: windowStart, lte: windowEnd }, status: { in: ["SCHEDULED", "LIVE"] } },
-          { scheduledAt: { gte: new Date(now.getTime() - 48 * 60 * 60 * 1_000), lte: now }, status: "FINAL", teamStats: { none: {} } },
+          { scheduledAt: { gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1_000), lte: now }, status: "FINAL", OR: [{ teamStats: { none: {} } }, { playerStats: { none: {} } }, ...(SPORTS_PROVIDER === "nflverse" ? [{ events: { none: { provider: "nflverse" } } }] : [])] },
         ],
       },
       orderBy: { scheduledAt: "asc" },
@@ -559,6 +609,11 @@ export async function syncLiveGames(): Promise<JobResult> {
     for (const remote of schedule) {
       const gameId = await mappedId(SPORTS_PROVIDER, "GAME", remote.providerId);
       if (!gameId || !localIds.has(gameId)) continue;
+      const current = localGames.find((game) => game.id === gameId);
+      // Provider snapshots can lag the observed score feed and even regress a
+      // final game while postgame files are still being released.
+      if (current?.status === "FINAL" && remote.status !== "FINAL") continue;
+      if (current?.status === "LIVE" && current.liveSource === "polymarket-sports" && remote.status !== "FINAL") continue;
       await prisma.game.update({
         where: { id: gameId },
         data: {
@@ -569,6 +624,8 @@ export async function syncLiveGames(): Promise<JobResult> {
           quarter: remote.quarter,
           clock: remote.clock,
           providerUpdatedAt: new Date(),
+          ...(remote.status === "FINAL" ? { liveSource: SPORTS_PROVIDER } : {}),
+          ...(remote.status === "FINAL" && current?.status !== "FINAL" ? { finalObservedAt: new Date() } : {}),
         },
       });
       processed++;
@@ -586,7 +643,7 @@ export async function syncLiveGames(): Promise<JobResult> {
       where: {
         id: { in: [...localIds] },
         status: "FINAL",
-        OR: [{ teamStats: { none: {} } }, { playerStats: { none: {} } }],
+        OR: [{ teamStats: { none: {} } }, { playerStats: { none: {} } }, ...(SPORTS_PROVIDER === "nflverse" ? [{ events: { none: { provider: "nflverse" } } }] : [])],
       },
       orderBy: { scheduledAt: "asc" },
     });

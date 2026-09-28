@@ -250,6 +250,10 @@ model User {
   redemptions     MarketplaceRedemption[]
   auditLogs       AdminAuditLog[]
   analytics       AnalyticsEvent[]
+  connectedWallets ConnectedWallet[]
+  walletLinkChallenges WalletLinkChallenge[]
+  tradingConnections TradingConnection[]
+  tradeIntents TradeIntent[]
 
   @@index([email])
   @@index([role])
@@ -440,6 +444,10 @@ model Player {
   weight       Int?
   birthDate    DateTime?
   college      String?
+  experienceYears Int?
+  draftYear    Int?
+  draftRound   Int?
+  draftPick    Int?
   headshotUrl  String?
   status       String? // ACT, IR, OUT, DOUBTFUL, QUESTIONABLE, PUP, NFI
   rosterSeason Int?
@@ -476,6 +484,7 @@ model Game {
   broadcast         String?
   stage             String?
   providerUpdatedAt DateTime?
+  finalObservedAt   DateTime?
   neutralSite       Boolean    @default(false)
   createdBy         String?
   createdAt         DateTime   @default(now())
@@ -494,6 +503,11 @@ model Game {
   providerMap ProviderEntityMapping[]
   injuries    Injury[]
   events      GameEvent[]
+  articleGames ArticleGame[]
+  editorialJobs EditorialJob[]
+  externalMarkets ExternalMarketMapping[]
+  tradeIntents TradeIntent[]
+  liveSource String?
 
   @@index([leagueId, status])
   @@index([scheduledAt])
@@ -507,6 +521,7 @@ model GameEvent {
   gameId           String
   provider         String
   providerEventKey String
+  sequence         Int?
   quarter          String?
   clock            String?
   teamId           String?
@@ -516,12 +531,18 @@ model GameEvent {
   homeScore        Int?
   awayScore        Int?
   occurredAt       DateTime?
+  observedAt       DateTime  @default(now())
+  providerUpdatedAt DateTime?
+  correctedAt      DateTime?
+  revision         Int       @default(0)
   createdAt        DateTime  @default(now())
 
   game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerEventKey])
   @@index([gameId, createdAt])
+  @@index([gameId, observedAt, id])
+  @@index([gameId, sequence])
 }
 
 model Standing {
@@ -583,16 +604,43 @@ model PlayerGameStats {
   teamId         String?
   leagueId       String
   passingYards   Int?
+  completions    Int?
+  attempts       Int?
+  passingFirstDowns Int?
+  passingSacks   Int?
   passingTds     Int?
   interceptions  Int?
   rushingYards   Int?
+  carries        Int?
+  rushingFirstDowns Int?
   rushingTds     Int?
   receptions     Int?
+  targets        Int?
+  receivingFirstDowns Int?
   receivingYards Int?
   receivingTds   Int?
   fumblesLost    Int?
+  fumbles        Int?
   tackles        Int?
+  soloTackles    Int?
+  assistTackles  Int?
+  tacklesForLoss Float?
   sacks          Float?
+  defensiveInterceptions Int?
+  passesDefended Int?
+  forcedFumbles  Int?
+  fieldGoalAttempts Int?
+  fieldGoalsMade Int?
+  fieldGoalLongest Int?
+  extraPointAttempts Int?
+  extraPointsMade Int?
+  punts          Int?
+  puntYards      Int?
+  puntLongest    Int?
+  kickReturns    Int?
+  kickReturnYards Int?
+  puntReturns    Int?
+  puntReturnYards Int?
   fantasyPoints  Float?
   source         String?
   sourceUpdatedAt DateTime?
@@ -1235,10 +1283,165 @@ model Article {
   updatedAt      DateTime      @updatedAt
 
   author ArticleAuthor @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  games ArticleGame[]
+  editorialJobs EditorialJob[]
 
   @@index([status, publishedAt])
   @@index([category, status])
   @@index([authorId, publishedAt])
+}
+
+model ArticleGame {
+  id        String   @id @default(cuid())
+  articleId String
+  gameId    String
+  role      String
+  createdAt DateTime @default(now())
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, role])
+  @@unique([articleId, gameId])
+  @@index([gameId, role])
+}
+
+model EditorialJob {
+  id              String    @id @default(cuid())
+  gameId          String
+  type            String
+  evidenceVersion String
+  evidence        Json
+  status          String    @default("PENDING")
+  agent           String?
+  attempts        Int       @default(0)
+  error           String?
+  articleId       String?
+  claimedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  game            Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  article         Article?  @relation(fields: [articleId], references: [id], onDelete: SetNull)
+
+  @@unique([gameId, type])
+  @@index([status, createdAt])
+}
+
+model ConnectedWallet {
+  id         String    @id @default(cuid())
+  userId     String
+  chain      String
+  address    String
+  verifiedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tradingConnections TradingConnection[]
+
+  @@unique([chain, address])
+  @@index([userId, revokedAt])
+}
+
+model WalletLinkChallenge {
+  id         String   @id @default(cuid())
+  userId     String
+  chain      String
+  address    String
+  message    String   @db.Text
+  nonce      String   @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}
+
+model TradingConnection {
+  id                   String    @id @default(cuid())
+  userId               String
+  walletId             String
+  provider             String
+  encryptedCredentials String?   @db.Text
+  eligibilityStatus    String    @default("UNVERIFIED")
+  revokedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet               ConnectedWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, provider])
+}
+
+model ExternalMarketMapping {
+  id             String   @id @default(cuid())
+  gameId         String
+  provider       String
+  providerEventId String
+  providerMarketId String
+  label          String
+  url            String?
+  status         String   @default("REVIEW")
+  verifiedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  game           Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  quotes         MarketQuoteSnapshot[]
+  tradeIntents   TradeIntent[]
+
+  @@unique([provider, providerMarketId])
+  @@index([provider, providerEventId])
+  @@index([gameId, status])
+}
+
+model MarketQuoteSnapshot {
+  id         String   @id @default(cuid())
+  mappingId  String
+  outcome    String
+  price      Float
+  source     String
+  observedAt DateTime @default(now())
+  expiresAt  DateTime
+  raw        Json?
+  mapping    ExternalMarketMapping @relation(fields: [mappingId], references: [id], onDelete: Cascade)
+
+  @@index([mappingId, observedAt])
+}
+
+model TradeIntent {
+  id             String    @id @default(cuid())
+  userId         String
+  gameId         String
+  mappingId      String
+  provider       String
+  idempotencyKey String
+  status         String    @default("CREATED")
+  maxLoss        Float
+  quote          Json
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game           Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  mapping        ExternalMarketMapping @relation(fields: [mappingId], references: [id], onDelete: Restrict)
+  orders         ExternalOrder[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([status, createdAt])
+}
+
+model ExternalOrder {
+  id              String    @id @default(cuid())
+  intentId        String
+  providerOrderId String?
+  status          String    @default("PENDING")
+  submittedAt     DateTime  @default(now())
+  reconciledAt    DateTime?
+  response        Json?
+  intent          TradeIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+
+  @@unique([intentId, providerOrderId])
+  @@index([status, submittedAt])
 }
 
 model NewsItem {

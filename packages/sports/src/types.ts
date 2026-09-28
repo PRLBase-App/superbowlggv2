@@ -100,6 +100,11 @@ export interface PlayerDTO {
   college: string | null;
   imageUrl: string | null;
   status: string | null;
+  birthDate?: string | null;
+  experienceYears?: number | null;
+  draftYear?: number | null;
+  draftRound?: number | null;
+  draftPick?: number | null;
 }
 
 export interface InjuryDTO {
@@ -136,10 +141,41 @@ export interface PlayerGameStatsDTO {
   receivingYards: number | null;
   receivingTds: number | null;
   fantasyPoints: number | null;
+  completions?: number | null;
+  attempts?: number | null;
+  passingFirstDowns?: number | null;
+  passingSacks?: number | null;
+  carries?: number | null;
+  rushingFirstDowns?: number | null;
+  targets?: number | null;
+  receivingFirstDowns?: number | null;
+  fumbles?: number | null;
+  fumblesLost?: number | null;
+  soloTackles?: number | null;
+  assistTackles?: number | null;
+  tacklesForLoss?: number | null;
+  sacks?: number | null;
+  defensiveInterceptions?: number | null;
+  passesDefended?: number | null;
+  forcedFumbles?: number | null;
+  fieldGoalAttempts?: number | null;
+  fieldGoalsMade?: number | null;
+  fieldGoalLongest?: number | null;
+  extraPointAttempts?: number | null;
+  extraPointsMade?: number | null;
+  punts?: number | null;
+  puntYards?: number | null;
+  puntLongest?: number | null;
+  kickReturns?: number | null;
+  kickReturnYards?: number | null;
+  puntReturns?: number | null;
+  puntReturnYards?: number | null;
 }
 
 export interface GameEventDTO {
   gameProviderId: string;
+  providerEventKey: string;
+  sequence: number | null;
   quarter: string | null;
   clock: string | null;
   teamProviderId: string | null;

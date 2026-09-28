@@ -6,6 +6,7 @@ import { Badge, TeamBadge, EmptyState } from "@/components/ui";
 import { getTeam } from "@/lib/data";
 import { kickoffDisplay, gameStatusLabel } from "@sbgg/core";
 import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
+import { ExternalMarkets } from "@/components/external-markets";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -88,6 +89,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             )}
           </section>
           <aside className="space-y-6">
+            {games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE") ? <ExternalMarkets gameId={games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE")!.id} /> : null}
             <section>
               <h2 className="font-display mb-3 text-xl font-semibold">Players</h2>
               <div className="space-y-2">

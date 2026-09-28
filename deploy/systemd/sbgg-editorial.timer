@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Superbowl.gg editorial writer every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+Unit=sbgg-editorial.service
+
+[Install]
+WantedBy=timers.target

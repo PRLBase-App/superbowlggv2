@@ -284,6 +284,7 @@ export class ApiSportsProvider implements SportsProvider {
         college: text(row.college),
         imageUrl: text(row.image),
         status: text(row.group),
+        birthDate: text(row.birth?.toString()),
       }];
     });
   }
@@ -354,19 +355,34 @@ export class ApiSportsProvider implements SportsProvider {
         receivingYards: stats.get("receiving.yards") ?? stats.get("receiving.receiving yards") ?? stats.get("receiving yards") ?? null,
         receivingTds: stats.get("receiving.touchdowns") ?? stats.get("receiving.receiving touchdowns") ?? stats.get("receiving touchdowns") ?? null,
         fantasyPoints: stats.get("fantasy.fantasy points") ?? stats.get("fantasy points") ?? null,
+        completions: stats.get("passing.completions") ?? null,
+        attempts: stats.get("passing.attempts") ?? null,
+        carries: stats.get("rushing.attempts") ?? null,
+        targets: stats.get("receiving.targets") ?? null,
+        fumbles: stats.get("fumbles.total") ?? null,
+        fumblesLost: stats.get("fumbles.lost") ?? null,
+        soloTackles: stats.get("defense.solo tackles") ?? null,
+        assistTackles: stats.get("defense.assisted tackles") ?? null,
+        tacklesForLoss: stats.get("defense.tackles for loss") ?? null,
+        sacks: stats.get("defense.sacks") ?? null,
+        defensiveInterceptions: stats.get("defense.interceptions") ?? null,
+        passesDefended: stats.get("defense.passes defended") ?? null,
+        forcedFumbles: stats.get("defense.forced fumbles") ?? null,
       }];
     });
   }
 
   async getGameEvents(providerGameId: string): Promise<GameEventDTO[]> {
     const rows = await this.get<unknown[]>("games/events", { id: providerGameId });
-    return rows.map((value): GameEventDTO => {
+    return rows.map((value, index): GameEventDTO => {
       const row = object(value);
       const team = object(row.team);
       const player = object(row.player);
       const score = object(row.score);
       return {
         gameProviderId: providerGameId,
+        providerEventKey: `${providerGameId}:${number(row.id) ?? index}`,
+        sequence: index,
         quarter: text(row.quarter),
         clock: text(row.minute),
         teamProviderId: number(team.id)?.toString() ?? null,

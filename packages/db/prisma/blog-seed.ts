@@ -23,6 +23,62 @@ export const editorialAuthor = {
 
 export const editorialSeedArticles: EditorialSeedArticle[] = [
   {
+    slug: "polymarket-vs-kalshi-vs-draftkings-nfl",
+    title: "Polymarket vs Kalshi vs DraftKings for NFL Betting: Markets, Fees, Wallets & Availability",
+    excerpt: "A source-backed comparison of NFL prediction markets and sportsbook bets, including fees, wallets, eligibility, liquidity, settlement and risk. Updated September 28, 2026.",
+    category: "Odds Education",
+    tags: ["Polymarket", "Kalshi", "DraftKings", "NFL prediction markets", "NFL betting"],
+    featured: true,
+    seoTitle: "Polymarket vs Kalshi vs DraftKings for NFL Betting",
+    seoDescription: "Compare NFL markets, pricing, fees, wallet requirements, geographic availability and settlement across Polymarket, Kalshi and DraftKings.",
+    publishedAt: "2026-09-28T10:00:00.000Z",
+    sourceLinks: [
+      { title: "Polymarket — trading fees", url: "https://docs.polymarket.com/trading/fees" },
+      { title: "Polymarket — geographic restrictions", url: "https://docs.polymarket.com/api-reference/geoblock" },
+      { title: "Polymarket — wallets and authentication", url: "https://docs.polymarket.com/trading/wallets-auth" },
+      { title: "Kalshi — fees", url: "https://help.kalshi.com/en/articles/13823805-fees" },
+      { title: "Kalshi — availability outside the United States", url: "https://help.kalshi.com/en/articles/14026044-can-i-trade-on-kalshi-from-outside-the-united-states" },
+      { title: "dFlow — prediction-market lifecycle", url: "https://dflow.mintlify.app/build/recipes/prediction-markets/monitor-market-lifecycle" },
+      { title: "DraftKings — Sportsbook glossary", url: "https://sportsbook.draftkings.com/help/glossary" },
+    ],
+    body: `Updated September 28, 2026. This comparison is educational, not a recommendation to trade or bet. Product terms, fees and permitted locations can change. Check each provider's current market rules and eligibility before acting.
+
+## Three products that should not be conflated
+
+Polymarket is a prediction-market platform where users trade outcome shares against other participants. Kalshi directly offers event contracts through a regulated exchange account. DraftKings Sportsbook accepts wagers at operator-set odds in places where its sportsbook is licensed. A price of 60¢ on a yes/no contract and a sportsbook's American odds can express a similar view, but they are **not interchangeable quotes**: fees, spread, payout, market rules and settlement can differ.
+
+Superbowl.gg may also display **Kalshi markets on Solana via dFlow**. That is a separate route involving tokenized Kalshi exposure and a Solana wallet. It is not direct trading in a Kalshi account, and dFlow's application proof and eligibility requirements apply. We label that route explicitly wherever it appears.
+
+| Question | Polymarket | Direct Kalshi | DraftKings Sportsbook |
+| --- | --- | --- | --- |
+| Typical product | Tradable outcome shares | Exchange event contracts | Sportsbook wagers |
+| Account or wallet | Compatible wallet and provider authentication | Kalshi account and identity checks | Sportsbook account and identity checks |
+| Price formation | Order book and available counterparties | Exchange order book | Sportsbook-posted odds |
+| NFL market access on Superbowl.gg | Only after verified mapping and fresh quote | No direct account integration | Affiliate link only after approval |
+
+## Prices, fees and liquidity
+
+Compare the **total cost**, not just the headline probability. Order-book products have a bid and an ask; crossing the spread can cost more than a displayed midpoint suggests. Available size at the quoted price matters. An indicative quote can move or disappear before an order reaches the market. A sportsbook line has its own margin and may change independently of an exchange quote.
+
+Polymarket's published schedule currently applies a taker fee to sports markets; its fee depends on share count and price, while maker fees are listed as zero. The published sports fee-rate parameter is 0.05, but **that is not a flat 5% charge on a stake**. Kalshi publishes a separate fee schedule, which can vary by market and order type. DraftKings prices incorporate the sportsbook's margin; promotions and rules can differ by jurisdiction. dFlow routes may add disclosed platform, network or routing costs. Verify a final quote, fee and expected payout at the point of action rather than using this article as a live price sheet.
+
+## Wallets, accounts and funds
+
+Polymarket's trading flow uses wallet signatures and provider credentials. The wallet signs; Superbowl.gg must never collect a private key. Direct Kalshi and DraftKings use their own customer accounts, identity checks and funding rails. dFlow's Solana route requires a supported wallet and a signed transaction after its proof flow succeeds. A connected wallet alone is not proof that a person may trade in a jurisdiction or that an account has sufficient funds.
+
+## Availability and regulation
+
+Geographic restrictions are provider-specific and change. Polymarket's published restriction list currently places Germany and the United States in a close-only group for new orders on both frontend and API. That does **not** say whether a person can use direct Kalshi or DraftKings in a particular location. Kalshi's international-access policy, DraftKings' state-by-state sportsbook availability and any dFlow proof/eligibility response must be checked separately. Superbowl.gg's market cards are informational; an external-market link never implies eligibility. No VPN or alternate route should be used to bypass a provider restriction.
+
+## Settlement and operational risk
+
+Read the exact market question, resolution source, cancellation rules and dispute process before entering a position. A football game's final score may not settle every market the same way: overtime, postponed games, player participation and data corrections can alter the applicable rules. Tokenized exposure adds smart-contract, bridge, network and custody-interface risks alongside the underlying market's resolution risk. Illiquidity can make an early exit costly or impossible, even when the final outcome later appears clear.
+
+An NFL opinion is not a guaranteed return. Only risk funds you can afford to lose; do not chase losses. See our [responsible gaming resources](/responsible-gaming) and compare the [live NFL schedule](/nfl/schedule) with each provider's own event terms.
+
+**Affiliate disclosure:** Superbowl.gg may earn a commission from an eligible DraftKings referral if a partner link is eventually enabled. That would not change the price you see on this page or make a bet safer. No DraftKings referral link is shown before an approved code and geo/age controls are configured. See the full [affiliate disclosure](/affiliate-disclosure).`,
+  },
+  {
     slug: "2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
     title: "2026 NFL Season Guide: Schedule, Playoffs and Super Bowl LXI",
     excerpt: "The verified dates, schedule format and postseason path for the 2026 NFL season, from August roster decisions to Super Bowl LXI in February 2027.",
@@ -1336,5 +1392,4 @@ On Superbowl.gg, historical MVP data is integrated directly across our live data
 As 32 franchises contest the 2026 regular season for the opportunity to lift the Lombardi Trophy in Southern California, Superbowl.gg preserves the verifiable history of the players who rose to meet football's greatest moment.`,
   },
 ];
-
 

@@ -4,7 +4,7 @@ The repository is designed for one Railway project named `Superbowl.gg` with thr
 
 1. PostgreSQL
 2. `Web`: this repository and Dockerfile; the shared image starts `pnpm --filter @sbgg/web start`
-3. `Worker`: the same repository/image; the shared image starts `pnpm --filter @sbgg/worker start loop` and checks durable due timestamps every ten minutes
+3. `Worker`: the same repository/image; the shared image starts `pnpm --filter @sbgg/worker start loop` and checks durable due timestamps every five minutes
 
 `railway.toml` selects the Dockerfile and runs this pre-deploy command:
 
@@ -21,7 +21,7 @@ The seed is idempotent and contains no public sample data. Do not run a destruct
 3. Set `SPORTS_DATA_PROVIDER=nflverse`; configure The Odds API and Resend when those live features should operate. Add API-Sports only when that optional provider is selected.
 4. Configure the GA4 measurement ID and social-login credentials. Register `https://superbowl.gg/api/auth/callback/google` in Google Cloud and assign `superbowl.gg` to the Telegram bot with BotFather `/setdomain`.
 5. Add the SEMrush token only after the subscription has MCP API units.
-6. Deploy Web, confirm `/api/health`, then deploy Worker.
+6. For the live/editorial additive release, first take and verify a PostgreSQL backup. Deploy Worker (its pre-deploy step applies the additive migration and idempotent seed), then deploy Web. Confirm `/api/health` and the public live endpoint after both deployments.
 7. Inspect migration, seed and integration logs.
 8. Generate a Railway domain; connect `superbowl.gg` only after the deployment is healthy and update DNS.
 9. Re-run the SEO predeploy comparison after DNS cutover.
@@ -29,3 +29,17 @@ The seed is idempotent and contains no public sample data. Do not run a destruct
 Railway injects `RAILWAY_SERVICE_NAME`; the Docker command uses it to select the Web or Worker process without dashboard-only start-command overrides. The worker remains alive, logs job failures, and retries only when the durable success timestamp remains due. nflverse needs no credential. Missing credentials for optional providers skip their automatic jobs and reject manual sync requests explicitly; they never insert replacement data.
 
 Local Docker validation requires a running Docker daemon. The equivalent production Next build can be run without a reachable database because all database-backed sitemap/leaderboard routes are dynamic.
+
+## Live, markets, wallet and editorial gates
+
+The seed creates `live.score`, `markets.read`, `wallet.connect`, `trading.polymarket`, `trading.dflow`, `affiliate.draftkings` and `editorial.autoPublish` as disabled. Enable them independently only after their prerequisites and read/quote smoke tests pass. The public live API and game pages can serve existing scores while `live.score` is off; the worker opens the Polymarket sports socket only when the flag is on. Score freshness is based on the provider timestamp, not the HTTP response time. nflverse play-by-play arrives later than the live score.
+
+`markets.read` requires manually verified game-to-market mappings and fresh provider quotes. A quote is indicative, not executable. A dedicated Reown project ID with a `superbowl.gg` origin allowlist is required before `wallet.connect`; do not reuse another site's project ID. dFlow proof and provider eligibility are separate from wallet ownership. No order path should be enabled until the quote/sign/submit/reconcile flow has passed a real, explicitly approved owner-wallet micro-transaction in an eligible location. The current order endpoints fail closed. `affiliate.draftkings` requires an approved referral code plus age, region and disclosure controls.
+
+Builder credentials, the dFlow key, Solana RPC and fee-account configuration live only in server-side Railway variables for this project. They must never be copied into `NEXT_PUBLIC_*`, source files or a browser payload. Their presence does not authorize order execution; leave both trading flags off until the complete flow and owner-wallet smoke test are approved.
+
+Hermes creates preview and recap jobs in the database. The external writer is the systemd timer in `deploy/systemd/`; it uses Codex first and AGY once on provider/quota failure, and requires the same `HERMES_PROJECT_SUPERBOWL_HMAC` in the local Hermes environment and the Web service. Start the timer only after the signed job API passes a smoke test. Leave `editorial.autoPublish` off until several submissions and fact-binding checks have been reviewed. The legacy weekly Superbowl seed is excluded from the shared Hermes Tue/Fri script; the other projects remain unchanged.
+
+The project-level AI spend cap is €10/month. A first-run backlog of game articles can exceed it; do not enable the recurring writer for that backlog without an agreed budget or a metered quota policy. A single reviewed pilot may be run with `HERMES_EDITORIAL_MAX_JOBS=1`.
+
+The comparison article `polymarket-vs-kalshi-vs-draftkings-nfl` is idempotently published by the seed. Review its dated provider statements whenever fees or geographic rules change. Never include `.env` files or the unrelated `social/queue/` files in a release.

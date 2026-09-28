@@ -68,9 +68,16 @@ async function main() {
     { key: "provider.odds", enabled: false, description: "Set true after a successful The Odds API synchronization" },
     { key: "marketplace", enabled: false, description: "Enable after real offers and fulfillment are configured" },
     { key: "affiliate", enabled: false, description: "Enable after partner contracts and geo rules are configured" },
+    { key: "live.score", enabled: false, description: "Public Polymarket sports score feed" },
+    { key: "markets.read", enabled: false, description: "Verified external NFL market quotes" },
+    { key: "wallet.connect", enabled: false, description: "Verified EVM and Solana wallet connections" },
+    { key: "trading.polymarket", enabled: false, description: "Polymarket order flow after owner-wallet smoke test" },
+    { key: "trading.dflow", enabled: false, description: "dFlow order flow after proof and owner-wallet smoke test" },
+    { key: "affiliate.draftkings", enabled: false, description: "DraftKings referrals after code and geo configuration" },
+    { key: "editorial.autoPublish", enabled: false, description: "Publish only fact-validated game analysis" },
   ];
   for (const flag of flags) {
-    await prisma.featureFlag.upsert({ where: { key: flag.key }, update: flag, create: flag });
+    await prisma.featureFlag.upsert({ where: { key: flag.key }, update: { description: flag.description }, create: flag });
   }
 
   await prisma.appSetting.upsert({
