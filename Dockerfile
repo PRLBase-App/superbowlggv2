@@ -23,6 +23,10 @@ RUN pnpm --filter @sbgg/db generate
 FROM dependencies AS builder
 # Build-only values let Next compile dynamic server routes without embedding
 # production credentials in an image layer.
+# Reown's project ID and app URL are public client configuration. Railway
+# requires explicit ARG declarations before Docker builds can inline them.
+ARG NEXT_PUBLIC_REOWN_PROJECT_ID
+ARG NEXT_PUBLIC_APP_URL
 RUN NODE_ENV=production \
   DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
   APP_URL=https://superbowl.gg \

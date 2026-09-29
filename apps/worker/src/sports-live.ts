@@ -22,8 +22,9 @@ export function parseSportsScore(payload: unknown): SportsScore | null {
   const providerId = String(row.gameId ?? "");
   const scores = typeof row.score === "string" ? /^(\d{1,3})-(\d{1,3})$/.exec(row.score.trim()) : null;
   if (!/^\d+$/.test(providerId) || !scores || typeof row.homeTeam !== "string" || typeof row.awayTeam !== "string") return null;
-  const homeScore = Number(scores[1]);
-  const awayScore = Number(scores[2]);
+  // Sports scores arrive in away-home order (e.g. PHI at CHI: "7-27").
+  const awayScore = Number(scores[1]);
+  const homeScore = Number(scores[2]);
   if (homeScore > 150 || awayScore > 150) return null;
   const ended = row.ended === true || row.status === "finished" || row.status === "final";
   if (!ended && row.live !== true) return null;

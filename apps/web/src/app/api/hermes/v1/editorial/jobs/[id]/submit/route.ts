@@ -28,7 +28,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (job.status !== "CLAIMED" || payload.agent !== job.agent) throw new HermesRequestError(409, "Job is not claimed by this agent");
     if (payload.evidenceVersion !== job.evidenceVersion) throw new HermesRequestError(409, "Evidence changed; reload job");
     if (payload.errorClass === "provider_unavailable" || payload.errorClass === "quota") {
-      const status = job.agent === "codex" && job.attempts === 1 ? "RETRY" : "FAILED";
+      const status = job.attempts < 3 ? "RETRY" : "FAILED";
       await prisma.editorialJob.update({ where: { id }, data: { status, error: String(payload.errorClass), claimedAt: null } });
       return NextResponse.json({ ok: false, status });
     }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const editorialSubmissionSchema = z.object({
-  agent: z.enum(["codex", "agy"]),
+  agent: z.literal("agy"),
   evidenceVersion: z.string().regex(/^[0-9a-f]{64}$/),
   title: z.string().trim().min(15).max(140),
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).min(8).max(100),
@@ -22,9 +22,21 @@ export type EvidenceBundle = {
   facts: { id: string; value: string | number }[];
 };
 
+/** New jobs use AGY exclusively, with at most three provider attempts. */
+export function editorialClaimAllowed(status: string, attempts: number, agent: string | undefined): boolean {
+  return agent === "agy" && attempts < 3 && (status === "PENDING" || status === "RETRY");
+}
+
 /** Numeric claims must cite evidence on the same line and match a cited value. */
 export function validateEditorialSubmission(input: EditorialSubmission, bundle: EvidenceBundle, type: string): string[] {
   const errors: string[] = [];
+  const prose = input.body.replace(/\[\[E:[A-Za-z0-9_.:-]+\]\]/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "");
+  if ((prose.match(/\b[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*\b/gu) ?? []).length > 750) errors.push("Article exceeds the 750-word editorial limit");
+  if (type === "PREVIEW" && /(?:box[- ]?scores?|play[- ]by[- ]play).{0,100}(?:unavailable|missing|not yet|not available)/i.test(input.body)) {
+    errors.push("Preview should not discuss absent postgame data");
+  }
   if (type === "RECAP" && (bundle.status !== "FINAL" || !(bundle.boxScoreAvailable || bundle.playsAvailable))) errors.push("Recap evidence is incomplete");
   if (!input.body.includes(`](/games/${bundle.gameId})`)) errors.push("The canonical game center must be linked");
   if (!input.body.includes(`](/nfl/teams/${bundle.teams.home.slug})`) || !input.body.includes(`](/nfl/teams/${bundle.teams.away.slug})`)) errors.push("Both team pages must be linked");

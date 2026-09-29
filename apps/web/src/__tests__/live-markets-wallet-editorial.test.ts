@@ -5,10 +5,11 @@ import bs58 from "bs58";
 import nacl from "tweetnacl";
 import { playerStatColumns } from "@/lib/player-stats";
 import { liveFreshness } from "@/lib/live-freshness";
+import { liveEventCursorTime, mergeLiveEventPage } from "@/lib/live-event-page";
 import { mergeLiveUpdates } from "@/components/live-game-poller";
 import { validMarketIdentity } from "@/lib/external-market-mapping";
 import { normalizeWalletAddress, verifyWalletChallenge, walletChallengeMessage } from "@/lib/wallet-link";
-import { validateEditorialSubmission, type EditorialSubmission, type EvidenceBundle } from "@/lib/editorial-validation";
+import { editorialClaimAllowed, validateEditorialSubmission, type EditorialSubmission, type EvidenceBundle } from "@/lib/editorial-validation";
 
 const row = (values: Partial<PlayerGameStats>) => values as PlayerGameStats;
 
@@ -46,6 +47,15 @@ describe("live and market safety", () => {
     expect(mergeLiveUpdates([first], [next, corrected])).toEqual([next, corrected]);
   });
 
+  it("pages corrected events by correction time while preserving first observation", () => {
+    const first: { id: string; observedAt: Date; correctedAt: Date | null } = { id: "play-1", observedAt: new Date("2026-09-28T10:00:00Z"), correctedAt: null };
+    const next: typeof first = { id: "play-2", observedAt: new Date("2026-09-28T10:01:00Z"), correctedAt: null };
+    const correction = { ...first, correctedAt: new Date("2026-09-28T10:02:00Z") };
+    expect(mergeLiveEventPage([next], [correction])).toEqual([next, correction]);
+    expect(liveEventCursorTime(correction).toISOString()).toBe("2026-09-28T10:02:00.000Z");
+    expect(correction.observedAt.toISOString()).toBe("2026-09-28T10:00:00.000Z");
+  });
+
   it("rejects malformed token IDs and lookalike domains", () => {
     expect(validMarketIdentity("POLYMARKET", "12345678901234567890", "https://polymarket.com/event/nfl")).toBe(true);
     expect(validMarketIdentity("POLYMARKET", "12345678901234567890", "https://fakepolymarket.com/nfl")).toBe(false);
@@ -76,6 +86,14 @@ describe("wallet ownership", () => {
 });
 
 describe("evidence-bound editorial", () => {
+  it("permits AGY as the sole writer for new jobs and legacy retries", () => {
+    expect(editorialClaimAllowed("PENDING", 0, "agy")).toBe(true);
+    expect(editorialClaimAllowed("PENDING", 0, "codex")).toBe(false);
+    expect(editorialClaimAllowed("RETRY", 1, "agy")).toBe(true);
+    expect(editorialClaimAllowed("RETRY", 2, "agy")).toBe(true);
+    expect(editorialClaimAllowed("RETRY", 3, "agy")).toBe(false);
+    expect(editorialClaimAllowed("CLAIMED", 1, "agy")).toBe(false);
+  });
   const bundle: EvidenceBundle = {
     gameId: "game1234567890", status: "FINAL", boxScoreAvailable: true, playsAvailable: false,
     teams: { home: { name: "Home Team", slug: "home-team" }, away: { name: "Away Team", slug: "away-team" } },
@@ -83,7 +101,7 @@ describe("evidence-bound editorial", () => {
     facts: [{ id: "score.home", value: 20 }],
   };
   const article = {
-    agent: "codex", evidenceVersion: "a".repeat(64), title: "An evidence-backed game recap", slug: "evidence-backed-game-recap",
+    agent: "agy", evidenceVersion: "a".repeat(64), title: "An evidence-backed game recap", slug: "evidence-backed-game-recap",
     excerpt: "A clear source-backed report on the completed game and its context.",
     body: "The home team scored 20 points. [[E:score.home]]\n[Game](/games/game1234567890) [Home](/nfl/teams/home-team) [Away](/nfl/teams/away-team)",
     tags: ["NFL"], sourceLinks: bundle.sources,
@@ -109,5 +127,12 @@ describe("evidence-bound editorial", () => {
 
   it("blocks recaps without postgame box score or plays", () => {
     expect(validateEditorialSubmission(article, { ...bundle, boxScoreAvailable: false }, "RECAP")).toContain("Recap evidence is incomplete");
+  });
+
+  it("keeps preview publication free of postgame-data filler and overlong copy", () => {
+    expect(validateEditorialSubmission({ ...article, body: `${article.body}\nPlayer box scores are unavailable in this evidence bundle.` }, bundle, "PREVIEW"))
+      .toContain("Preview should not discuss absent postgame data");
+    expect(validateEditorialSubmission({ ...article, body: `${article.body} ${"context ".repeat(751)}` }, bundle, "PREVIEW"))
+      .toContain("Article exceeds the 750-word editorial limit");
   });
 });

@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   try {
     await verifyHermesRequest(request, "editorial:read");
     const jobs = await prisma.editorialJob.findMany({
-      where: { status: { in: ["PENDING", "RETRY"] } },
+      where: { status: { in: ["PENDING", "RETRY"] }, attempts: { lt: 3 } },
       select: { id: true, gameId: true, type: true, evidenceVersion: true, evidence: true, status: true, attempts: true, createdAt: true },
       orderBy: { createdAt: "asc" }, take: 20,
     });

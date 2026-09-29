@@ -1,11 +1,25 @@
 import { Prisma, prisma } from "@sbgg/db";
 
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
 function observedPrice(value: unknown): number | null {
   const price = typeof value === "string" || typeof value === "number" ? Number(value) : NaN;
   return Number.isFinite(price) && price > 0 && price < 1 ? price : null;
 }
 
-async function providerQuote(provider: string, marketId: string): Promise<{ outcome: string; price: number; source: string; raw: Record<string, unknown> } | null> {
+/** A verified mapping identifies one outcome mint, not just a market ticker. */
+export function dflowQuoteForMint(raw: Record<string, unknown>, mint: string, eventTicker: string): { outcome: "yes" | "no"; price: number } | null {
+  if (raw.status !== "active" || raw.eventTicker !== eventTicker || !raw.accounts || typeof raw.accounts !== "object" || Array.isArray(raw.accounts)) return null;
+  const usdc = (raw.accounts as Record<string, unknown>)[USDC_MINT];
+  if (!usdc || typeof usdc !== "object" || Array.isArray(usdc)) return null;
+  const account = usdc as Record<string, unknown>;
+  const outcome = account.yesMint === mint ? "yes" : account.noMint === mint ? "no" : null;
+  if (!outcome) return null;
+  const price = observedPrice(raw[outcome === "yes" ? "yesAsk" : "noAsk"]);
+  return price == null ? null : { outcome, price };
+}
+
+async function providerQuote(provider: string, marketId: string, eventId: string): Promise<{ outcome: string; price: number; source: string; raw: Record<string, unknown> } | null> {
   if (provider === "POLYMARKET") {
     if (!/^\d{10,100}$/.test(marketId)) return null;
     const url = new URL("https://clob.polymarket.com/midpoint");
@@ -25,9 +39,8 @@ async function providerQuote(provider: string, marketId: string): Promise<{ outc
     const response = await fetch(endpoint, { headers: { "x-api-key": apiKey }, signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return null;
     const raw = await response.json() as Record<string, unknown>;
-    if (raw.status !== "active") return null;
-    const price = observedPrice(raw.yesAsk);
-    return price == null ? null : { outcome: "yes", price, source: "dFlow tokenized Kalshi market ask (indicative)", raw: { yesAsk: raw.yesAsk, status: raw.status, ticker: raw.ticker } };
+    const quote = dflowQuoteForMint(raw, marketId, eventId);
+    return quote == null ? null : { ...quote, source: "dFlow tokenized Kalshi market ask (indicative)", raw: { yesAsk: raw.yesAsk, noAsk: raw.noAsk, status: raw.status, ticker: raw.ticker } };
   }
   return null;
 }
@@ -42,7 +55,7 @@ export async function syncMarketQuotes(): Promise<number> {
   let stored = 0;
   for (const mapping of mappings) {
     try {
-      const quote = await providerQuote(mapping.provider, mapping.providerMarketId);
+      const quote = await providerQuote(mapping.provider, mapping.providerMarketId, mapping.providerEventId);
       if (!quote) continue;
       const observedAt = new Date();
       await prisma.marketQuoteSnapshot.create({ data: {

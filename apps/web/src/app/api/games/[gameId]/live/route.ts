@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@sbgg/db";
 import { liveFreshness } from "@/lib/live-freshness";
+import { liveEventCursorTime, mergeLiveEventPage } from "@/lib/live-event-page";
 
 export const dynamic = "force-dynamic";
 
@@ -25,21 +26,31 @@ export async function GET(request: Request, { params }: { params: Promise<{ game
     select: { status: true, quarter: true, clock: true, homeScore: true, awayScore: true, providerUpdatedAt: true, liveSource: true },
   });
   if (!game) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const [updates, playByPlay] = await Promise.all([prisma.gameEvent.findMany({
+  const select = {
+    id: true, type: true, quarter: true, clock: true, description: true,
+    homeScore: true, awayScore: true, observedAt: true, providerUpdatedAt: true,
+    correctedAt: true, revision: true, provider: true, sequence: true,
+  } as const;
+  const [observed, corrected, playByPlay] = await Promise.all([prisma.gameEvent.findMany({
     where: {
-      gameId,
+      gameId, correctedAt: null,
       ...(after ? { OR: [{ observedAt: { gt: after.at } }, { observedAt: after.at, id: { gt: after.id } }] } : {}),
     },
     orderBy: [{ observedAt: "asc" }, { id: "asc" }],
     take: 100,
-    select: {
-      id: true, type: true, quarter: true, clock: true, description: true,
-      homeScore: true, awayScore: true, observedAt: true, providerUpdatedAt: true,
-      correctedAt: true, revision: true, provider: true, sequence: true,
+    select,
+  }), prisma.gameEvent.findMany({
+    where: {
+      gameId, correctedAt: { not: null },
+      ...(after ? { OR: [{ correctedAt: { gt: after.at } }, { correctedAt: after.at, id: { gt: after.id } }] } : {}),
     },
+    orderBy: [{ correctedAt: "asc" }, { id: "asc" }],
+    take: 100,
+    select,
   }), prisma.gameEvent.findFirst({ where: { gameId, provider: "nflverse" }, select: { id: true } })]);
+  const updates = mergeLiveEventPage(observed, corrected);
   const last = updates.at(-1);
-  const cursor = last ? Buffer.from(`${last.observedAt.toISOString()}|${last.id}`).toString("base64url") : new URL(request.url).searchParams.get("after");
+  const cursor = last ? Buffer.from(`${liveEventCursorTime(last).toISOString()}|${last.id}`).toString("base64url") : new URL(request.url).searchParams.get("after");
   return NextResponse.json({
     status: game.status,
     homeScore: game.homeScore,
