@@ -82,7 +82,7 @@ export default async function HomePage() {
         <Image src="https://r2.thesportsdb.com/images/media/league/fanart/mle56m1631264965.jpg" alt="NFL field and league shield" fill priority sizes="100vw" className="object-cover object-center opacity-35" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#131520] via-[#131520]/95 to-[#131520]/70" />
         <div className="relative grid items-center gap-8 px-5 py-10 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:px-12 lg:py-12">
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#9dd3ff] backdrop-blur">
               <ShieldCheck className="h-4 w-4" /> {currentYear} NFL season · {slateTitle} is open
             </span>
@@ -100,7 +100,7 @@ export default async function HomePage() {
             </div>
             <p className="mt-4 text-xs text-white/50">Virtual units only · no cash value · picks lock at kickoff</p>
           </div>
-          <div className="grid gap-3 text-brand-text">
+          <div className="grid min-w-0 gap-3 text-brand-text">
             {heroGames.length ? heroGames.map((game) => <SlateCard key={game.id} game={game} authenticated={Boolean(user)} compact />) : <EmptyState title="The next slate is loading" body="Games appear as soon as the schedule and fresh odds are available." />}
           </div>
         </div>

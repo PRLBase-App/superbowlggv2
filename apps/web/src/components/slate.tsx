@@ -24,7 +24,7 @@ export function SlateCard({ game, authenticated, onChange, compact = false }: {
   const live = game.status === "LIVE";
   const final = game.status === "FINAL";
   return (
-    <article className="card flex flex-col gap-3 !p-4">
+    <article className="card flex min-w-0 flex-col gap-3 !p-4">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-brand-muted">{game.seasonType === "POST" ? "Playoffs" : `Week ${game.week}`} · {kickoffLabel(game.scheduledAt)}</span>
         {live ? <span className="rounded-full bg-brand-danger/15 px-2 py-0.5 font-bold text-brand-danger">LIVE</span> : final ? <span className="rounded-full bg-brand-muted/15 px-2 py-0.5 font-bold text-brand-muted">FINAL</span> : null}
