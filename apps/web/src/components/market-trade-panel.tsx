@@ -6,6 +6,7 @@ import { useAppKit, useAppKitAccount, useAppKitProvider } from "@reown/appkit/re
 import type { Provider as SolanaProvider } from "@reown/appkit-adapter-solana/react";
 import { VersionedTransaction } from "@solana/web3.js";
 import "@/lib/wallet-appkit";
+import { trackEvent } from "@/lib/pick-store";
 
 type Wallet = { id: string; chain: string; address: string; verifiedAt: string | null };
 type Quote = { intentId: string; expiresAt: string; ordersEnabled: boolean; signaturePayload?: unknown; quote: { outcome: string; maximumLoss: number; currency: string; minimumShares: number; maximumPrice?: number; feeMaximum?: number; platformFee?: number; providerFees?: string; maximumNetworkSOL?: number; observedAt: string } };
@@ -31,6 +32,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
   const [quote, setQuote] = useState<Quote | null>(null), [key, setKey] = useState("");
   const [orders, setOrders] = useState<Order[]>([]), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const [now, setNow] = useState(0);
+  const [availability, setAvailability] = useState<{ ok: boolean; message: string } | null>(null);
   const { open } = useAppKit();
   const evm = useAppKitAccount({ namespace: "eip155" }), sol = useAppKitAccount({ namespace: "solana" });
   const { walletProvider: evmProvider } = useAppKitProvider<EvmProvider>("eip155");
@@ -38,6 +40,15 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
   const namespace = provider === "DFLOW" ? "solana" : "eip155";
   const unresolved = orders.some((order) => order.intent.provider === provider && ["UNKNOWN", "SUBMITTING", "ACCEPTED", "INCIDENT"].includes(order.status));
   const expired = !quote || Date.parse(quote.expiresAt) <= now;
+
+  useEffect(() => {
+    // Show a clear, honest state before asking for wallets: provider or server availability can change at any time.
+    fetch("/api/trading/status", { cache: "no-store" }).then((response) => response.json()).then((status) => {
+      const entry = status?.providers?.[provider === "DFLOW" ? "dflow" : "polymarket"];
+      const serverOk = provider === "DFLOW" || entry?.serverAvailability?.status === "AVAILABLE";
+      setAvailability({ ok: Boolean(entry?.quoteFlagEnabled) && serverOk, message: String(entry?.message ?? "") });
+    }).catch(() => setAvailability({ ok: false, message: "Trading status is temporarily unavailable." }));
+  }, [provider]);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +84,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
       const requestKey = crypto.randomUUID();
       const result = await requestJson(`/api/trading/${provider.toLowerCase()}/quote`, "POST", { walletId, mappingId, amountMicros, slippageBps: 50, adult: true }, requestKey);
       setKey(requestKey); setQuote(result); setNow(Date.now());
+      trackEvent("trade_quote", { provider });
     } catch (error) { setMessage(error instanceof Error ? error.message : "Quote unavailable"); }
     finally { setBusy(false); }
   }
@@ -110,6 +122,14 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
       setQuote(null);
       try { const history = await requestJson("/api/trading/orders", "GET"); setOrders(history.orders); } catch { /* Keep the warning visible. */ }
     } finally { setBusy(false); }
+  }
+
+  if (availability && !availability.ok) {
+    return <div className="mt-4 space-y-2 border-t border-brand-border pt-4 text-sm" role="status">
+      <p className="font-semibold text-brand-text">In-app trading is not available right now.</p>
+      {availability.message ? <p className="text-brand-muted">{availability.message}</p> : null}
+      <p><Link href="/predict" className="font-semibold text-brand-primary underline">Make a free pick instead</Link></p>
+    </div>;
   }
 
   return <div className="mt-4 space-y-3 border-t border-brand-border pt-4 text-sm" aria-label={`${provider === "DFLOW" ? "dFlow" : "Polymarket"} trade controls`}>

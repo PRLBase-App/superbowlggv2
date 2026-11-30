@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { MarketTradeLauncher } from "./market-trade-launcher";
 import { managedMappingCurrent } from "@/lib/trading/policy";
+import { TrackedOutbound } from "./tracked-outbound";
 
 const marketFlags = cache(() => prisma.featureFlag.findMany({ where: { key: { in: ["markets.read", "wallet.connect", "trading.polymarket.quotes", "trading.dflow.quotes"] } } }));
 
@@ -11,7 +12,13 @@ function safeDestination(value: string | null): string | null {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-    if (url.hostname === "polymarket.com" || url.hostname.endsWith(".polymarket.com") || url.hostname === "dflow.net" || url.hostname.endsWith(".dflow.net")) return url.toString();
+    if (url.hostname === "polymarket.com" || url.hostname.endsWith(".polymarket.com") || url.hostname === "dflow.net" || url.hostname.endsWith(".dflow.net")) {
+      // Attribution so partner traffic shows up in the provider's referral reporting and our GA4.
+      url.searchParams.set("utm_source", "superbowl.gg");
+      url.searchParams.set("utm_medium", "referral");
+      url.searchParams.set("utm_campaign", "nfl_markets");
+      return url.toString();
+    }
   } catch { /* invalid URL */ }
   return null;
 }
@@ -37,10 +44,10 @@ export async function ExternalMarkets({ gameId }: { gameId: string }) {
         <p className="mt-1 font-semibold">{mapping.label}</p>
         <p className="mt-2 text-sm">Indicative {mapping.provider === "POLYMARKET" ? "midpoint" : `${quote.outcome} ask`}: <strong>{(quote.price * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}¢</strong></p>
         <p className="mt-1 text-xs text-brand-muted">{quote.source} · updated {quote.observedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET</p>
-        {destination ? <a href={destination} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-brand-primary hover:underline">View market ↗</a> : null}
+        {destination ? <TrackedOutbound href={destination} provider={mapping.provider} gameId={gameId} className="mt-3 inline-block text-sm font-semibold text-brand-primary hover:underline">Trade on {mapping.provider === "DFLOW" ? "dFlow" : "Polymarket"} ↗</TrackedOutbound> : null}
         {mapping.provider === "POLYMARKET" || mapping.provider === "DFLOW" ? enabled("wallet.connect") && enabled(`trading.${mapping.provider.toLowerCase()}.quotes`) && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <MarketTradeLauncher mappingId={mapping.id} provider={mapping.provider} gameId={gameId} /> : null : null}
       </div>;
     })}</div>
-    <p className="text-xs text-brand-muted">Prices are indicative, can change and are not offers to trade. Availability depends on your location and provider eligibility. <Link href="/responsible-gaming" className="underline">Responsible gaming</Link>.</p>
+    <p className="text-xs text-brand-muted">Prices are indicative, can change and are not offers to trade. Prediction markets are only for eligible adults where they are legal; availability depends on your location and provider eligibility. Not available? <Link href="/predict" className="underline">Make a free pick instead</Link>. <Link href="/responsible-gaming" className="underline">Responsible gaming</Link>.</p>
   </section>;
 }

@@ -21,6 +21,18 @@ export default function ResponsibleGamingPage() {
           <li>Gambling is strictly 21+ in the US and 18+ elsewhere where legal.</li>
           <li>If gambling stops being fun, take a break.</li>
         </ul>
+        <h2 className="font-display text-xl font-semibold text-brand-text">Prediction markets</h2>
+        <p>
+          Some game pages show prices from third-party prediction markets such as Polymarket. Where a provider permits it, eligible adults
+          can connect their own wallet and place orders with that provider directly. Superbowl.gg never holds your funds or keys, every order
+          is signed in your own wallet, and positions can lose their full value.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Trading is only offered where the provider allows it. Your location is checked on every quote and order; restricted regions (for Polymarket currently including the United States and several European countries) cannot open positions.</li>
+          <li>You must be at least 21 years old and legally eligible where you are.</li>
+          <li>The app caps each order at $25 and shows fees, price limits and the maximum loss before you sign.</li>
+          <li>Free Pick&apos;em with virtual units is always available as an alternative and never costs money.</li>
+        </ul>
         <p>
           If you or someone you know has a gambling problem, help is available 24/7:
           <br />
