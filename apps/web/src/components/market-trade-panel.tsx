@@ -45,7 +45,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
     // Show a clear, honest state before asking for wallets: provider or server availability can change at any time.
     fetch("/api/trading/status", { cache: "no-store" }).then((response) => response.json()).then((status) => {
       const entry = status?.providers?.[provider === "DFLOW" ? "dflow" : "polymarket"];
-      const serverOk = provider === "DFLOW" || entry?.serverAvailability?.status === "AVAILABLE";
+      const serverOk = provider === "DFLOW" || entry?.serverAvailability?.status === "ALLOWED";
       setAvailability({ ok: Boolean(entry?.quoteFlagEnabled) && serverOk, message: String(entry?.message ?? "") });
     }).catch(() => setAvailability({ ok: false, message: "Trading status is temporarily unavailable." }));
   }, [provider]);
