@@ -34,12 +34,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           { city: { contains: query, mode: "insensitive" } },
         ] }, take: 8 }),
         prisma.player.findMany({ where: { name: { contains: query, mode: "insensitive" } }, include: { team: true }, take: 8 }),
-        prisma.profile.findMany({ where: { OR: [
+        prisma.profile.findMany({ where: { user: { isTestAccount: false }, OR: [
           { username: { contains: query, mode: "insensitive" } },
           { displayName: { contains: query, mode: "insensitive" } },
         ] }, take: 8 }),
         prisma.prediction.findMany({
-          where: { isPublic: true, OR: [
+          where: { isPublic: true, user: { isTestAccount: false }, OR: [
             { analysis: { contains: query, mode: "insensitive" } },
             { selection: { contains: query, mode: "insensitive" } },
             { game: { homeTeam: { name: { contains: query, mode: "insensitive" } } } },

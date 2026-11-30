@@ -41,6 +41,9 @@ export function timeAgo(date: Date | string): string {
   return d.toLocaleDateString();
 }
 
+/** NFL kickoffs are published in US Eastern time; render them in ET regardless of the server's zone. */
+export const NFL_TIME_ZONE = "America/New_York";
+
 export function kickoffDisplay(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
   return d.toLocaleString("en-US", {
@@ -49,8 +52,17 @@ export function kickoffDisplay(date: Date | string): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: NFL_TIME_ZONE,
     timeZoneName: "short",
   });
+}
+
+/** Short ET kickoff label for compact cards, e.g. "Sun 1:00 PM ET". */
+export function kickoffShort(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const day = d.toLocaleDateString("en-US", { weekday: "short", timeZone: NFL_TIME_ZONE });
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: NFL_TIME_ZONE });
+  return `${day} ${time} ET`;
 }
 
 export function gameStatusLabel(status: string): string {

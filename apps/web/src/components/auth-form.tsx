@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createAuthClient } from "better-auth/react";
 import { TelegramLoginButton } from "@/components/telegram-login-button";
+import { trackEvent } from "@/lib/pick-store";
 
 const authClient = createAuthClient();
 
@@ -80,6 +81,7 @@ export function AuthForm({ mode, initialRef, returnTo, googleEnabled, telegramBo
           setError(res.error.message ?? "Sign up failed");
         } else {
           setInfo("Account created. Check your inbox and verify your email to continue.");
+          trackEvent("sign_up", { method: "email" });
         }
       } else {
         const res = await authClient.signIn.email({ email, password, callbackURL: returnTo });

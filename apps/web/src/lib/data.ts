@@ -4,7 +4,7 @@ import { currentNflSeasonYear } from "./season";
 
 /** Server-side data access for pages. All queries hit the real DB. */
 
-export async function getGames(opts: { week?: number; status?: GameStatus; league?: LeagueSlug; seasonType?: SeasonType; limit?: number } = {}) {
+export async function getGames(opts: { week?: number; status?: GameStatus; league?: LeagueSlug; seasonType?: SeasonType; limit?: number; order?: "asc" | "desc" } = {}) {
   const season = await getSeason(opts.league ?? "NFL");
   if (!season) return [];
   return prisma.game.findMany({
@@ -16,7 +16,7 @@ export async function getGames(opts: { week?: number; status?: GameStatus; leagu
       ...(opts.league ? { league: { slug: opts.league } } : {}),
     },
     include: { homeTeam: true, awayTeam: true, season: true },
-    orderBy: { scheduledAt: "asc" },
+    orderBy: { scheduledAt: opts.order ?? "asc" },
     take: opts.limit ?? 50,
   });
 }
@@ -126,7 +126,7 @@ export async function getInjuries() {
 }
 
 export async function getPredictionFeed(opts: { filter?: string; market?: PredictionMarket; gameId?: string; userId?: string; limit?: number } = {}) {
-  const where: Prisma.PredictionWhereInput = { isPublic: true, game: { season: { year: currentNflSeasonYear() } } };
+  const where: Prisma.PredictionWhereInput = { isPublic: true, user: { isTestAccount: false }, game: { season: { year: currentNflSeasonYear() } } };
   if (opts.market) where.marketType = opts.market;
   if (opts.gameId) where.gameId = opts.gameId;
   if (opts.userId) where.userId = opts.userId;
@@ -195,6 +195,7 @@ export async function getLeaderboard(period: "weekly" | "monthly" | "season" | "
 
   const users = await prisma.user.findMany({
     where: {
+      isTestAccount: false,
       profile: { isNot: null },
       predictions: { some: { status: "SETTLED", settledAt: { gte: since }, result: { in: ["WIN", "LOSS"] } } },
     },
@@ -327,4 +328,31 @@ export async function getAdminStats() {
     }),
   ]);
   return { users, dau, wau, mau, predictions, games, clicks, conversions, impressions, redemptions, seoKeywords, recentUsers };
+}
+
+/**
+ * Provider name corrections change player slugs (e.g. "foye-oluokun-00-0034413" → "foyesade-oluokun-00-0034413")
+ * while the trailing provider ID stays stable. Resolve an unknown slug to the current slug for the same ID so
+ * indexed URLs can be permanently redirected instead of returning 404.
+ */
+export async function resolveRenamedPlayerSlug(slug: string): Promise<string | null> {
+  const match = slug.match(/-(\d{2}-\d{7}|\d{3,7})$/);
+  if (!match) return null;
+  const candidates = await prisma.player.findMany({ where: { slug: { endsWith: `-${match[1]}` } }, select: { slug: true }, take: 2 });
+  // Only redirect when the ID identifies exactly one current player whose name is plausibly the same person
+  // (spelling/nickname corrections), never when an ID now points at a clearly different name.
+  if (candidates.length !== 1 || candidates[0]!.slug === slug) return null;
+  const namePart = (value: string) => value.slice(0, value.length - match[0].length).replace(/[^a-z]/g, "");
+  return nameSimilarity(namePart(slug), namePart(candidates[0]!.slug)) >= 0.5 ? candidates[0]!.slug : null;
+}
+
+/** Sørensen–Dice coefficient over character bigrams (0..1). */
+export function nameSimilarity(a: string, b: string): number {
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const grams = (value: string) => { const map = new Map<string, number>(); for (let i = 0; i < value.length - 1; i += 1) { const g = value.slice(i, i + 2); map.set(g, (map.get(g) ?? 0) + 1); } return map; };
+  const left = grams(a); const right = grams(b);
+  let overlap = 0;
+  for (const [gram, count] of left) overlap += Math.min(count, right.get(gram) ?? 0);
+  return (2 * overlap) / (a.length - 1 + b.length - 1);
 }

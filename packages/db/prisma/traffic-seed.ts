@@ -141,6 +141,8 @@ async function main() {
         passwordHash,
         role: "USER",
         status: "ACTIVE",
+        // Seed personas are never shown as real community members.
+        isTestAccount: true,
         createdAt,
       },
     });

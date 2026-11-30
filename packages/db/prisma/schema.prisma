@@ -225,6 +225,8 @@ model User {
   role            UserRole        @default(USER)
   status          UserStatus      @default(PENDING_VERIFICATION)
   isAdmin         Boolean         @default(false)
+  /// Seed, QA and internal test accounts. Hidden from public feeds, leaderboards and sitemaps; never deleted.
+  isTestAccount   Boolean         @default(false)
   themePreference ThemePreference @default(LIGHT)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
@@ -257,6 +259,7 @@ model User {
 
   @@index([email])
   @@index([role])
+  @@index([isTestAccount])
 }
 
 model Account {

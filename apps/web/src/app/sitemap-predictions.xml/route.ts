@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const predictions = await prisma.prediction.findMany({
-    where: { isPublic: true },
+    where: { isPublic: true, user: { isTestAccount: false } },
     select: { id: true, publishedAt: true },
     orderBy: { publishedAt: "desc" },
     take: 50_000,

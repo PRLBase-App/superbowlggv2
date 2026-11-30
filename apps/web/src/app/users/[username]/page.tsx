@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
     title: `@${profile.username} — Predictor Profile, Record & Picks`,
     description: `${profile.displayName ?? profile.username}'s NFL prediction record, statistics and public picks on Superbowl.gg.`,
     alternates: { canonical: `/users/${profile.username}` },
+    ...(profile.user.isTestAccount ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

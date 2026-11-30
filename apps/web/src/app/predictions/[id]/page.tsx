@@ -13,6 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `@${p.user.profile?.username ?? "predictor"} predicts ${p.selection}${p.oddsAtCreation == null ? " — community line" : ` (${p.oddsAtCreation})`}`,
     description: `${p.user.profile?.username ?? "Predictor"}'s ${p.marketType} prediction on ${p.game.awayTeam.name} @ ${p.game.homeTeam.name}.`,
     alternates: { canonical: `/predictions/${p.id}` },
+    ...(p.user.isTestAccount ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

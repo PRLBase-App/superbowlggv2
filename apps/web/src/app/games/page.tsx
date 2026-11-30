@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui";
 import { GamesList } from "@/components/games-list";
 import type { GameStatus } from "@sbgg/db";
 import { nflSeasonLabel } from "@/lib/season";
-import { getPickBoardGames } from "@/lib/prediction-data";
+import { getCurrentSlateWeek, getPickBoardGames } from "@/lib/prediction-data";
 
 export const metadata: Metadata = {
   title: "NFL Games, Odds & Schedule",
@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-export default async function GamesPage({ searchParams }: { searchParams: Promise<{ week?: string; status?: string; type?: string }> }) {
+export default async function GamesPage({ searchParams }: { searchParams: Promise<{ week?: string; status?: string; type?: string; all?: string }> }) {
   const sp = await searchParams;
-  const weekParam = sp.week ? Number(sp.week) : undefined;
+  const weekParamRaw = sp.week ? Number(sp.week) : undefined;
   const allowedStatuses: GameStatus[] = ["SCHEDULED", "LIVE", "FINAL", "POSTPONED", "CANCELLED", "SUSPENDED"];
   const status = allowedStatuses.find((candidate) => candidate === sp.status);
   const season = await getSeason();
@@ -26,7 +26,10 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   const hasPre = preGames.length > 0;
   const preWeeks = [...new Set(preGames.map((game) => game.week))].sort((a, b) => a - b);
 
-  const typeParam = sp.type === "pre" || sp.type === "reg" ? sp.type : null;
+  // Without filters, open on the week people are playing instead of dumping the whole season (~900 KB of HTML).
+  const defaultSlate = !sp.week && !sp.status && !sp.type && sp.all !== "1" ? await getCurrentSlateWeek() : null;
+  const typeParam = sp.type === "pre" || sp.type === "reg" ? sp.type : defaultSlate?.seasonType === "REGULAR" ? "reg" : null;
+  const weekParam = weekParamRaw ?? (defaultSlate?.seasonType === "REGULAR" ? defaultSlate.week : undefined);
   // Preserve legacy /games?week=N semantics: a week with regular-season games
   // is the regular season; otherwise fall back to preseason.
   let type: "pre" | "reg" | null = typeParam;
@@ -41,7 +44,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   ]);
   const pickOptions = Object.fromEntries(pickBoardGames.map((game) => [game.id, game.options]));
 
-  const regWeeks = Array.from({ length: Math.min(18, Math.max(4, season?.currentWeek ?? 4)) }, (_, i) => i + 1);
+  const regWeeks = Array.from({ length: Math.min(18, Math.max(4, season?.currentWeek ?? 4, type === "reg" ? weekParam ?? 0 : 0)) }, (_, i) => i + 1);
 
   const tabClass = (active: boolean) => `tab ${active ? "tab-active" : ""}`;
 
@@ -53,7 +56,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/games" className={tabClass(!weekParam && !status && !type)}>All</Link>
+        <Link href="/games?all=1" className={tabClass(sp.all === "1")}>All</Link>
         <Link href="/games?status=LIVE" className={tabClass(status === "LIVE")}>Live</Link>
         <Link href="/games?status=FINAL" className={tabClass(status === "FINAL")}>Final</Link>
         {hasPre ? (

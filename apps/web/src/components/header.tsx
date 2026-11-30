@@ -4,26 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ComponentType } from "react";
-import { Bell, CalendarDays, Coins, Home, Menu, Newspaper, Search, ShieldCheck, UserRound, WandSparkles, X } from "lucide-react";
+import { Bell, CalendarDays, Coins, Home, ListOrdered, Menu, Search, ShieldCheck, UserRound, WandSparkles, X } from "lucide-react";
 import type { SessionUserView } from "@/lib/session";
 
 const NAV = [
-  { href: "/games", label: "Games" },
-  { href: "/predict", label: "Pick Board" },
-  { href: "/predictions", label: "Predictions" },
-  { href: "/nfl/news", label: "NFL News" },
-  { href: "/blog", label: "Analysis" },
-  { href: "/nfl/stats", label: "Stats" },
+  { href: "/nfl/scores", label: "Scores" },
+  { href: "/nfl/schedule", label: "Schedule" },
+  { href: "/nfl/standings", label: "Standings" },
+  { href: "/nfl/teams", label: "Teams" },
+  { href: "/predict", label: "Pick'em", highlight: true },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/marketplace", label: "Rewards Store" },
+  { href: "/nfl/odds", label: "Odds & Markets" },
+  { href: "/nfl/news", label: "News" },
   { href: "/super-bowl", label: "Super Bowl LXI" },
 ];
 
 const MOBILE_NAV: { href: string; label: string; icon: ComponentType<{ className?: string }>; highlight?: boolean }[] = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/games", label: "Schedule", icon: CalendarDays },
-  { href: "/predict", label: "Predict", icon: WandSparkles, highlight: true },
-  { href: "/nfl/news", label: "News", icon: Newspaper },
+  { href: "/nfl/scores", label: "Scores", icon: CalendarDays },
+  { href: "/predict", label: "Pick'em", icon: WandSparkles, highlight: true },
+  { href: "/nfl/standings", label: "Standings", icon: ListOrdered },
   { href: "/wallet", label: "Profile", icon: UserRound },
 ];
 
@@ -55,8 +55,8 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
     <header className="sticky top-0 z-50 shadow-[0_4px_20px_rgba(19,21,32,0.14)]">
       <div className="hidden border-b border-white/10 bg-[#0d393a] text-white md:block">
         <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-6 text-[11px] font-semibold uppercase tracking-[0.12em]">
-          <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> 2026 NFL season · Super Bowl LXI in 2027</span>
-          <span className="text-white/70">Schedule and statistics powered by real provider data</span>
+          <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> 2026 NFL season · Road to Super Bowl LXI</span>
+          <Link href="/predict" className="text-[#9dd3ff] hover:text-white">Free NFL Pick&apos;em is open · pick every game, climb the leaderboard →</Link>
         </div>
       </div>
       <div className="border-b border-white/10 bg-brand-nav text-white">
@@ -72,7 +72,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
 
           <nav className="hidden min-w-0 items-center gap-0 whitespace-nowrap min-[1280px]:flex" aria-label="Primary navigation">
             {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className={`rounded-lg px-2 py-2 text-xs font-medium transition min-[1450px]:px-3 min-[1450px]:text-sm ${isActive(item.href) ? "bg-white/12 text-white" : "text-white/65 hover:bg-white/7 hover:text-white"}`}>
+              <Link key={item.href} href={item.href} className={`rounded-lg px-2 py-2 text-xs font-medium transition min-[1450px]:px-3 min-[1450px]:text-sm ${item.highlight ? (isActive(item.href) ? "bg-brand-primary text-brand-on-primary" : "bg-brand-primary/90 text-brand-on-primary hover:bg-brand-primary") : isActive(item.href) ? "bg-white/12 text-white" : "text-white/65 hover:bg-white/7 hover:text-white"}`}>
                 {item.label}
               </Link>
             ))}

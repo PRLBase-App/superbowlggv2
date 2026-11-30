@@ -5,6 +5,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/header";
 import { SiteFooter } from "@/components/footer";
+import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
 import { getSessionUser } from "@/lib/session";
 import { brand, env } from "@sbgg/core";
 
@@ -12,7 +13,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-display" });
 
 const HUB_CANONICAL_PATHS = new Set([
-  "/", "/games", "/predictions", "/marketplace", "/achievements", "/how-it-works", "/blog",
+  "/", "/games", "/predict", "/predictions", "/marketplace", "/achievements", "/how-it-works", "/blog",
   "/leaderboard/all-time", "/leaderboard/weekly", "/leaderboard/monthly", "/leaderboard/season",
   "/nfl", "/nfl/schedule", "/nfl/scores", "/nfl/standings", "/nfl/predictions", "/nfl/odds", "/nfl/stats",
   "/nfl/news", "/nfl/teams", "/nfl/players", "/nfl/injuries", "/nfl/playoffs", "/nfl/power-rankings",
@@ -73,10 +74,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const canonical = HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
   const organizationJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Superbowl",
-    url: `https://${brand.domain}`,
-    sameAs: [brand.socialLinks.x, brand.socialLinks.telegram],
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `https://${brand.domain}/#organization`,
+        name: "Superbowl.gg",
+        url: `https://${brand.domain}`,
+        logo: `https://${brand.domain}/logo.svg`,
+        sameAs: [brand.socialLinks.x, brand.socialLinks.telegram],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `https://${brand.domain}/#website`,
+        name: "Superbowl.gg",
+        alternateName: "Superbowl GG",
+        url: `https://${brand.domain}`,
+        publisher: { "@id": `https://${brand.domain}/#organization` },
+        potentialAction: { "@type": "SearchAction", target: `https://${brand.domain}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
+      },
+    ],
   };
   return (
     <html lang="en" className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"}>
@@ -88,6 +104,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader user={user} />
         <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
         <SiteFooter />
+        <PendingPicksPublisher authenticated={Boolean(user)} />
       </body>
       {googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}
     </html>

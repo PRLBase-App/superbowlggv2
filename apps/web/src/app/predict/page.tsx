@@ -1,34 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PickBoard } from "@/components/pick-board";
-import { EmptyState, SectionTitle } from "@/components/ui";
-import { getPickBoardGames } from "@/lib/prediction-data";
+import { PickemSlate } from "@/components/slate";
+import { EmptyState } from "@/components/ui";
+import { getCurrentSlateWeek, getPickBoardGames, getSlateGames } from "@/lib/prediction-data";
 import { getSessionUser } from "@/lib/session";
+import { currentNflSeasonYear } from "@/lib/season";
 
-export const metadata: Metadata = {
-  title: "Make an NFL Prediction",
-  description: "Choose a verified upcoming NFL matchup and publish a virtual prediction before kickoff.",
-  robots: { index: false, follow: true },
-};
+function slateTitle(slate: { seasonType: string; week: number } | null): string {
+  if (!slate) return "NFL Pick'em";
+  if (slate.seasonType === "POST") return "NFL Playoff Pick'em";
+  return `NFL Week ${slate.week} Pick'em`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const slate = await getCurrentSlateWeek();
+  const title = `${slateTitle(slate)} (${currentNflSeasonYear()}): Free Weekly NFL Picks Contest`;
+  return {
+    title,
+    description: `Pick the winner of every ${slate?.seasonType === "POST" ? "playoff" : `Week ${slate?.week ?? ""}`} NFL game in one tap. Free to play with virtual units, live odds, community consensus and a weekly leaderboard.`,
+    alternates: { canonical: "/predict" },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function PredictPage({ searchParams }: { searchParams: Promise<{ game?: string; outcome?: string }> }) {
-  const [{ game, outcome }, games, user] = await Promise.all([searchParams, getPickBoardGames(), getSessionUser()]);
+  const [{ game, outcome }, user, slate] = await Promise.all([searchParams, getSessionUser(), getCurrentSlateWeek()]);
+  const [games, advanced] = await Promise.all([
+    slate ? getSlateGames({ seasonType: slate.seasonType, week: slate.week, userId: user?.id }) : Promise.resolve([]),
+    // The full market tree is only loaded when someone opens spreads, totals or props for one game.
+    game ? getPickBoardGames(new Date(), 48).then((rows) => rows.filter((row) => row.id === game)) : Promise.resolve([]),
+  ]);
+  const title = slateTitle(slate);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <SectionTitle sub="Provider-verified markets · picks lock at kickoff">Pick board</SectionTitle>
-        <div className="rounded-xl border border-brand-border bg-brand-surface px-4 py-3 text-xs text-brand-muted">
-          Virtual units have no cash value. Superbowl.gg does not accept wagers.
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-primary">Free to play · {currentNflSeasonYear()} NFL season</p>
+          <h1 className="mt-1 font-display text-3xl font-bold text-brand-text">{title}</h1>
         </div>
-      </div>
+        <p className="text-sm text-brand-muted">Virtual units only, no cash value. <Link href="/how-it-works" className="font-semibold text-brand-primary hover:underline">How scoring works</Link></p>
+      </header>
+
+      {advanced.length ? <PickBoard games={advanced} authenticated={Boolean(user)} initialGameId={game} initialOutcomeId={outcome} /> : null}
+
       {games.length ? (
-        <PickBoard games={games} authenticated={Boolean(user)} initialGameId={game} initialOutcomeId={outcome} />
+        <PickemSlate games={games} authenticated={Boolean(user)} title={`${games.length} games on the slate`} />
       ) : (
-        <EmptyState title="The next pick board is loading" body="Upcoming games appear here as soon as the schedule and fresh provider odds are available." action={{ href: "/games", label: "Browse the schedule" }} />
+        <EmptyState title="The next slate is loading" body="Games appear here as soon as the schedule and fresh odds are available." action={{ href: "/nfl/schedule", label: "Browse the schedule" }} />
       )}
-      <p className="text-center text-sm text-brand-muted">Looking for the full schedule? <Link href="/games" className="font-semibold text-brand-primary hover:underline">Browse all games</Link>.</p>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        {[
+          { title: "1. Tap a team", body: "Every game shows the best current moneyline. One tap records your pick with one virtual unit." },
+          { title: "2. Picks lock at kickoff", body: "Change nothing after kickoff. Finals from the score feed settle every pick automatically." },
+          { title: "3. Climb the leaderboard", body: "Wins, ROI and points update weekly. Minimum sample sizes keep the rankings honest." },
+        ].map((step) => <div key={step.title} className="card !p-4"><p className="font-display text-lg font-semibold text-brand-text">{step.title}</p><p className="mt-1 text-sm text-brand-muted">{step.body}</p></div>)}
+      </section>
+      <p className="text-center text-sm text-brand-muted">See who is winning: <Link href="/leaderboard/weekly" className="font-semibold text-brand-primary hover:underline">weekly leaderboard</Link> · <Link href="/predictions" className="font-semibold text-brand-primary hover:underline">community picks</Link></p>
     </div>
   );
 }
