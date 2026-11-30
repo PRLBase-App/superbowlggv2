@@ -1,0 +1,22 @@
+{
+  "observedAt": "2026-10-05T00:14:45.467Z",
+  "rows": [
+    {
+      "name": "scripts",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/workers/scripts",
+      "accessedAt": "2026-10-05T00:14:44.614Z",
+      "httpStatus": 200,
+      "visibleCount": 0,
+      "ownedWorkerVisible": false
+    },
+    {
+      "name": "routes",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/workers/routes",
+      "accessedAt": "2026-10-05T00:14:45.467Z",
+      "httpStatus": 200,
+      "visibleCount": 0,
+      "exactTradingRouteVisible": false
+    }
+  ],
+  "scope": "Read-only state after rejected upload; visibility is scoped to the supplied token, not proof of all-account visibility. No worker/route was successfully created and no DNS/email write was issued."
+}

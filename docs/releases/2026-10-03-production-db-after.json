@@ -1,0 +1,31 @@
+{
+  "source": "Verified Superbowl production PostgreSQL read-only query through its Railway TCP proxy; no credentials or user records persisted",
+  "accessedAt": "2026-10-03T23:23:49.669887Z",
+  "migrationCount": 15,
+  "articleCount": 18,
+  "calendar": {
+    "slug": "2026-nfl-bye-week-schedule-team-calendar-guide",
+    "status": "PUBLISHED",
+    "publishedAt": "2026-10-03T22:27:35.213Z"
+  },
+  "externalOrders": 0,
+  "tradeIntents": 0,
+  "connectedWallets": 0,
+  "marketMappings": 0,
+  "requestAudits": 0,
+  "flags": {
+    "affiliate": false,
+    "affiliate.draftkings": false,
+    "editorial.autoPublish": true,
+    "live.score": true,
+    "marketplace": false,
+    "markets.read": true,
+    "provider.odds": true,
+    "provider.sports": true,
+    "trading.dflow": false,
+    "trading.dflow.quotes": false,
+    "trading.polymarket": false,
+    "trading.polymarket.quotes": false,
+    "wallet.connect": true
+  }
+}

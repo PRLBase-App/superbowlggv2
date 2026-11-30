@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "observedAt": "2026-10-05T00:02:21.872Z",
+      "service": "ebf1568b-28ec-4839-a959-ce2cfe65b767",
+      "deploymentId": "6f0fc456-a80b-41ed-96b8-5c3978d1dc5b",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-04T21:41:21.255Z"
+    },
+    {
+      "observedAt": "2026-10-05T00:02:23.328Z",
+      "service": "078e3a9e-ccd1-4df5-b558-5fbc778d1373",
+      "deploymentId": "14308376-910d-42d5-8fd0-8a0fc59800e1",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-04T22:54:18.474Z"
+    }
+  ],
+  "scope": "Read-only service deployment baseline"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "sbgg-trading-geo",
+  "main": "trading-geo-worker.ts",
+  "account_id": "9bbbfa146ffe23873de1825e65deae39",
+  "compatibility_date": "2026-10-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "superbowl.gg/api/trading/*",
+      "zone_id": "01de31fac705ae0a7ceb4f2f9e9bd668"
+    }
+  ],
+  "vars": {
+    "TRADING_ORIGIN_URL": "https://superbowl.gg"
+  }
+}

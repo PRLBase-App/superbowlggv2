@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { dflowQuoteForMint } from "./market-quotes";
+import { dflowQuoteForMint, polymarketMidpoint } from "./market-quotes";
+import midpoint from "./fixtures/polymarket-midpoint-20261004.json";
+
+describe("Recorded genuine Polymarket midpoint response", () => {
+  it("reads the provider's observed mid key, not an invented mid_price default", () => {
+    expect(polymarketMidpoint(midpoint.body)).toBe(0.075);
+    expect(polymarketMidpoint({ mid_price: "0.075" })).toBeNull();
+  });
+  it("does not publish absent, invalid or settled-boundary midpoint values", () => {
+    for (const value of [null, [], {}, { mid: null }, { mid: "" }, { mid: "NaN" }, { mid: "0" }, { mid: "1" }, { mid: "1.01" }, { mid: "-0.1" }]) expect(polymarketMidpoint(value)).toBeNull();
+  });
+});
 
 const yesMint = "AxXXT2ufMuC57EXKs2SCEdUuwAsdh4GdRGVE2THFW5ur";
 const noMint = "GqhgrvhKNm2yu5UH4vgkgKFdEEkdRiwj15JCwi1Bai14";

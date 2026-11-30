@@ -1,0 +1,430 @@
+{
+  "origin": "https://superbowl.gg",
+  "verifiedAt": "2026-10-05T00:09:40.293Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-05T00:09:34.347Z",
+      "width": 320,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "accessedAt": "2026-10-05T00:09:34.870Z",
+      "width": 320,
+      "status": 200,
+      "liveObservation": {
+        "url": "https://superbowl.gg/api/games/cmsovqhpq008mpk5v0fep0p66/live",
+        "status": "SCHEDULED",
+        "source": "sports provider",
+        "freshness": "Scheduled",
+        "scoreAnnouncementExpected": false
+      },
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/nfl/teams/seattle-seahawks",
+        "/nfl/teams/san-francisco-49ers",
+        "/nfl/week/5",
+        "/nfl/week/5/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "Polymarket49ers vs. Seahawks · 49ersIndicative midpoint: 38.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        },
+        {
+          "text": "Polymarket49ers vs. Seahawks · SeahawksIndicative midpoint: 61.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-05T00:09:36.710Z",
+      "width": 320,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-05T00:09:37.062Z",
+      "width": 375,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "accessedAt": "2026-10-05T00:09:37.397Z",
+      "width": 375,
+      "status": 200,
+      "liveObservation": {
+        "url": "https://superbowl.gg/api/games/cmsovqhpq008mpk5v0fep0p66/live",
+        "status": "SCHEDULED",
+        "source": "sports provider",
+        "freshness": "Scheduled",
+        "scoreAnnouncementExpected": false
+      },
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/nfl/teams/seattle-seahawks",
+        "/nfl/teams/san-francisco-49ers",
+        "/nfl/week/5",
+        "/nfl/week/5/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "Polymarket49ers vs. Seahawks · 49ersIndicative midpoint: 38.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        },
+        {
+          "text": "Polymarket49ers vs. Seahawks · SeahawksIndicative midpoint: 61.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-05T00:09:38.376Z",
+      "width": 375,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-05T00:09:38.767Z",
+      "width": 768,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "accessedAt": "2026-10-05T00:09:39.086Z",
+      "width": 768,
+      "status": 200,
+      "liveObservation": {
+        "url": "https://superbowl.gg/api/games/cmsovqhpq008mpk5v0fep0p66/live",
+        "status": "SCHEDULED",
+        "source": "sports provider",
+        "freshness": "Scheduled",
+        "scoreAnnouncementExpected": false
+      },
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/games/cmsovqhpq008mpk5v0fep0p66",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/nfl/teams/seattle-seahawks",
+        "/nfl/teams/san-francisco-49ers",
+        "/nfl/week/5",
+        "/nfl/week/5/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "Polymarket49ers vs. Seahawks · 49ersIndicative midpoint: 38.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        },
+        {
+          "text": "Polymarket49ers vs. Seahawks · SeahawksIndicative midpoint: 61.5¢Polymarket CLOB midpoint (indicative) · updated 8:06 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-sf-sea-2026-10-11",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-05T00:09:39.944Z",
+      "width": 768,
+      "status": 200,
+      "liveObservation": null,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    }
+  ],
+  "scope": "Unauthenticated production layout/SEO reads; analytics and all mutations blocked; no wallet, checkout or real trading E2E"
+}

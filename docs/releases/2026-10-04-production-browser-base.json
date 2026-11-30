@@ -1,0 +1,511 @@
+{
+  "origin": "https://superbowl.gg",
+  "verifiedAt": "2026-10-04T21:33:49.471Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "accessedAt": "2026-10-04T21:33:42.988Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "horizontalOverflow": false,
+      "jsonLdCount": 3,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/blog",
+        "/blog?category=Season%20Guide",
+        "/authors/superbowl-gg-editorial",
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games",
+        "/blog",
+        "/authors/superbowl-gg-editorial",
+        "/blog",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/authors/superbowl-gg-editorial",
+        "/blog/afc-nfc-schedule-formula-explained"
+      ],
+      "tableRows": 10,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-04T21:33:43.657Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:33:44.091Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-04T21:33:45.068Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "accessedAt": "2026-10-04T21:33:45.415Z",
+      "width": 375,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "horizontalOverflow": false,
+      "jsonLdCount": 3,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/blog",
+        "/blog?category=Season%20Guide",
+        "/authors/superbowl-gg-editorial",
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games",
+        "/blog",
+        "/authors/superbowl-gg-editorial",
+        "/blog",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/authors/superbowl-gg-editorial",
+        "/blog/afc-nfc-schedule-formula-explained"
+      ],
+      "tableRows": 10,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-04T21:33:45.869Z",
+      "width": 375,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:33:46.152Z",
+      "width": 375,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-04T21:33:47.119Z",
+      "width": 375,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "accessedAt": "2026-10-04T21:33:47.524Z",
+      "width": 768,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+      "horizontalOverflow": false,
+      "jsonLdCount": 3,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/blog",
+        "/blog?category=Season%20Guide",
+        "/authors/superbowl-gg-editorial",
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games",
+        "/blog",
+        "/authors/superbowl-gg-editorial",
+        "/blog",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-week-1-matchup-guide",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/authors/superbowl-gg-editorial",
+        "/blog/2026-nfl-season-guide-schedule-playoffs-super-bowl-lxi",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/blog/afc-nfc-schedule-formula-explained",
+        "/authors/superbowl-gg-editorial",
+        "/blog/afc-nfc-schedule-formula-explained"
+      ],
+      "tableRows": 10,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-04T21:33:47.929Z",
+      "width": 768,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:33:48.248Z",
+      "width": 768,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-04T21:33:49.133Z",
+      "width": 768,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/players",
+        "/nfl/teams/buffalo-bills",
+        "/data-methodology"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": true,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [
+        "Position",
+        "Jersey"
+      ],
+      "ambiguousProfileNote": true,
+      "marketCards": [],
+      "gameSectionLinks": []
+    }
+  ],
+  "scope": "Unauthenticated production layout/SEO reads; analytics and all mutations blocked; no wallet, checkout or real trading E2E"
+}

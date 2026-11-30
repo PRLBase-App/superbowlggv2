@@ -1,0 +1,217 @@
+{
+  "origin": "https://superbowl.gg",
+  "verifiedAt": "2026-10-04T21:49:28.419Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:49:25.013Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "PolymarketDolphins vs. Vikings · VikingsIndicative midpoint: 92¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        },
+        {
+          "text": "PolymarketDolphins vs. Vikings · DolphinsIndicative midpoint: 9¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:49:26.287Z",
+      "width": 375,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 375,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "PolymarketDolphins vs. Vikings · VikingsIndicative midpoint: 92¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        },
+        {
+          "text": "PolymarketDolphins vs. Vikings · DolphinsIndicative midpoint: 9¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    },
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:49:27.384Z",
+      "width": 768,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 768,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/responsible-gaming",
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [
+        {
+          "text": "PolymarketDolphins vs. Vikings · VikingsIndicative midpoint: 92¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        },
+        {
+          "text": "PolymarketDolphins vs. Vikings · DolphinsIndicative midpoint: 9¢Polymarket CLOB midpoint (indicative) · updated 5:46 PM ETView market ↗",
+          "destination": "https://polymarket.com/event/nfl-mia-min-2026-10-04",
+          "tradeButton": false
+        }
+      ],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    }
+  ],
+  "scope": "Unauthenticated production layout/SEO reads; analytics and all mutations blocked; no wallet, checkout or real trading E2E"
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "Configuration shape and read-only provider checks; no account quote, Proof result, signature or order. No secret URLs or headers persisted.",
+  "rows": [
+    {
+      "source": "Configured Solana RPC; URL redacted because it may contain credentials",
+      "accessedAt": "2026-10-03T22:26:13.918Z",
+      "method": "JSON-RPC getGenesisHash (read-only)",
+      "status": 200,
+      "mainnetIdentityMatched": true
+    },
+    {
+      "url": "https://prediction-markets-api.dflow.net/api/v1/events?limit=3",
+      "accessedAt": "2026-10-03T22:26:14.600Z",
+      "method": "GET",
+      "status": 200,
+      "eventCount": 3,
+      "responseKeys": ["events", "cursor"],
+      "limitation": "General metadata only; not a verified NFL event mapping or supported tradable route"
+    },
+    {
+      "url": "https://polygon.drpc.org",
+      "accessedAt": "2026-10-03T22:30:39.793Z",
+      "method": "JSON-RPC eth_chainId, eth_getBlockByNumber(finalized), eth_getCode(finalized), all read-only",
+      "status": 200,
+      "polygonChainIdMatched": true,
+      "finalizedBlock": "0x5a82d08",
+      "pUsdContractCodePresent": true,
+      "limitation": "Does not establish account funding, trading approvals, valid builder authorization or settlement"
+    }
+  ]
+}

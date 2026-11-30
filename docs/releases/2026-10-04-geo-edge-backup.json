@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-10-04T23:56:41.187Z",
+  "completedAt": "2026-10-04T23:57:00.505Z",
+  "path": "/home/openclaw/.cache/sbgg-rollout-backup-20261004-kOurM1/superbowl-pre-rollout.dump",
+  "mode": "0600",
+  "directoryMode": "0700",
+  "bytes": 6158167,
+  "sha256": "fbe911bebc04b168581668cd0fe32c99f6e3e6eb363beff2cd5c377501b4ee59",
+  "archiveEntries": 502,
+  "restoreVerified": true,
+  "restoreVerifiedAt": "2026-10-04T23:57:05.790Z",
+  "restored": {
+    "players": 4000,
+    "games": 656,
+    "articles": 27,
+    "wallets": 0,
+    "intents": 0,
+    "orders": 0,
+    "migrations": 16,
+    "flags": [
+      {
+        "key": "affiliate",
+        "enabled": false
+      },
+      {
+        "key": "affiliate.draftkings",
+        "enabled": false
+      },
+      {
+        "key": "editorial.autoPublish",
+        "enabled": true
+      },
+      {
+        "key": "live.score",
+        "enabled": true
+      },
+      {
+        "key": "marketplace",
+        "enabled": false
+      },
+      {
+        "key": "markets.read",
+        "enabled": true
+      },
+      {
+        "key": "provider.odds",
+        "enabled": true
+      },
+      {
+        "key": "provider.sports",
+        "enabled": true
+      },
+      {
+        "key": "trading.dflow",
+        "enabled": false
+      },
+      {
+        "key": "trading.dflow.quotes",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket.quotes",
+        "enabled": false
+      },
+      {
+        "key": "wallet.connect",
+        "enabled": true
+      }
+    ]
+  },
+  "destination": "Temporary no-network, no-published-port PostgreSQL 18 tmpfs container; never production",
+  "temporaryRestoreRemoved": true
+}

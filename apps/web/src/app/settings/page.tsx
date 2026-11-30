@@ -18,7 +18,7 @@ export default async function SettingsPage() {
     prisma.notificationPreference.findUnique({ where: { userId: session.user.id } }),
     prisma.featureFlag.findUnique({ where: { key: "wallet.connect" }, select: { enabled: true } }),
     prisma.connectedWallet.findMany({ where: { userId: session.user.id, revokedAt: null }, select: { id: true, chain: true, address: true, verifiedAt: true }, orderBy: { verifiedAt: "desc" } }),
-    prisma.tradingConnection.findMany({ where: { userId: session.user.id, provider: "DFLOW", revokedAt: null }, select: { walletId: true, eligibilityStatus: true } }),
+    prisma.tradingConnection.findMany({ where: { userId: session.user.id, revokedAt: null }, select: { walletId: true, provider: true, eligibilityStatus: true } }),
   ]);
 
   return (
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
         <span className="text-brand-text">Settings</span>
       </SectionTitle>
       <ThemeSelector initialTheme={session.user.themePreference} />
-      {walletFlag?.enabled && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <WalletLinkerLauncher initialWallets={wallets} initialDflowStatuses={Object.fromEntries(dflowConnections.map((row) => [row.walletId, row.eligibilityStatus]))} /> : null}
+      {walletFlag?.enabled && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <WalletLinkerLauncher initialWallets={wallets} initialDflowStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "DFLOW").map((row) => [row.walletId, row.eligibilityStatus]))} initialPolymarketStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "POLYMARKET").map((row) => [row.walletId, row.eligibilityStatus]))} /> : null}
       <ProfileForm
         profile={profile ? { bio: profile.bio ?? "", displayName: profile.displayName ?? "", username: profile.username } : null}
         teams={teams.map((t) => ({ id: t.id, abbr: t.abbreviation, name: t.name }))}

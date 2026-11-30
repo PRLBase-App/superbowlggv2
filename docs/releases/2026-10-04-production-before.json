@@ -1,0 +1,68 @@
+{
+  "observedAt": "2026-10-04T21:12:33.746745+00:00",
+  "migrations": 15,
+  "players": 4000,
+  "games": 656,
+  "articles": 19,
+  "connectedWallets": 0,
+  "tradingConnections": 0,
+  "tradeIntents": 0,
+  "externalOrders": 0,
+  "requestAudits": 0,
+  "marketMappings": 0,
+  "marketQuoteSnapshots": 0,
+  "flags": [
+    {
+      "key": "affiliate",
+      "enabled": false
+    },
+    {
+      "key": "affiliate.draftkings",
+      "enabled": false
+    },
+    {
+      "key": "editorial.autoPublish",
+      "enabled": true
+    },
+    {
+      "key": "live.score",
+      "enabled": true
+    },
+    {
+      "key": "marketplace",
+      "enabled": false
+    },
+    {
+      "key": "markets.read",
+      "enabled": true
+    },
+    {
+      "key": "provider.odds",
+      "enabled": true
+    },
+    {
+      "key": "provider.sports",
+      "enabled": true
+    },
+    {
+      "key": "trading.dflow",
+      "enabled": false
+    },
+    {
+      "key": "trading.dflow.quotes",
+      "enabled": false
+    },
+    {
+      "key": "trading.polymarket",
+      "enabled": false
+    },
+    {
+      "key": "trading.polymarket.quotes",
+      "enabled": false
+    },
+    {
+      "key": "wallet.connect",
+      "enabled": true
+    }
+  ]
+}

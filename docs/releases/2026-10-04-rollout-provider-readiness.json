@@ -1,0 +1,96 @@
+{
+  "observedAt": "2026-10-04T22:52:41.754Z",
+  "comparedAt": "2026-10-04T22:52:40.418Z",
+  "sharedConfiguration": [
+    {
+      "name": "POLYMARKET_BUILDER_CODE",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    },
+    {
+      "name": "POLYMARKET_BUILDER_API_KEY",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    },
+    {
+      "name": "POLYMARKET_BUILDER_SECRET",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    },
+    {
+      "name": "POLYMARKET_BUILDER_PASSPHRASE",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    },
+    {
+      "name": "DFLOW_API_KEY",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    },
+    {
+      "name": "KALSHI_FEE_ACCOUNT",
+      "presentInSuperbowl": true,
+      "presentInProphed": true,
+      "identical": true
+    }
+  ],
+  "rollout": {
+    "polymarket": "PUBLIC",
+    "dflow": "PUBLIC"
+  },
+  "missingActivationConfiguration": [
+    "TRADING_DFLOW_COUNTRIES",
+    "DFLOW_ROUTER_PROGRAM_IDS"
+  ],
+  "rows": [
+    {
+      "url": "https://clob.polymarket.com/fees/builder-fees/0xf419b7080884d10b2ef8e9e8789b88c791831e418ac3c5b91e4f00cde3c302d6",
+      "accessedAt": "2026-10-04T22:52:40.418Z",
+      "status": 200,
+      "builderEnabled": true,
+      "codeMatches": true,
+      "observedMakerFeeBps": 0,
+      "observedTakerFeeBps": 0
+    },
+    {
+      "sourceUrl": "https://solana.com/docs/rpc/http/getaccountinfo",
+      "accessedAt": "2026-10-04T22:52:40.743Z",
+      "status": 200,
+      "rpcUrlWithheld": true,
+      "method": "getAccountInfo",
+      "accountFingerprint": "36171d9705da",
+      "exists": true,
+      "tokenAccount": true,
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "initialized": true,
+      "ownerFingerprint": "5ad447de14a2",
+      "expectedUsdc": true
+    },
+    {
+      "url": "https://gamma-api.polymarket.com/sports",
+      "accessedAt": "2026-10-04T22:52:40.937Z",
+      "status": 200,
+      "nflSeries": [
+        {
+          "seriesId": "12185",
+          "name": "NFL",
+          "ordering": "away"
+        }
+      ]
+    },
+    {
+      "url": "https://prediction-markets-api.dflow.net/api/v1/events?seriesTickers=KXNFLGAME&withNestedMarkets=true&limit=100&status=active",
+      "accessedAt": "2026-10-04T22:52:41.090Z",
+      "status": 200,
+      "eventsInThisQuery": 0,
+      "limitation": "This bounded query is not a count of all NFL markets and does not establish a usable transaction route."
+    }
+  ],
+  "scope": "Read-only configuration comparison and public/provider reads. Public rollout permission replaces only pilot-wallet restrictions; it is not technical readiness or authorization to spend. No secret transfer, rotation, wallet export, KYC completion, quote/sign/submit, payout-wallet ownership or money-test proof. Zero fees apply only to the observed builder code/time, not all markets. The existing dFlow fee account is not enabled by the zero-platform-fee rail."
+}

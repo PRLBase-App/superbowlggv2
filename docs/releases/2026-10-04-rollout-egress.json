@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-10-04T23:05:02.030Z",
+  "url": "https://polymarket.com/api/geoblock",
+  "status": 200,
+  "blocked": true,
+  "country": "NL",
+  "region": "NH",
+  "ipPresent": true,
+  "scope": "Read-only actual Railway Web egress response projection. Not user geography, user eligibility, account quote or an order test."
+}

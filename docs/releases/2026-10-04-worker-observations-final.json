@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-10-04T21:49:27.495Z",
+  "deploymentId": "6f0fc456-a80b-41ed-96b8-5c3978d1dc5b",
+  "observations": [
+    {
+      "timestamp": "2026-10-04T21:45:52.578030642Z",
+      "message": "No pending migrations to apply."
+    },
+    {
+      "timestamp": "2026-10-04T21:46:17.444948882Z",
+      "message": "[markets] verified NFL mappings { verified: 38, stale: 0 }"
+    },
+    {
+      "timestamp": "2026-10-04T21:46:18.785155804Z",
+      "message": "[markets] recorded 38 quotes"
+    }
+  ],
+  "scope": "Allowlisted operational messages only; no raw provider/auth/error bodies"
+}

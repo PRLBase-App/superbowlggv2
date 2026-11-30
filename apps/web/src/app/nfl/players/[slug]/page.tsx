@@ -7,6 +7,7 @@ import { PlayerPortrait } from "@/components/player-portrait";
 import { ExternalMarkets } from "@/components/external-markets";
 import { getPlayer } from "@/lib/data";
 import { playerStatColumns } from "@/lib/player-stats";
+import { observedProfileHeight, observedRosterStatus } from "@/lib/player-profile-facts";
 import { currentNflSeasonYear } from "@/lib/season";
 import { observedStat } from "@sbgg/core";
 import { prisma, type PlayerGameStats } from "@sbgg/db";
@@ -72,9 +73,12 @@ export default async function PlayerPage({ params, searchParams }: {
     career.set(key, [...(career.get(key) ?? []), row]);
   }
   const articles = [...new Map(linkedArticles.map((row) => [row.article.id, row.article])).values()];
+  const height = observedProfileHeight(player.height);
+  const rosterStatus = observedRosterStatus(player.status);
+  const ambiguousProfileFacts = Boolean((player.height && !height) || (player.status && !rosterStatus));
   const profileFacts = [
     ["Position", player.position], ["Jersey", player.jerseyNumber == null ? null : `#${player.jerseyNumber}`],
-    ["Roster status", player.status], ["Height", player.height], ["Weight", player.weight == null ? null : `${player.weight} lb`],
+    ["Roster status", rosterStatus], ["Height", height], ["Weight", player.weight == null ? null : `${player.weight} lb`],
     ["Born", player.birthDate ? `${formatDate(player.birthDate)} · age ${ageOn(player.birthDate, new Date())}` : null],
     ["College", player.college], ["Experience", player.experienceYears == null ? null : `${player.experienceYears} season${player.experienceYears === 1 ? "" : "s"}`],
     ["Draft", player.draftYear == null ? null : `${player.draftYear}${player.draftRound == null ? "" : ` · Round ${player.draftRound}`}${player.draftPick == null ? "" : ` · Pick ${player.draftPick}`}`],
@@ -86,7 +90,7 @@ export default async function PlayerPage({ params, searchParams }: {
     url: `https://superbowl.gg/nfl/players/${player.slug}`,
     image: player.headshotUrl ?? undefined,
     birthDate: player.birthDate?.toISOString().slice(0, 10),
-    height: player.height ?? undefined,
+    height: height ?? undefined,
     weight: player.weight == null ? undefined : { "@type": "QuantitativeValue", value: player.weight, unitText: "lb" },
     memberOf: player.team ? { "@type": "SportsTeam", name: player.team.name, url: `https://superbowl.gg/nfl/teams/${player.team.slug}` } : undefined,
     alumniOf: player.college ? { "@type": "CollegeOrUniversity", name: player.college } : undefined,
@@ -103,6 +107,7 @@ export default async function PlayerPage({ params, searchParams }: {
           <h2 className="mt-1 font-display text-2xl font-bold">{player.name}</h2>
           {player.team ? <Link href={`/nfl/teams/${player.team.slug}`} className="mt-1 inline-block font-semibold text-brand-primary hover:underline">{player.team.name}</Link> : <p className="mt-1 text-sm text-brand-muted">Team unavailable</p>}
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">{profileFacts.filter(([, value]) => value != null).map(([label, value]) => <div key={label}><dt className="text-xs text-brand-muted">{label}</dt><dd className="font-medium">{value}</dd></div>)}</dl>
+          {ambiguousProfileFacts ? <p className="mt-4 text-xs text-brand-muted">Some profile details are unavailable: the provider supplied an ambiguous measurement or a team-unit label instead of roster status. No replacement value has been inferred.</p> : null}
           {player.injuries[0] ? <p className="mt-4 text-sm text-brand-muted">Latest injury report: <strong className="text-brand-text">{player.injuries[0].status}</strong>{player.injuries[0].bodyPart ? ` · ${player.injuries[0].bodyPart}` : ""} · {formatDate(player.injuries[0].reportedAt)}</p> : null}
         </div>
       </Card>

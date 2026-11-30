@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getGames, getSeason } from "@/lib/data";
-import { SectionTitle, EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { GamesList } from "@/components/games-list";
 import type { GameStatus } from "@sbgg/db";
 import { nflSeasonLabel } from "@/lib/season";
@@ -47,9 +47,10 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <SectionTitle sub={`Every game in the ${label.toLowerCase()} dataset`}>
-        <span className="text-brand-text">Games</span>
-      </SectionTitle>
+      <header className="mb-4">
+        <h1 className="font-display text-xl font-semibold text-brand-text sm:text-2xl">Games</h1>
+        <p className="mt-1 text-sm text-brand-muted">Every game in the {label.toLowerCase()} dataset</p>
+      </header>
 
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/games" className={tabClass(!weekParam && !status && !type)}>All</Link>

@@ -1,0 +1,76 @@
+{
+  "observedAt": "2026-10-05T00:11:44.738Z",
+  "mode": "deploy",
+  "success": false,
+  "failedStage": "worker upload",
+  "uploaded": false,
+  "createdRouteId": null,
+  "rows": [
+    {
+      "operation": "token verification",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/tokens/verify",
+      "accessedAt": "2026-10-05T00:11:39.848Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "zone verification",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668",
+      "accessedAt": "2026-10-05T00:11:40.121Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "existing scripts",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/workers/scripts",
+      "accessedAt": "2026-10-05T00:11:40.944Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "existing routes",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/workers/routes",
+      "accessedAt": "2026-10-05T00:11:41.763Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "owned DNS observation",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/dns_records?name=superbowl.gg&type=CNAME",
+      "accessedAt": "2026-10-05T00:11:42.028Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "origin health",
+      "method": "GET",
+      "url": "https://superbowl.gg/api/health",
+      "transport": "Direct Railway origin with the existing custom-domain TLS/Host name",
+      "accessedAt": "2026-10-05T00:11:42.219Z",
+      "httpStatus": 200
+    },
+    {
+      "operation": "worker upload",
+      "method": "PUT",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/workers/scripts/sbgg-trading-geo",
+      "accessedAt": "2026-10-05T00:11:44.737Z",
+      "httpStatus": 403,
+      "success": false,
+      "errorCodes": [],
+      "reasons": [
+        "No access to the specified resource."
+      ]
+    }
+  ],
+  "scope": "Sanitized scoped deployment observation; no raw provider body or secret is retained."
+}

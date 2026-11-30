@@ -5,6 +5,8 @@ import { providerName } from "@sbgg/sports";
 import { startSportsScoreFeed } from "./sports-live";
 import { enqueueEditorialJobs } from "./editorial";
 import { syncMarketQuotes } from "./market-quotes";
+import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
+import { reconcileTradingOrders } from "./trading-reconciliation";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -25,6 +27,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FAILURE_RETRY_CEILING = 6 * HOUR;
+let lastMarketMappingRefresh = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
 function inSeasonNow(now = new Date()): boolean {
@@ -164,8 +167,17 @@ async function runDue(): Promise<JobResult[]> {
   await runScheduled("PROCESS_GAMIFICATION", 30 * MINUTE, "referrals", processReferrals, results);
   await runScheduled("SEND_NOTIFICATIONS", 15 * MINUTE, "notifications", sendFollowNotifications, results);
   await runScheduled("SYNC_NEWS", 30 * MINUTE, "NFL news", syncNews, results);
+  try { await reconcileTradingOrders(); }
+  catch { console.warn("[trading] reconciliation unavailable; unresolved orders remain blocked"); }
+  if (Date.now() - lastMarketMappingRefresh >= 10 * MINUTE) {
+    try {
+      const mappings = await syncNflMarketMappings();
+      lastMarketMappingRefresh = Date.now();
+      if (mappings.verified || mappings.stale) console.info("[markets] verified NFL mappings", mappings);
+    } catch (error) { console.warn("[markets] NFL discovery unavailable; no mapping was guessed or reassigned", marketDiscoveryFailure(error)); }
+  }
   try { const count = await syncMarketQuotes(); if (count) console.info(`[markets] recorded ${count} quotes`); }
-  catch (error) { results.push({ processed: 0, error: error instanceof Error ? error.message : String(error) }); }
+  catch { results.push({ processed: 0, error: "External market quotes unavailable" }); }
   try {
     const queued = await enqueueEditorialJobs();
     if (queued) console.info(`[editorial] queued ${queued} game jobs`);

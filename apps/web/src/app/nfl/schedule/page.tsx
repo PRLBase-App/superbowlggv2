@@ -85,6 +85,14 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
           ))}
         </nav>
         <GamesList games={games} showVenue />
+        {season?.year === 2026 ? (
+          <p className="mt-4 text-sm text-brand-muted">
+            Need to check a team&apos;s scheduled week off? Use the source-linked{" "}
+            <Link href="/blog/2026-nfl-bye-week-schedule-team-calendar-guide" className="font-semibold text-brand-primary hover:underline">
+              2026 NFL bye week calendar
+            </Link>.
+          </p>
+        ) : null}
         {games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE") ? <ExternalMarkets gameId={games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE")!.id} /> : null}
         <p className="mt-4 text-sm text-brand-muted">Once games finish, finals appear on the <Link href="/nfl/scores" className="font-semibold text-brand-primary hover:underline">NFL scores board</Link> — then compare the result against <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>.</p>
       </SeoHubShell>

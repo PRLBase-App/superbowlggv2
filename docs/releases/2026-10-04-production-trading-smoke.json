@@ -1,0 +1,96 @@
+{
+  "verifiedAt": "2026-10-04T21:55:02.636Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/api/wallets",
+      "method": "GET",
+      "accessedAt": "2026-10-04T21:55:01.558Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/orders",
+      "method": "GET",
+      "accessedAt": "2026-10-04T21:55:01.806Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/dflow/proof",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:01.888Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/dflow/quote",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:01.998Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/dflow/prepare",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.078Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/dflow/submit",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.163Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/polymarket/connect",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.243Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/polymarket/quote",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.318Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/polymarket/submit",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.390Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Sign in required"
+    },
+    {
+      "url": "https://superbowl.gg/api/internal/trading/reconcile",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.471Z",
+      "status": 401,
+      "expected": 401,
+      "error": "Unauthorized"
+    },
+    {
+      "url": "https://superbowl.gg/api/internal/trading/reconcile",
+      "method": "POST",
+      "accessedAt": "2026-10-04T21:55:02.550Z",
+      "status": 200,
+      "expected": 200,
+      "observed": 0,
+      "unavailable": 0,
+      "attention": 0
+    }
+  ],
+  "scope": "Unauthenticated endpoint guards and authorized read-only zero-order reconciliation; no wallet sign, account quote, provider submit, real-money test or authenticated geo/Proof E2E"
+}

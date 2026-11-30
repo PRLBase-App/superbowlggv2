@@ -13,12 +13,13 @@ const oswald = Oswald({ subsets: ["latin"], variable: "--font-display" });
 
 const HUB_CANONICAL_PATHS = new Set([
   "/", "/games", "/predictions", "/marketplace", "/achievements", "/how-it-works", "/blog",
-  "/nfl", "/nfl/schedule", "/nfl/scores", "/nfl/standings", "/nfl/predictions", "/nfl/stats",
+  "/leaderboard/all-time", "/leaderboard/weekly", "/leaderboard/monthly", "/leaderboard/season",
+  "/nfl", "/nfl/schedule", "/nfl/scores", "/nfl/standings", "/nfl/predictions", "/nfl/odds", "/nfl/stats",
   "/nfl/news", "/nfl/teams", "/nfl/players", "/nfl/injuries", "/nfl/playoffs", "/nfl/power-rankings",
   "/super-bowl", "/super-bowl/predictions", "/super-bowl/odds", "/super-bowl/schedule",
   "/super-bowl/history", "/super-bowl/winners", "/super-bowl/mvp", "/super-bowl/records",
   "/super-bowl/locations", "/super-bowl/stadiums", "/affiliate-disclosure", "/responsible-gaming",
-  "/privacy", "/terms",
+  "/privacy", "/terms", "/authors/superbowl-gg-editorial",
 ]);
 
 export const metadata: Metadata = {

@@ -1,0 +1,77 @@
+{
+  "scope": "Local Docker image against synthetic isolated PostgreSQL; unauthenticated GETs and rejected POSTs only, no provider mutation, owner wallet or production DB",
+  "image": "codex-sbgg-release:20261003",
+  "imageId": "ad6d7e261f10",
+  "rows": [
+    {
+      "url": "http://127.0.0.1:3803/api/health",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:31.597Z",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/trading/orders",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:31.916Z",
+      "status": 401,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/wallets",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:31.940Z",
+      "status": 401,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/nfl/week/04",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:31.955Z",
+      "status": 308,
+      "location": "/nfl/week/4"
+    },
+    {
+      "url": "http://127.0.0.1:3803/nfl/week/19",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:32.059Z",
+      "status": 404,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/robots.txt",
+      "method": "GET",
+      "accessedAt": "2026-10-03T18:33:32.107Z",
+      "status": 200,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/trading/dflow/submit",
+      "method": "POST",
+      "accessedAt": "2026-10-03T18:33:32.125Z",
+      "status": 401,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/trading/dflow/proof",
+      "method": "POST",
+      "accessedAt": "2026-10-03T18:33:32.148Z",
+      "status": 401,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/trading/polymarket/connect",
+      "method": "POST",
+      "accessedAt": "2026-10-03T18:33:32.159Z",
+      "status": 401,
+      "location": null
+    },
+    {
+      "url": "http://127.0.0.1:3803/api/internal/trading/reconcile",
+      "method": "POST",
+      "accessedAt": "2026-10-03T18:33:32.173Z",
+      "status": 401,
+      "location": null
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "scope": "Recorded unauthenticated provider READ responses. No account, order or trade was created.",
+  "records": [
+    {
+      "url": "https://gamma-api.polymarket.com/markets?clob_token_ids=55191072292387454815694753195916103150712742081012585602610134124350197643160",
+      "status": 200,
+      "accessedAt": "2026-10-03T17:33:12.774Z",
+      "body": [
+        {
+          "id": "3871405",
+          "question": "Colts vs. Commanders",
+          "conditionId": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+          "slug": "nfl-ind-was-2026-10-04",
+          "resolutionSource": "https://www.nfl.com/scores",
+          "endDate": "2026-10-04T13:30:00Z",
+          "liquidity": "1110076.8236",
+          "startDate": "2026-08-25T12:00:47Z",
+          "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/nfl.png",
+          "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/nfl.png",
+          "description": "In the upcoming NFL game, scheduled for October 4 at 9:30AM ET:\nIf Colts wins, the market will resolve to \"Colts\".\nIf Commanders wins, the market will resolve to \"Commanders\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely or ends in a tie, with no make-up game, this market will resolve 50-50.",
+          "outcomes": "[\"Colts\", \"Commanders\"]",
+          "outcomePrices": "[\"0.665\", \"0.335\"]",
+          "volume": "709363.6401240001",
+          "active": true,
+          "closed": false,
+          "marketMakerAddress": "",
+          "createdAt": "2026-08-25T12:00:35.658313Z",
+          "updatedAt": "2026-10-03T17:30:56.373836Z",
+          "new": false,
+          "featured": false,
+          "archived": false,
+          "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+          "restricted": true,
+          "groupItemThreshold": "0",
+          "questionID": "0xfd4f0bf9de56b033a46b5722afcf358062e6a0737edc43ba723a323e344c941c",
+          "enableOrderBook": true,
+          "orderPriceMinTickSize": 0.01,
+          "orderMinSize": 5,
+          "volumeNum": 709363.6401240001,
+          "liquidityNum": 1110076.8236,
+          "endDateIso": "2026-10-04",
+          "startDateIso": "2026-08-25",
+          "hasReviewedDates": true,
+          "volume24hr": 435998.05522,
+          "volume1wk": 709200.103258,
+          "volume1mo": 709363.6401240001,
+          "volume1yr": 709363.6401240001,
+          "gameStartTime": "2026-10-04 13:30:00+00",
+          "secondsDelay": 1,
+          "clobTokenIds": "[\"55191072292387454815694753195916103150712742081012585602610134124350197643160\", \"14989640499892393230652279129128061254515881318826836990208837181485887480029\"]",
+          "positionIds": [
+            "631712213255186808532466343184612598796373688398562667724350024189875322880",
+            "631712213255186808532466343184612598796373688398562667724350024189875322881"
+          ],
+          "comboStatus": "enabled",
+          "umaBond": "250",
+          "umaReward": "0.8",
+          "volume24hrClob": 435998.05522,
+          "volume1wkClob": 709200.103258,
+          "volume1moClob": 709363.6401240001,
+          "volume1yrClob": 709363.6401240001,
+          "volumeClob": 709363.6401240001,
+          "liquidityClob": 1110076.8236,
+          "makerBaseFee": 1000,
+          "takerBaseFee": 1000,
+          "customLiveness": 900,
+          "acceptingOrders": true,
+          "negRisk": false,
+          "events": [
+            {
+              "id": "909431",
+              "ticker": "nfl-ind-was-2026-10-04",
+              "slug": "nfl-ind-was-2026-10-04",
+              "title": "Colts vs. Commanders",
+              "description": "In the upcoming NFL game, scheduled for October 4 at 9:30AM ET:\nIf Colts wins, the market will resolve to \"Colts\".\nIf Commanders wins, the market will resolve to \"Commanders\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely or ends in a tie, with no make-up game, this market will resolve 50-50.",
+              "resolutionSource": "https://www.nfl.com/scores",
+              "startDate": "2026-08-25T12:00:47Z",
+              "creationDate": "2026-10-04T13:30:00Z",
+              "endDate": "2026-10-04T13:30:00Z",
+              "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/nfl.png",
+              "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/nfl.png",
+              "active": true,
+              "closed": false,
+              "archived": false,
+              "new": false,
+              "featured": false,
+              "restricted": true,
+              "liquidity": 5041585.93378,
+              "volume": 1589085.9500930002,
+              "openInterest": 1521910.407382,
+              "createdAt": "2026-08-25T12:00:35.542063Z",
+              "updatedAt": "2026-10-03T17:31:06.971512Z",
+              "competitive": 1,
+              "volume24hr": 937730.499121,
+              "volume1wk": 1565523.682825,
+              "volume1mo": 1565777.4496910002,
+              "volume1yr": 1565777.4496910002,
+              "enableOrderBook": true,
+              "liquidityClob": 5041585.93378,
+              "negRisk": false,
+              "commentCount": 0,
+              "series": [
+                {
+                  "id": "12185",
+                  "ticker": "nfl-2026",
+                  "slug": "nfl-2026",
+                  "title": "NFL 2026",
+                  "seriesType": "single",
+                  "recurrence": "daily",
+                  "image": "",
+                  "icon": "",
+                  "active": true,
+                  "closed": false,
+                  "archived": false,
+                  "restricted": true,
+                  "createdAt": "2026-07-08T19:57:42.464905Z",
+                  "updatedAt": "2026-10-03T17:31:25.264329Z",
+                  "volume24hr": 3186455.801334,
+                  "volume": 12691265.497311,
+                  "liquidity": 55250592.34363,
+                  "commentCount": 102
+                }
+              ],
+              "cyom": false,
+              "showAllOutcomes": true,
+              "showMarketImages": false,
+              "enableNegRisk": false,
+              "automaticallyActive": true,
+              "eventDate": "2026-10-04",
+              "startTime": "2026-10-04T13:30:00Z",
+              "eventWeek": 4,
+              "seriesSlug": "nfl-2026",
+              "period": "NS",
+              "negRiskAugmented": false,
+              "pendingDeployment": false,
+              "deploying": false,
+              "gameId": 19502,
+              "usId": "nfl-ind-was-2026-10-04",
+              "eventMetadata": {
+                "context_requires_regen": false
+              },
+              "version": "v1"
+            }
+          ],
+          "ready": false,
+          "funded": false,
+          "acceptingOrdersTimestamp": "2026-08-25T12:00:47Z",
+          "cyom": false,
+          "competitive": 0.9734965562559322,
+          "approved": true,
+          "clobRewards": [
+            {
+              "id": "2997183",
+              "conditionId": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+              "assetAddress": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+              "rewardsAmount": 0,
+              "rewardsDailyRate": 500,
+              "startDate": "2026-10-03",
+              "endDate": "2500-12-31"
+            }
+          ],
+          "rewardsMinSize": 1000,
+          "rewardsMaxSpread": 2.5,
+          "spread": 0.01,
+          "oneDayPriceChange": 0.01,
+          "oneWeekPriceChange": -0.01,
+          "oneMonthPriceChange": 0.16,
+          "lastTradePrice": 0.67,
+          "bestBid": 0.66,
+          "bestAsk": 0.67,
+          "automaticallyActive": true,
+          "clearBookOnStart": true,
+          "manualActivation": false,
+          "negRiskOther": false,
+          "sportsMarketType": "moneyline",
+          "umaResolutionStatuses": "[]",
+          "pendingDeployment": false,
+          "deploying": false,
+          "deployingTimestamp": "2026-08-25T12:00:35.8783Z",
+          "rfqEnabled": false,
+          "holdingRewardsEnabled": false,
+          "feesEnabled": true,
+          "feeType": "zero_fees",
+          "feeSchedule": {
+            "exponent": 1,
+            "rate": 0,
+            "takerOnly": true,
+            "rebateRate": 0
+          },
+          "version": "v1"
+        }
+      ]
+    },
+    {
+      "url": "https://clob.polymarket.com/book?token_id=55191072292387454815694753195916103150712742081012585602610134124350197643160",
+      "status": 200,
+      "accessedAt": "2026-10-03T17:33:12.776Z",
+      "body": {
+        "market": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+        "asset_id": "55191072292387454815694753195916103150712742081012585602610134124350197643160",
+        "timestamp": "1791048758918",
+        "hash": "6862329a8ac047f44d9288f256b936daae22d7b2",
+        "bids": [
+          {
+            "price": "0.01",
+            "size": "1091"
+          },
+          {
+            "price": "0.29",
+            "size": "1887.4"
+          },
+          {
+            "price": "0.3",
+            "size": "879.51"
+          },
+          {
+            "price": "0.36",
+            "size": "1824.5"
+          },
+          {
+            "price": "0.37",
+            "size": "855.73"
+          },
+          {
+            "price": "0.38",
+            "size": "2010"
+          },
+          {
+            "price": "0.45",
+            "size": "9.34"
+          },
+          {
+            "price": "0.48",
+            "size": "10"
+          },
+          {
+            "price": "0.53",
+            "size": "520"
+          },
+          {
+            "price": "0.55",
+            "size": "256"
+          },
+          {
+            "price": "0.56",
+            "size": "2500"
+          },
+          {
+            "price": "0.58",
+            "size": "17.24"
+          },
+          {
+            "price": "0.59",
+            "size": "600"
+          },
+          {
+            "price": "0.6",
+            "size": "628.33"
+          },
+          {
+            "price": "0.61",
+            "size": "900.03"
+          },
+          {
+            "price": "0.62",
+            "size": "20245.51"
+          },
+          {
+            "price": "0.63",
+            "size": "57866.22"
+          },
+          {
+            "price": "0.64",
+            "size": "208624.99"
+          },
+          {
+            "price": "0.65",
+            "size": "296874.98"
+          },
+          {
+            "price": "0.66",
+            "size": "65702.61"
+          }
+        ],
+        "asks": [
+          {
+            "price": "0.98",
+            "size": "5000"
+          },
+          {
+            "price": "0.86",
+            "size": "613.5"
+          },
+          {
+            "price": "0.85",
+            "size": "4835.43"
+          },
+          {
+            "price": "0.84",
+            "size": "655.35"
+          },
+          {
+            "price": "0.83",
+            "size": "1245.69"
+          },
+          {
+            "price": "0.81",
+            "size": "3530.61"
+          },
+          {
+            "price": "0.77",
+            "size": "1138.47"
+          },
+          {
+            "price": "0.75",
+            "size": "32"
+          },
+          {
+            "price": "0.74",
+            "size": "80.76"
+          },
+          {
+            "price": "0.73",
+            "size": "850"
+          },
+          {
+            "price": "0.72",
+            "size": "800"
+          },
+          {
+            "price": "0.71",
+            "size": "1135.78"
+          },
+          {
+            "price": "0.7",
+            "size": "13650.32"
+          },
+          {
+            "price": "0.69",
+            "size": "169439.09"
+          },
+          {
+            "price": "0.68",
+            "size": "987284.57"
+          },
+          {
+            "price": "0.67",
+            "size": "941186.17"
+          }
+        ],
+        "min_order_size": "5",
+        "tick_size": "0.01",
+        "neg_risk": false,
+        "last_trade_price": "0.330"
+      }
+    },
+    {
+      "url": "https://clob.polymarket.com/clob-markets/0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+      "status": 200,
+      "accessedAt": "2026-10-03T17:33:12.826Z",
+      "body": {
+        "gst": "2026-10-04T13:30:00Z",
+        "r": {
+          "mi": 1000,
+          "ma": 2.5,
+          "e": true,
+          "moas": 4
+        },
+        "t": [
+          {
+            "t": "55191072292387454815694753195916103150712742081012585602610134124350197643160",
+            "o": "Colts"
+          },
+          {
+            "t": "14989640499892393230652279129128061254515881318826836990208837181485887480029",
+            "o": "Commanders"
+          }
+        ],
+        "c": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+        "sd": 1,
+        "mos": 5,
+        "mts": 0.01,
+        "mbf": 1000,
+        "tbf": 1000,
+        "ao": true,
+        "cbos": true,
+        "aot": "2026-08-25T12:00:47Z",
+        "ibce": true,
+        "fd": {
+          "r": 0,
+          "e": 1,
+          "to": true
+        },
+        "v": "v1"
+      }
+    },
+    {
+      "url": "https://clob.polymarket.com/markets-by-token/55191072292387454815694753195916103150712742081012585602610134124350197643160",
+      "status": 200,
+      "accessedAt": "2026-10-03T17:33:12.768Z",
+      "body": {
+        "condition_id": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+        "primary_token_id": "14989640499892393230652279129128061254515881318826836990208837181485887480029",
+        "secondary_token_id": "55191072292387454815694753195916103150712742081012585602610134124350197643160"
+      }
+    }
+  ]
+}

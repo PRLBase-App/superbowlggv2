@@ -1,0 +1,8 @@
+{
+  "observedAt": "2026-10-04T21:33:40.564Z",
+  "removed": [
+    "sbgg-restore-20261004-a1c37",
+    "sbgg-trading-db-20261004-a1c37"
+  ],
+  "scope": "Only these two task-created temporary DB containers and their anonymous volumes; tmpfs production restore copy discarded, protected backup retained. No production, source, queue or other container removed."
+}

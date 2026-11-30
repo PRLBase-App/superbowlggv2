@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { parseNflWeek } from "@/lib/nfl-week";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Badge, EmptyState } from "@/components/ui";
 import { getPredictionFeed } from "@/lib/data";
 
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
-  const { week } = await params;
-  return { title: `NFL Week ${week} Predictions & Picks`, description: `Community NFL Week ${week} predictions and picks on Superbowl.gg.` };
+  const { week: rawWeek } = await params;
+  const weekNum = parseNflWeek(rawWeek);
+  if (weekNum === null) notFound();
+  const week = String(weekNum);
+  return {
+    title: `NFL Week ${week} Predictions & Picks`,
+    description: `Community NFL Week ${week} predictions and picks on Superbowl.gg.`,
+    alternates: { canonical: `/nfl/week/${week}/predictions` },
+  };
 }
 
 export const revalidate = 30;
 
 export default async function WeekPredictionsPage({ params }: { params: Promise<{ week: string }> }) {
   const { week } = await params;
-  const weekNum = Number(week);
+  const weekNum = parseNflWeek(week);
+  if (weekNum === null) notFound();
+  if (week !== String(weekNum)) permanentRedirect("/nfl/week/" + weekNum + "/predictions");
   const games = await (await import("@/lib/data")).getGames({ week: weekNum, limit: 40 });
   const gameIds = games.map((g) => g.id);
   const preds = await getPredictionFeed({ limit: 40 });

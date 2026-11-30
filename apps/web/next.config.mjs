@@ -10,6 +10,7 @@ const nextConfig = {
   outputFileTracingRoot: repoRoot,
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "media.api-sports.io", port: "", pathname: "/american-football/players/*.png", search: "" },
       { protocol: "https", hostname: "a.espncdn.com" },
       { protocol: "https", hostname: "static.www.nfl.com" },
       { protocol: "https", hostname: "raw.githubusercontent.com" },

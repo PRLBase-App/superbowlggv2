@@ -1,0 +1,67 @@
+{
+  "observedAt": "2026-10-05T00:18:47.094Z",
+  "row": {
+    "observedAt": "2026-10-05T00:18:46.866671+00:00",
+    "wallets": 0,
+    "connections": 0,
+    "intents": 0,
+    "orders": 0,
+    "articles": 27,
+    "migrations": 16,
+    "flags": [
+      {
+        "key": "affiliate",
+        "enabled": false
+      },
+      {
+        "key": "affiliate.draftkings",
+        "enabled": false
+      },
+      {
+        "key": "editorial.autoPublish",
+        "enabled": true
+      },
+      {
+        "key": "live.score",
+        "enabled": true
+      },
+      {
+        "key": "marketplace",
+        "enabled": false
+      },
+      {
+        "key": "markets.read",
+        "enabled": true
+      },
+      {
+        "key": "provider.odds",
+        "enabled": true
+      },
+      {
+        "key": "provider.sports",
+        "enabled": true
+      },
+      {
+        "key": "trading.dflow",
+        "enabled": false
+      },
+      {
+        "key": "trading.dflow.quotes",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket.quotes",
+        "enabled": false
+      },
+      {
+        "key": "wallet.connect",
+        "enabled": true
+      }
+    ]
+  },
+  "scope": "READ ONLY production snapshot; no wallet/address/user records exported, no financial order, quote or flag writes"
+}

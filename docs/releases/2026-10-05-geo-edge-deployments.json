@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "observedAt": "2026-10-05T00:17:55.872Z",
+      "service": "ebf1568b-28ec-4839-a959-ce2cfe65b767",
+      "deploymentId": "6f0fc456-a80b-41ed-96b8-5c3978d1dc5b",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-04T21:41:21.255Z"
+    },
+    {
+      "observedAt": "2026-10-05T00:17:57.160Z",
+      "service": "078e3a9e-ccd1-4df5-b558-5fbc778d1373",
+      "deploymentId": "35ef97e9-aa61-407e-85e1-971a15ce3999",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-05T00:03:57.809Z"
+    }
+  ],
+  "scope": "Exact successful service deployment observations; no financial or geo-activation claim"
+}

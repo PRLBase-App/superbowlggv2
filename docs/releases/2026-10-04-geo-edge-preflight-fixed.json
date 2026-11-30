@@ -1,0 +1,86 @@
+{
+  "observedAt": "2026-10-05T00:01:06.595Z",
+  "mode": "preflight",
+  "success": true,
+  "before": {
+    "observedAt": "2026-10-05T00:01:05.338Z",
+    "matchingScript": false,
+    "routes": []
+  },
+  "accountId": "9bbbfa146ffe23873de1825e65deae39",
+  "zoneId": "01de31fac705ae0a7ceb4f2f9e9bd668",
+  "worker": "sbgg-trading-geo",
+  "route": "superbowl.gg/api/trading/*",
+  "sourceSha256": null,
+  "scriptModifiedAt": null,
+  "uploaded": false,
+  "createdRouteId": null,
+  "routesAfter": [],
+  "workersDevEnabled": null,
+  "previewUrlsEnabled": null,
+  "rows": [
+    {
+      "operation": "token verification",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/tokens/verify",
+      "accessedAt": "2026-10-05T00:01:03.266Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "zone verification",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668",
+      "accessedAt": "2026-10-05T00:01:03.593Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "existing scripts",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/accounts/9bbbfa146ffe23873de1825e65deae39/workers/scripts",
+      "accessedAt": "2026-10-05T00:01:04.430Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "existing routes",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/workers/routes",
+      "accessedAt": "2026-10-05T00:01:05.337Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "owned DNS observation",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/dns_records?name=superbowl.gg&type=CNAME",
+      "accessedAt": "2026-10-05T00:01:05.641Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    },
+    {
+      "operation": "origin health",
+      "method": "GET",
+      "url": "https://superbowl.gg/api/health",
+      "transport": "Direct Railway origin with the existing custom-domain TLS/Host name",
+      "accessedAt": "2026-10-05T00:01:05.845Z",
+      "httpStatus": 200
+    },
+    {
+      "operation": "final route observation",
+      "method": "GET",
+      "url": "https://api.cloudflare.com/client/v4/zones/01de31fac705ae0a7ceb4f2f9e9bd668/workers/routes",
+      "accessedAt": "2026-10-05T00:01:06.595Z",
+      "httpStatus": 200,
+      "success": true,
+      "errorCodes": []
+    }
+  ],
+  "scope": "Scoped edge deployment only. Token remains in process memory; geo HMAC is a secret binding. No DNS/email edits, Railway variable changes, fee/wallet exports, provider bypass, quote flags, signatures, financial orders or user eligibility claims."
+}

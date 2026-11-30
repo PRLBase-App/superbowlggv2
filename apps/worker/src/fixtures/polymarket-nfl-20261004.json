@@ -1,0 +1,33 @@
+{
+  "url": "https://gamma-api.polymarket.com/events/909431",
+  "accessedAt": "2026-10-04T16:34:37.197Z",
+  "status": 200,
+  "projection": "Observed event/team identity and moneyline fields only; no account or order data",
+  "body": {
+    "id": "909431",
+    "slug": "nfl-ind-was-2026-10-04",
+    "startTime": "2026-10-04T13:30:00Z",
+    "active": true,
+    "closed": false,
+    "ended": false,
+    "sport": { "sport": "nfl", "series": "12185" },
+    "series": [{ "id": "12185" }],
+    "teams": [
+      { "name": "Indianapolis Colts", "alias": "Colts", "league": "nfl", "ordering": "away" },
+      { "name": "Washington Commanders", "alias": "Commanders", "league": "nfl", "ordering": "home" }
+    ],
+    "markets": [{
+      "id": "3871405",
+      "question": "Colts vs. Commanders",
+      "conditionId": "0x0dc7d4a71a89164e7b02e2cb34911d5365895444c9da507436993ea47a6b06d3",
+      "sportsMarketType": "moneyline",
+      "gameStartTime": "2026-10-04 13:30:00+00",
+      "active": true,
+      "closed": false,
+      "acceptingOrders": true,
+      "enableOrderBook": true,
+      "outcomes": "[\"Colts\", \"Commanders\"]",
+      "clobTokenIds": "[\"55191072292387454815694753195916103150712742081012585602610134124350197643160\", \"14989640499892393230652279129128061254515881318826836990208837181485887480029\"]"
+    }]
+  }
+}

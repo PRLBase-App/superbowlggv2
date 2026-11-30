@@ -1,0 +1,23 @@
+{
+  "scope": "Unauthenticated public GET observations after the final profile release; no stored records changed or replacement facts inferred",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/_next/image?url=https%3A%2F%2Fmedia.api-sports.io%2Famerican-football%2Fplayers%2F12.png&w=384&q=75",
+      "accessedAt": "2026-10-03T23:22:45.055Z",
+      "status": 200,
+      "contentType": "image/png"
+    },
+    {
+      "url": "https://superbowl.gg/nfl/players/mack-hollins-12",
+      "accessedAt": "2026-10-03T23:22:45.395Z",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "personSchemaFound": true,
+      "personHeightOmitted": true,
+      "profileDataNotePresent": true
+    }
+  ],
+  "browserArtifact": "2026-10-03-production-browser.json",
+  "verifiedViewportWidths": [320, 375, 768],
+  "observedFactLabelsOnSample": ["Position", "Jersey"]
+}

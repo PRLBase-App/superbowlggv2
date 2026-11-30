@@ -2,6 +2,8 @@
 .railway
 .env
 .env.*
+**/.env
+**/.env.*
 **/node_modules
 **/.next
 **/dist

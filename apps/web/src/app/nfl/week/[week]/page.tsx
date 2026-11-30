@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { nflWeekLinks, parseNflWeek } from "@/lib/nfl-week";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Badge, TeamBadge, EmptyState } from "@/components/ui";
 import { getGames, getSeason } from "@/lib/data";
 import { kickoffDisplay, gameStatusLabel } from "@sbgg/core";
 
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
-  const { week } = await params;
+  const { week: rawWeek } = await params;
+  const weekNum = parseNflWeek(rawWeek);
+  if (weekNum === null) notFound();
+  const week = String(weekNum);
   return {
     title: `NFL Week ${week} — Schedule, Predictions, Odds & Scores`,
     description: `NFL Week ${week}: full schedule, community predictions, odds and scores.`,
@@ -18,7 +23,9 @@ export const revalidate = 60;
 
 export default async function NflWeekPage({ params }: { params: Promise<{ week: string }> }) {
   const { week } = await params;
-  const weekNum = Number(week);
+  const weekNum = parseNflWeek(week);
+  if (weekNum === null) notFound();
+  if (week !== String(weekNum)) permanentRedirect("/nfl/week/" + weekNum);
   const [games, season] = await Promise.all([getGames({ week: weekNum, limit: 40 }), getSeason()]);
 
   const weekSchema = { "@context": "https://schema.org", "@type": "ItemList", name: `NFL Week ${weekNum}`, itemListElement: games.map((g, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "SportsEvent", name: `${g.awayTeam.name} at ${g.homeTeam.name}`, startDate: g.scheduledAt.toISOString() } })) };
@@ -30,12 +37,7 @@ export default async function NflWeekPage({ params }: { params: Promise<{ week: 
       <SeoHubShell
         title={`NFL Week ${weekNum}`}
         description={`Every NFL Week ${weekNum} game with scores, odds and community predictions.`}
-        links={[
-          { href: `/nfl/week/${weekNum}/predictions`, label: "Week predictions" },
-          { href: `/nfl/week/${weekNum}/odds`, label: "Week odds" },
-          { href: `/nfl/week/${weekNum}/schedule`, label: "Week schedule" },
-          { href: `/nfl/week/${weekNum + 1}`, label: `Week ${weekNum + 1}` },
-        ]}
+        links={nflWeekLinks(weekNum)}
       >
         {games.length === 0 ? (
           <EmptyState title={`No games in week ${weekNum}`} />
@@ -65,9 +67,10 @@ export default async function NflWeekPage({ params }: { params: Promise<{ week: 
         )}
         {season && weekNum < (season.currentWeek ?? 4) + 1 ? (
           <p className="text-sm text-brand-muted">
-            Week {weekNum} picks:{" "}
+            Week {weekNum} links:{" "}
             <Link href={`/nfl/week/${weekNum}/predictions`} className="text-brand-primary hover:underline">community predictions</Link> ·{" "}
-            <Link href={`/nfl/week/${weekNum}/odds`} className="text-brand-primary hover:underline">odds</Link>
+            <Link href="/nfl/odds" className="text-brand-primary hover:underline">odds board</Link> ·{" "}
+            <Link href="/nfl/scores" className="text-brand-primary hover:underline">scores</Link>
           </p>
         ) : null}
       </SeoHubShell>

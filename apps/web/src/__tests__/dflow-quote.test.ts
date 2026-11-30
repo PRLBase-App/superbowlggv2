@@ -11,7 +11,7 @@ const market = {
 const quote = {
   inputMint: DFLOW_USDC_MINT, outputMint: yesMint, inAmount: "5000000", outAmount: "40000000",
   minOutAmount: "39800000", slippageBps: 50, priceImpactPct: "0.01", executionMode: "sync",
-  routePlan: [{ inputMint: DFLOW_USDC_MINT, outputMint: yesMint, venue: "DFlow" }],
+  routePlan: [{ inputMint: DFLOW_USDC_MINT, outputMint: yesMint, venue: "DFlow", inAmount: "5000000", outAmount: "40000000", inputMintDecimals: 6, outputMintDecimals: 6 }],
 };
 
 describe("dFlow read-only quote safety", () => {
@@ -42,5 +42,8 @@ describe("dFlow read-only quote safety", () => {
     expect(validatedDflowQuote({ ...quote, routePlan: [{ inputMint: noMint, outputMint: yesMint }] }, yesMint, "5000000", 50)).toBeNull();
     expect(validatedDflowQuote({ ...quote, otherAmountThreshold: "40000000" }, yesMint, "5000000", 50)).toBeNull();
     expect(validatedDflowQuote({ ...quote, outTransferFee: "1" }, yesMint, "5000000", 50)).toBeNull();
+    expect(validatedDflowQuote({ ...quote, routePlan: [{ ...quote.routePlan[0], outputMintDecimals: 9 }] }, yesMint, "5000000", 50)).toBeNull();
+    expect(validatedDflowQuote({ ...quote, routePlan: [{ ...quote.routePlan[0], outputMintDecimals: undefined }] }, yesMint, "5000000", 50)).toBeNull();
+    expect(validatedDflowQuote({ ...quote, predictionMarketSlippageBps: -1 }, yesMint, "5000000", 50)).toBeNull();
   });
 });

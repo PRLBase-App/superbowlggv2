@@ -1,0 +1,138 @@
+{
+  "observedAt": "2026-10-05T00:13:44.662Z",
+  "success": true,
+  "baseline": true,
+  "edgeVerified": false,
+  "rows": [
+    {
+      "name": "operator unauthorized",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:43.559Z",
+      "status": 401,
+      "expected": 401,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Unauthorized"
+    },
+    {
+      "name": "valid operator authorization rejected without trusted edge evidence",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:43.807Z",
+      "status": 403,
+      "expected": 403,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Verified edge location unavailable"
+    },
+    {
+      "name": "forged caller claims rejected without a live edge",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:43.868Z",
+      "status": 403,
+      "expected": 403,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Verified edge location unavailable"
+    },
+    {
+      "name": "direct origin has no trusted edge evidence",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:43.926Z",
+      "status": 403,
+      "expected": 403,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Verified edge location unavailable"
+    },
+    {
+      "name": "forged direct-origin claims rejected",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:43.985Z",
+      "status": 403,
+      "expected": 403,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Verified edge location unavailable"
+    },
+    {
+      "name": "invalid origin rejected",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:44.049Z",
+      "status": 401,
+      "expected": 401,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Unauthorized"
+    },
+    {
+      "name": "altered probe body rejected",
+      "url": "https://superbowl.gg/api/trading/geo/verify",
+      "method": "POST",
+      "transport": "Direct Railway origin, existing custom-domain TLS/Host",
+      "accessedAt": "2026-10-05T00:13:44.134Z",
+      "status": 400,
+      "expected": 400,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Invalid probe request"
+    },
+    {
+      "name": "read-only provider status before edge activation",
+      "url": "https://superbowl.gg/api/trading/status",
+      "method": "GET",
+      "transport": "Normal public DNS",
+      "accessedAt": "2026-10-05T00:13:44.182Z",
+      "status": 200,
+      "expected": 200,
+      "edgeMarker": false,
+      "noStore": true
+    },
+    {
+      "name": "existing submit authentication preserved",
+      "url": "https://superbowl.gg/api/trading/dflow/submit",
+      "method": "POST",
+      "transport": "Normal public DNS",
+      "accessedAt": "2026-10-05T00:13:44.475Z",
+      "status": 401,
+      "expected": 401,
+      "edgeMarker": false,
+      "noStore": true,
+      "error": "Sign in required"
+    },
+    {
+      "name": "unrelated health is not routed through trading edge",
+      "url": "https://superbowl.gg/api/health",
+      "method": "GET",
+      "transport": "Normal public DNS",
+      "accessedAt": "2026-10-05T00:13:44.573Z",
+      "status": 200,
+      "expected": 200,
+      "edgeMarker": false,
+      "noStore": true
+    }
+  ],
+  "providerFlags": {
+    "polymarket": {
+      "quoteFlagEnabled": false,
+      "orderFlagEnabled": false,
+      "serverAvailability": "RESTRICTED"
+    },
+    "dflow": {
+      "quoteFlagEnabled": false,
+      "orderFlagEnabled": false
+    }
+  },
+  "scope": "Pre-edge operator/direct-origin negative checks; confirms absent trusted geo fails closed, NOT a successful live edge signature test. No user session, KYC approval, wallet signature, provider quote, money test, order or private geography captured."
+}

@@ -73,6 +73,8 @@ async function main() {
     { key: "wallet.connect", enabled: false, description: "Verified EVM and Solana wallet connections" },
     { key: "trading.polymarket", enabled: false, description: "Polymarket order flow after owner-wallet smoke test" },
     { key: "trading.dflow", enabled: false, description: "dFlow order flow after proof and owner-wallet smoke test" },
+    { key: "trading.polymarket.quotes", enabled: false, description: "Authenticated Polymarket quote preparation, independent of live orders" },
+    { key: "trading.dflow.quotes", enabled: false, description: "Proof-gated dFlow quotes, independent of live orders" },
     { key: "affiliate.draftkings", enabled: false, description: "DraftKings referrals after code and geo configuration" },
     { key: "editorial.autoPublish", enabled: false, description: "Publish only fact-validated game analysis" },
   ];
@@ -100,7 +102,7 @@ async function main() {
       create: {
         ...content,
         sourceLinks: sourceLinks as Prisma.InputJsonValue,
-        publishedAt: new Date(publishedAt),
+        publishedAt: publishedAt ? new Date(publishedAt) : new Date(),
         status: "PUBLISHED",
         authorId: articleAuthor.id,
       },

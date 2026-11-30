@@ -1,0 +1,39 @@
+{
+  "capturedAt": "2026-09-27",
+  "domain": "superbowl.gg",
+  "database": "us",
+  "source": "user-provided-semrush-screenshots",
+  "precision": "screen-read; values marked approximate must not be treated as API exports",
+  "organic": {
+    "keywords": 1279,
+    "estimatedTrafficUs": 138,
+    "estimatedTrafficWorldwide": 175,
+    "positions": {
+      "1-10": 0,
+      "11-20": 4,
+      "21-50": 277,
+      "51-100": 998
+    }
+  },
+  "authority": {
+    "score": 7,
+    "referringDomains": 35
+  },
+  "aiVisibility": {
+    "score": 0,
+    "citedPagesWorldwide": 4
+  },
+  "observedKeywords": [
+    {
+      "keyword": "nfc standings",
+      "position": 36,
+      "estimatedTrafficSharePercentApprox": 68,
+      "targetUrl": "/nfl/standings"
+    }
+  ],
+  "constraints": [
+    "The connected Semrush account authenticated but reported no API units.",
+    "Only values legible in the supplied screenshots are recorded.",
+    "Do not infer missing keyword volume, difficulty, CPC or competitors."
+  ]
+}

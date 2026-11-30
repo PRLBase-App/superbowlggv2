@@ -26,3 +26,7 @@ The sitemap index reflects these canonical families. A monthly measured keyword 
 The August 2026 baseline contains seven observations across six localized keywords. Every supplied row currently ranks the homepage. The US terms are at positions 71–96, the Canadian term `super bowl lx odds` has observations at 66 and 72, and the Mexican term `super bowl line` is at 65. These are protect-and-improve signals, not permission to publish thin or fabricated pages. Historical `LVIII` and misspelled queries remain measured data; visible copy should stay accurate for the current event.
 
 The admin SEO screen exposes database, intent codes, position, volume, difficulty, traffic, traffic share, and ranking URL. A future API refresh can replace the current snapshot for its own regional database without overwriting the other countries.
+
+## Incremental SEO cycles
+
+- [2026-09-26 cycle report](cycles/2026-09-26.md): October 3 evidence refresh, local canonical and internal-link fixes, source-based audience research, and one unpublished bye-calendar draft. No merge or deployment; no measured traffic uplift.

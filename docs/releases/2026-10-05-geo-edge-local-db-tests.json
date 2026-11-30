@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-10-05T00:04:39.295Z",
+  "completedAt": "2026-10-05T00:04:47.199Z",
+  "success": true,
+  "stage": "local database tests",
+  "passed": 9,
+  "temporaryContainerRemoved": true,
+  "scope": "Nine persistence tests on an empty localhost-only PostgreSQL 18 tmpfs database with additive migrations; no production database writes or external trading requests"
+}

@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-10-04T21:56:59.894Z",
+  "rows": [
+    {
+      "service": "Worker",
+      "id": "6f0fc456-a80b-41ed-96b8-5c3978d1dc5b",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-04T21:41:21.255Z",
+      "imageDigest": "sha256:4de96412ef5b79c8996dfb4bb2c3f7f70884086b63432ed8df1b7f6756164b02"
+    },
+    {
+      "service": "Web",
+      "id": "479ce93b-d3f3-4ae8-9252-accb2abcaff7",
+      "status": "SUCCESS",
+      "createdAt": "2026-10-04T21:48:16.393Z",
+      "imageDigest": "sha256:a7f6f634f3339292b342e4ee8a3441c2eecc4d87e93719954b0b9bbf30d1144b"
+    }
+  ]
+}

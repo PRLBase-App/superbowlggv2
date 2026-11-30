@@ -8,7 +8,7 @@ export interface EditorialSeedArticle {
   featured: boolean;
   seoTitle: string;
   seoDescription: string;
-  publishedAt: string;
+  publishedAt: string | null;
   sourceLinks: { title: string; url: string }[];
 }
 
@@ -1391,5 +1391,117 @@ On Superbowl.gg, historical MVP data is integrated directly across our live data
 
 As 32 franchises contest the 2026 regular season for the opportunity to lift the Lombardi Trophy in Southern California, Superbowl.gg preserves the verifiable history of the players who rose to meet football's greatest moment.`,
   },
-];
+  {
+    slug: "2026-nfl-bye-week-schedule-team-calendar-guide",
+    title: "2026 NFL Bye Week Schedule: All 32 Teams and Weekly Lookup",
+    excerpt: "A source-linked 2026 bye calendar for every NFL team, with a practical checklist for roster planning and comparing rest intervals without guessing.",
+    category: "Season Guide",
+    tags: ["NFL bye weeks", "2026 NFL schedule", "bye week schedule", "schedule analysis"],
+    featured: false,
+    seoTitle: "2026 NFL Bye Week Schedule: All 32 Teams | Superbowl.gg",
+    seoDescription: "Find every team's 2026 NFL bye week, check the official weekly sources, and use a clear checklist for fantasy roster planning and schedule analysis.",
+    // Use the actual first seed/publication time, not the local draft time.
+    publishedAt: null,
+    sourceLinks: [
+      {
+            "title": "NFL.com — 2026 Week 5 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-5"
+      },
+      {
+            "title": "NFL.com — 2026 Week 6 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-6"
+      },
+      {
+            "title": "NFL.com — 2026 Week 7 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-7"
+      },
+      {
+            "title": "NFL.com — 2026 Week 8 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-8"
+      },
+      {
+            "title": "NFL.com — 2026 Week 9 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-9"
+      },
+      {
+            "title": "NFL.com — 2026 Week 10 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-10"
+      },
+      {
+            "title": "NFL.com — 2026 Week 11 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-11"
+      },
+      {
+            "title": "NFL.com — 2026 Week 12 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-12"
+      },
+      {
+            "title": "NFL.com — 2026 Week 13 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-13"
+      },
+      {
+            "title": "NFL.com — 2026 Week 14 schedule (accessed 2026-10-03)",
+            "url": "https://www.nfl.com/schedules/2026/by-week/week-14"
+      }
+],
+    body: `Facts last checked: 2026-10-03.
 
+This article provides a season-specific reference for all 32 team bye weeks throughout the 2026 regular season. Unlike the general kickoff listings on [NFL schedule](/nfl/schedule) or the broader rest dynamics explained in [our rest-advantage explainer](/blog/nfl-byes-rest-advantage-explained), this lookup delivers a straightforward, transcribed schedule reference. The table is a manual reference, not a live score or roster feed. Confirm the linked league schedule before acting on a later change. For general franchise rosters and club profiles, see [NFL team directory](/nfl/teams).
+
+During the 2026 campaign, official byes run from Week 5 through Week 14. To prevent confusion arising from differing local time zones or holiday game scheduling, this reference omits calendar date spans and organizes all information strictly by official competition week.
+
+## 2026 Team Bye Schedule by Week
+
+The chronological table below details the official bye weeks across the league. Each row links its week label directly to the official league schedule source for that period. Use your browser's find function to locate a team; the week label opens the source used for that row.
+
+| Week | Teams on Bye |
+| :--- | :--- |
+| [Week 5](https://www.nfl.com/schedules/2026/by-week/week-5) | Carolina Panthers, Kansas City Chiefs |
+| [Week 6](https://www.nfl.com/schedules/2026/by-week/week-6) | Cincinnati Bengals, Detroit Lions, Miami Dolphins, Minnesota Vikings |
+| [Week 7](https://www.nfl.com/schedules/2026/by-week/week-7) | Buffalo Bills, Jacksonville Jaguars, Los Angeles Chargers, Washington Commanders |
+| [Week 8](https://www.nfl.com/schedules/2026/by-week/week-8) | Houston Texans, New Orleans Saints, New York Giants, San Francisco 49ers |
+| [Week 9](https://www.nfl.com/schedules/2026/by-week/week-9) | Pittsburgh Steelers, Tennessee Titans |
+| [Week 10](https://www.nfl.com/schedules/2026/by-week/week-10) | Chicago Bears, Denver Broncos, Philadelphia Eagles, Tampa Bay Buccaneers |
+| [Week 11](https://www.nfl.com/schedules/2026/by-week/week-11) | Atlanta Falcons, Cleveland Browns, Green Bay Packers, Los Angeles Rams, New England Patriots, Seattle Seahawks |
+| [Week 12](https://www.nfl.com/schedules/2026/by-week/week-12) | None |
+| [Week 13](https://www.nfl.com/schedules/2026/by-week/week-13) | Baltimore Ravens, Indianapolis Colts, Las Vegas Raiders, New York Jets |
+| [Week 14](https://www.nfl.com/schedules/2026/by-week/week-14) | Arizona Cardinals, Dallas Cowboys |
+
+## Recommended Workflow for Schedule and Roster Planning
+
+The following operating procedure is a recommended workflow for fantasy managers, researchers, and roster analysts. These guidelines describe structured verification habits rather than empirical performance claims or guaranteed competitive advantages.
+
+### 1. Confirm League Parameters, Season Year, and Active Scoring Period
+Before submitting waiver claims, proposing trades, or locking in starting lineups, identify your platform's specific league settings, the 2026 season context, and the active weekly scoring window. As the initial bye slate commences at [Week 5 game page](/nfl/week/5), multiple rosters will be missing regular contributors simultaneously. Confirm your league's exact transaction deadlines and scoring calendar to prevent submitting moves intended for subsequent weeks.
+
+### 2. Distinguish Scheduled Inaction from Provider Data Feed Gaps
+Never assume that a missing game listing within a mobile app or fantasy interface proves that a club is on an official bye. Treat a blank weekly matchup as unresolved until you check the league schedule; do not interpret missing provider data as proof of a bye.
+
+### 3. Calculate Rest Differentials by Comparing Actual Kickoff Timestamps
+When evaluating rest disparities between opposing squads, calendar day counts are often imprecise. Kickoffs can occur across Thursday, Sunday afternoon, Sunday night, or Monday evening windows. For a reproducible schedule comparison, subtract the previous kickoff timestamp from the next kickoff for each club, using one time zone and the same convention on both sides. A kickoff-to-kickoff interval is not an exact measure of recovery time.
+
+### 4. Separate Rest Status from Injury and Roster Designations
+A bye week provides an operational break from the regular schedule, but analysts must not assume that rest guarantees physical recovery, improved health, or victorious outcomes. Player health statuses should always be monitored through dedicated roster updates. Check the [injury board](/nfl/injuries) and its source/freshness disclosures independently; do not presume players return at full strength after an idle week.
+
+### 5. Evaluate Team Records by Games Played Rather than Raw Win Counts
+Because bye allocations are staggered across a ten-week window, competing franchises frequently hold an unequal number of completed games. Ranking clubs solely by raw win totals creates an uneven comparison. When assessing division or conference positioning on [NFL standings](/nfl/standings), compare records by winning percentage and total games played rather than unadjusted win sums.
+
+### 6. Record Next Scheduled Contests and Save Verified Timestamps
+When planning forward, open the schedule for upcoming matchups on [game centers](/games). Record each club's next confirmed game, note the scheduled kickoff timestamp and time zone, and bookmark the verified source. Keep the source and check time with your notes so you can recheck the same matchup if its kickoff changes.
+
+### 7. Review Host Platform Rules and Maintain Realistic Expectations
+Each fantasy hosting platform establishes unique regulations regarding roster locks, injured reserve placement, bench limits, and emergency waiver additions during bye weeks. Review your platform’s operational handbook directly. In all cases, remember that schedule tracking and rest calculations are operational tools that do not promise or guarantee winning roster outcomes or wagering success.
+
+## Illustration: Hypothetical Rest Differential Calculation (Not a Measured Result)
+
+To evaluate rest gaps accurately without relying on vague calendar-day assumptions, analysts should apply precise timestamp arithmetic. The example below serves as an explicit hypothetical illustration of this calculation method; it does not present empirical findings, statistical advantages, recovery metrics, or wagering advice.
+
+Suppose two fictional clubs are scheduled to meet on **October 25, 2026 at 17:00 UTC**. These timestamps are illustrative, not actual NFL fixtures:
+
+- **Club Alpha:** Previous kickoff October 15 at 17:00 UTC; interval to the next kickoff: **240 hours**.
+- **Club Beta:** Previous kickoff October 18 at 17:00 UTC; interval: **168 hours**.
+- **Difference:** 240 − 168 = **72 hours**.
+
+Use both prior games and the upcoming fixture in the calculation. Label whether you measure from kickoff or from the final whistle; do not mix the two conventions. A rest differential is a scheduling input, not a prediction of stamina, player availability or the result. For the broader analytical limits, use the linked rest explainer rather than treating this calendar as a betting model.`,
+  },
+];

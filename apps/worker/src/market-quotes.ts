@@ -7,6 +7,12 @@ function observedPrice(value: unknown): number | null {
   return Number.isFinite(price) && price > 0 && price < 1 ? price : null;
 }
 
+/** Current CLOB's literal observed `mid` field; missing/unknown keys never become zero. */
+export function polymarketMidpoint(raw: unknown): number | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  return observedPrice((raw as Record<string, unknown>).mid);
+}
+
 /** A verified mapping identifies one outcome mint, not just a market ticker. */
 export function dflowQuoteForMint(raw: Record<string, unknown>, mint: string, eventTicker: string): { outcome: "yes" | "no"; price: number } | null {
   if (raw.status !== "active" || raw.eventTicker !== eventTicker || !raw.accounts || typeof raw.accounts !== "object" || Array.isArray(raw.accounts)) return null;
@@ -24,11 +30,11 @@ async function providerQuote(provider: string, marketId: string, eventId: string
     if (!/^\d{10,100}$/.test(marketId)) return null;
     const url = new URL("https://clob.polymarket.com/midpoint");
     url.searchParams.set("token_id", marketId);
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return null;
     const raw = await response.json() as Record<string, unknown>;
-    const price = observedPrice(raw.mid_price);
-    return price == null ? null : { outcome: "token", price, source: "Polymarket CLOB midpoint (indicative)", raw: { mid_price: raw.mid_price } };
+    const price = polymarketMidpoint(raw);
+    return price == null ? null : { outcome: "token", price, source: "Polymarket CLOB midpoint (indicative)", raw: { mid: raw.mid } };
   }
   if (provider === "DFLOW") {
     const base = process.env.DFLOW_METADATA_API_BASE;
@@ -63,7 +69,7 @@ export async function syncMarketQuotes(): Promise<number> {
         observedAt, expiresAt: new Date(observedAt.getTime() + 10 * 60_000), raw: quote.raw as Prisma.InputJsonValue,
       } });
       stored++;
-    } catch (error) { console.warn(`[markets] quote unavailable for ${mapping.id}`, error); }
+    } catch { console.warn(`[markets] quote unavailable for ${mapping.id}`); }
   }
   return stored;
 }

@@ -1,0 +1,272 @@
+{
+  "observedAt": "2026-10-04T21:28:43.836588+00:00",
+  "games": [
+    {
+      "id": "cmsovqhk4006mpk5vjfwkv30b",
+      "scheduledAt": "2026-10-04T20:05:00Z",
+      "status": "LIVE",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Minnesota Vikings"
+      },
+      "awayTeam": {
+        "name": "Miami Dolphins"
+      }
+    },
+    {
+      "id": "cmsovqhki006qpk5vrp2j09dh",
+      "scheduledAt": "2026-10-04T20:25:00Z",
+      "status": "LIVE",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Las Vegas Raiders"
+      },
+      "awayTeam": {
+        "name": "Kansas City Chiefs"
+      }
+    },
+    {
+      "id": "cmsovqhl3006ypk5vmo25q5ha",
+      "scheduledAt": "2026-10-04T20:25:00Z",
+      "status": "LIVE",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "San Francisco 49ers"
+      },
+      "awayTeam": {
+        "name": "Denver Broncos"
+      }
+    },
+    {
+      "id": "cmsovqhks006upk5vtanh2fc7",
+      "scheduledAt": "2026-10-04T20:25:00Z",
+      "status": "LIVE",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Seattle Seahawks"
+      },
+      "awayTeam": {
+        "name": "Los Angeles Chargers"
+      }
+    },
+    {
+      "id": "cmsovqhle0072pk5v0sjbzzph",
+      "scheduledAt": "2026-10-05T00:20:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Carolina Panthers"
+      },
+      "awayTeam": {
+        "name": "Detroit Lions"
+      }
+    },
+    {
+      "id": "cmsovqhlo0076pk5veuf8na83",
+      "scheduledAt": "2026-10-06T00:15:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "New Orleans Saints"
+      },
+      "awayTeam": {
+        "name": "Atlanta Falcons"
+      }
+    },
+    {
+      "id": "cmsovqhlx007apk5vmcnhze1z",
+      "scheduledAt": "2026-10-09T00:15:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Dallas Cowboys"
+      },
+      "awayTeam": {
+        "name": "Tampa Bay Buccaneers"
+      }
+    },
+    {
+      "id": "cmsovqhm8007epk5vd2iutggm",
+      "scheduledAt": "2026-10-11T13:30:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Jacksonville Jaguars"
+      },
+      "awayTeam": {
+        "name": "Philadelphia Eagles"
+      }
+    },
+    {
+      "id": "cmsovqhoe0086pk5vfo7djz0b",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Washington Commanders"
+      },
+      "awayTeam": {
+        "name": "New York Giants"
+      }
+    },
+    {
+      "id": "cmsovqhmj007ipk5vg5hcvjdg",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Miami Dolphins"
+      },
+      "awayTeam": {
+        "name": "Cincinnati Bengals"
+      }
+    },
+    {
+      "id": "cmsovqhmu007mpk5v7hwg8l9j",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "New England Patriots"
+      },
+      "awayTeam": {
+        "name": "Las Vegas Raiders"
+      }
+    },
+    {
+      "id": "cmsovqhnf007upk5vp4v09s1q",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "New York Jets"
+      },
+      "awayTeam": {
+        "name": "Cleveland Browns"
+      }
+    },
+    {
+      "id": "cmsovqhnr007ypk5v8ks4ddlk",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Pittsburgh Steelers"
+      },
+      "awayTeam": {
+        "name": "Indianapolis Colts"
+      }
+    },
+    {
+      "id": "cmsovqho30082pk5vvdjsi3ij",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Tennessee Titans"
+      },
+      "awayTeam": {
+        "name": "Houston Texans"
+      }
+    },
+    {
+      "id": "cmsovqhpd008ipk5vjcytgyce",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Green Bay Packers"
+      },
+      "awayTeam": {
+        "name": "Chicago Bears"
+      }
+    },
+    {
+      "id": "cmsovqhn5007qpk5vpse8qbc9",
+      "scheduledAt": "2026-10-11T17:00:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "New Orleans Saints"
+      },
+      "awayTeam": {
+        "name": "Minnesota Vikings"
+      }
+    },
+    {
+      "id": "cmsovqhop008apk5vehn2y15e",
+      "scheduledAt": "2026-10-11T20:05:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Los Angeles Chargers"
+      },
+      "awayTeam": {
+        "name": "Denver Broncos"
+      }
+    },
+    {
+      "id": "cmsovqhoz008epk5valu61tgv",
+      "scheduledAt": "2026-10-11T20:25:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Arizona Cardinals"
+      },
+      "awayTeam": {
+        "name": "Detroit Lions"
+      }
+    },
+    {
+      "id": "cmsovqhpq008mpk5v0fep0p66",
+      "scheduledAt": "2026-10-11T20:25:00Z",
+      "status": "SCHEDULED",
+      "league": {
+        "slug": "NFL"
+      },
+      "homeTeam": {
+        "name": "Seattle Seahawks"
+      },
+      "awayTeam": {
+        "name": "San Francisco 49ers"
+      }
+    }
+  ],
+  "scope": "Public schedule fields from the isolated restored 21:12 production snapshot; no current production write or user record"
+}

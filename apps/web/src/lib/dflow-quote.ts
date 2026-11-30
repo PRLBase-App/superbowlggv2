@@ -50,12 +50,14 @@ export function validatedDflowQuote(raw: unknown, outputMint: string, amountMicr
   if (BigInt(value.minOutAmount) > BigInt(value.outAmount)) return null;
   if (value.otherAmountThreshold != null && value.otherAmountThreshold !== value.minOutAmount) return null;
   if (value.outTransferFee != null && value.outTransferFee !== "0") return null;
-  if (value.transaction != null || !Array.isArray(value.routePlan) || value.routePlan.length === 0) return null;
+  if (value.transaction != null || !Array.isArray(value.routePlan) || value.routePlan.length !== 1) return null;
   let currentMint = DFLOW_USDC_MINT;
   for (const leg of value.routePlan) {
     if (!leg || typeof leg !== "object" || Array.isArray(leg)) return null;
     const hop = leg as Record<string, unknown>;
     if (hop.inputMint !== currentMint || typeof hop.outputMint !== "string" || !mintPattern.test(hop.outputMint)) return null;
+    // This rail supports USDC → six-decimal NFL outcome tokens only. Never infer missing decimals.
+    if (hop.inputMintDecimals !== 6 || hop.outputMintDecimals !== 6 || hop.inAmount !== amountMicros || hop.outAmount !== value.outAmount || typeof hop.venue !== "string" || !hop.venue) return null;
     currentMint = hop.outputMint;
   }
   if (currentMint !== outputMint) return null;
@@ -64,7 +66,7 @@ export function validatedDflowQuote(raw: unknown, outputMint: string, amountMicr
   if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > maximumSlippageBps) return null;
   if (!Number.isFinite(priceImpactPct) || priceImpactPct < 0 || priceImpactPct > 0.05) return null;
   const predictionSlippage = value.predictionMarketSlippageBps;
-  if (predictionSlippage != null && (!Number.isInteger(predictionSlippage) || Number(predictionSlippage) > maximumSlippageBps)) return null;
+  if (predictionSlippage != null && (!Number.isInteger(predictionSlippage) || Number(predictionSlippage) < 0 || Number(predictionSlippage) > maximumSlippageBps)) return null;
   if (value.executionMode != null && value.executionMode !== "sync" && value.executionMode !== "async") return null;
   if (value.platformFee != null) {
     if (typeof value.platformFee !== "object" || Array.isArray(value.platformFee)) return null;

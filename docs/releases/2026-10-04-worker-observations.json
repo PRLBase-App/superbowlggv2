@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-10-04T21:21:08.866Z",
+  "deploymentId": "6dceaa5d-a867-4ba9-8b2f-b6125d7db01c",
+  "observations": [
+    {
+      "timestamp": "2026-10-04T21:19:41.728528843Z",
+      "message": "All migrations have been successfully applied."
+    },
+    {
+      "timestamp": "2026-10-04T21:20:05.965339213Z",
+      "message": "[markets] NFL discovery unavailable; no mapping was guessed or reassigned"
+    }
+  ],
+  "scope": "Allowlisted operational observations only; raw log/error/provider/auth bodies not recorded"
+}

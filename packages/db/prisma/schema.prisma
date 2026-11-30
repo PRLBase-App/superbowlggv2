@@ -1383,6 +1383,7 @@ model ExternalMarketMapping {
   url            String?
   status         String   @default("REVIEW")
   verifiedAt     DateTime?
+  evidence       Json?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   game           Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
@@ -1437,11 +1438,24 @@ model ExternalOrder {
   status          String    @default("PENDING")
   submittedAt     DateTime  @default(now())
   reconciledAt    DateTime?
+  lastCheckedAt   DateTime?
   response        Json?
   intent          TradeIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
 
   @@unique([intentId, providerOrderId])
   @@index([status, submittedAt])
+  @@index([status, lastCheckedAt])
+}
+
+// Durable request throttling across Web replicas; no IPs, credentials or signatures.
+model TradingRequestAudit {
+  id        String   @id @default(cuid())
+  userId    String
+  scope     String
+  createdAt DateTime @default(now())
+
+  @@index([userId, scope, createdAt])
+  @@index([createdAt])
 }
 
 model NewsItem {

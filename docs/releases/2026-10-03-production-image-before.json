@@ -1,0 +1,22 @@
+{
+  "scope": "Real public headshot reads, before the narrow Next image-provider configuration fix; no credentials required",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/_next/image?url=https%3A%2F%2Fmedia.api-sports.io%2Famerican-football%2Fplayers%2F12.png&w=384&q=75",
+      "accessedAt": "2026-10-03T22:54:20.775Z",
+      "status": 400,
+      "error": "\"url\" parameter is not allowed"
+    },
+    {
+      "url": "https://media.api-sports.io/american-football/players/12.png",
+      "accessedAt": "2026-10-03T22:54:20.992Z",
+      "status": 200,
+      "contentType": "image/png"
+    }
+  ],
+  "observedBaseline": "Mack Hollins' stored real headshot was available upstream but the optimizer host policy forced a neutral accessible fallback at measured 320, 375 and 768 px",
+  "change": "Allow only HTTPS media.api-sports.io on the default port, /american-football/players/*.png, no query string. Preserve existing provider rules and neutral missing-image fallback.",
+  "verification": "Regression test uses the installed Next matcher; valid observed URL accepted, HTTP, spoof host, unrelated path, non-default port and appended query rejected.",
+  "impactMetric": "Known available sampled image should render; no photo-coverage, user or SEO uplift percentage asserted",
+  "rollback": "Remove only the added remote pattern; image will revert to the truthful neutral fallback, not an invented picture"
+}

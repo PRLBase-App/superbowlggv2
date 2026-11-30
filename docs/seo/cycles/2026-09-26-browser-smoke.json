@@ -1,0 +1,87 @@
+{
+  "verifiedAt": "2026-10-03T18:00:21.660Z",
+  "scope": "Static unpublished ArticleContent preview with built CSS, not a DB-backed full-page E2E test",
+  "rows": [
+    {
+      "width": 320,
+      "h1Count": 1,
+      "horizontalOverflow": false,
+      "tableRows": 10,
+      "officialWeekLinks": [
+        "https://www.nfl.com/schedules/2026/by-week/week-5",
+        "https://www.nfl.com/schedules/2026/by-week/week-6",
+        "https://www.nfl.com/schedules/2026/by-week/week-7",
+        "https://www.nfl.com/schedules/2026/by-week/week-8",
+        "https://www.nfl.com/schedules/2026/by-week/week-9",
+        "https://www.nfl.com/schedules/2026/by-week/week-10",
+        "https://www.nfl.com/schedules/2026/by-week/week-11",
+        "https://www.nfl.com/schedules/2026/by-week/week-12",
+        "https://www.nfl.com/schedules/2026/by-week/week-13",
+        "https://www.nfl.com/schedules/2026/by-week/week-14"
+      ],
+      "internalLinks": [
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games"
+      ]
+    },
+    {
+      "width": 375,
+      "h1Count": 1,
+      "horizontalOverflow": false,
+      "tableRows": 10,
+      "officialWeekLinks": [
+        "https://www.nfl.com/schedules/2026/by-week/week-5",
+        "https://www.nfl.com/schedules/2026/by-week/week-6",
+        "https://www.nfl.com/schedules/2026/by-week/week-7",
+        "https://www.nfl.com/schedules/2026/by-week/week-8",
+        "https://www.nfl.com/schedules/2026/by-week/week-9",
+        "https://www.nfl.com/schedules/2026/by-week/week-10",
+        "https://www.nfl.com/schedules/2026/by-week/week-11",
+        "https://www.nfl.com/schedules/2026/by-week/week-12",
+        "https://www.nfl.com/schedules/2026/by-week/week-13",
+        "https://www.nfl.com/schedules/2026/by-week/week-14"
+      ],
+      "internalLinks": [
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games"
+      ]
+    },
+    {
+      "width": 768,
+      "h1Count": 1,
+      "horizontalOverflow": false,
+      "tableRows": 10,
+      "officialWeekLinks": [
+        "https://www.nfl.com/schedules/2026/by-week/week-5",
+        "https://www.nfl.com/schedules/2026/by-week/week-6",
+        "https://www.nfl.com/schedules/2026/by-week/week-7",
+        "https://www.nfl.com/schedules/2026/by-week/week-8",
+        "https://www.nfl.com/schedules/2026/by-week/week-9",
+        "https://www.nfl.com/schedules/2026/by-week/week-10",
+        "https://www.nfl.com/schedules/2026/by-week/week-11",
+        "https://www.nfl.com/schedules/2026/by-week/week-12",
+        "https://www.nfl.com/schedules/2026/by-week/week-13",
+        "https://www.nfl.com/schedules/2026/by-week/week-14"
+      ],
+      "internalLinks": [
+        "/nfl/schedule",
+        "/blog/nfl-byes-rest-advantage-explained",
+        "/nfl/teams",
+        "/nfl/week/5",
+        "/nfl/injuries",
+        "/nfl/standings",
+        "/games"
+      ]
+    }
+  ]
+}

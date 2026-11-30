@@ -1,0 +1,54 @@
+{
+  "observedAt": "2026-10-04T21:55:02.816Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/api/health",
+      "accessedAt": "2026-10-04T21:55:01.992Z",
+      "status": 200,
+      "cacheControl": "no-store",
+      "redirect": null,
+      "body": {
+        "status": "ok",
+        "database": "connected",
+        "integrations": {
+          "sports": true,
+          "odds": true,
+          "email": true,
+          "semrush": true
+        },
+        "revision": null
+      }
+    },
+    {
+      "url": "https://superbowl.gg/api/games/cmsovqhk4006mpk5vjfwkv30b/live",
+      "accessedAt": "2026-10-04T21:55:02.285Z",
+      "status": 200,
+      "cacheControl": "no-store",
+      "redirect": null,
+      "freshness": "Live",
+      "source": "polymarket-sports"
+    },
+    {
+      "url": "https://superbowl.gg/robots.txt",
+      "accessedAt": "2026-10-04T21:55:02.454Z",
+      "status": 200,
+      "cacheControl": "public, max-age=14400, must-revalidate",
+      "redirect": null
+    },
+    {
+      "url": "https://superbowl.gg/sitemap.xml",
+      "accessedAt": "2026-10-04T21:55:02.629Z",
+      "status": 200,
+      "cacheControl": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+      "redirect": null
+    },
+    {
+      "url": "https://superbowl.gg/settings",
+      "accessedAt": "2026-10-04T21:55:02.711Z",
+      "status": 307,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "redirect": "/auth/sign-in"
+    }
+  ],
+  "scope": "Unauthenticated read-only health/live/SEO/redirect observations, not a wallet or trading proof"
+}

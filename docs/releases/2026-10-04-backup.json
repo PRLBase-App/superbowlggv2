@@ -1,0 +1,148 @@
+{
+  "startedAt": "2026-10-04T21:12:34.017Z",
+  "completedAt": "2026-10-04T21:12:50.256Z",
+  "path": "/home/openclaw/.cache/sbgg-production-backup-20261004-UiNZE5/superbowl-pre-release.dump",
+  "mode": "0600",
+  "directoryMode": "0700",
+  "bytes": 6059081,
+  "sha256": "a2d4eaee3861aa6b7a1649606cbfdace2e1e00cd7e375cb98e12220aa9da1152",
+  "archiveEntries": 502,
+  "source": "Railway Superbowl production PostgreSQL via authenticated TLS",
+  "restoreVerified": true,
+  "restoreVerifiedAt": "2026-10-04T21:13:44.814Z",
+  "restorePostgres": "18-alpine",
+  "destination": "Temporary local PostgreSQL with no network, no published ports and tmpfs data; never production",
+  "before": {
+    "players": 4000,
+    "games": 656,
+    "articles": 19,
+    "wallets": 0,
+    "intents": 0,
+    "orders": 0,
+    "mappings": 0,
+    "flags": [
+      {
+        "key": "affiliate",
+        "enabled": false
+      },
+      {
+        "key": "affiliate.draftkings",
+        "enabled": false
+      },
+      {
+        "key": "editorial.autoPublish",
+        "enabled": true
+      },
+      {
+        "key": "live.score",
+        "enabled": true
+      },
+      {
+        "key": "marketplace",
+        "enabled": false
+      },
+      {
+        "key": "markets.read",
+        "enabled": true
+      },
+      {
+        "key": "provider.odds",
+        "enabled": true
+      },
+      {
+        "key": "provider.sports",
+        "enabled": true
+      },
+      {
+        "key": "trading.dflow",
+        "enabled": false
+      },
+      {
+        "key": "trading.dflow.quotes",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket.quotes",
+        "enabled": false
+      },
+      {
+        "key": "wallet.connect",
+        "enabled": true
+      }
+    ]
+  },
+  "after": {
+    "players": 4000,
+    "games": 656,
+    "articles": 19,
+    "wallets": 0,
+    "intents": 0,
+    "orders": 0,
+    "mappings": 0,
+    "flags": [
+      {
+        "key": "affiliate",
+        "enabled": false
+      },
+      {
+        "key": "affiliate.draftkings",
+        "enabled": false
+      },
+      {
+        "key": "editorial.autoPublish",
+        "enabled": true
+      },
+      {
+        "key": "live.score",
+        "enabled": true
+      },
+      {
+        "key": "marketplace",
+        "enabled": false
+      },
+      {
+        "key": "markets.read",
+        "enabled": true
+      },
+      {
+        "key": "provider.odds",
+        "enabled": true
+      },
+      {
+        "key": "provider.sports",
+        "enabled": true
+      },
+      {
+        "key": "trading.dflow",
+        "enabled": false
+      },
+      {
+        "key": "trading.dflow.quotes",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket",
+        "enabled": false
+      },
+      {
+        "key": "trading.polymarket.quotes",
+        "enabled": false
+      },
+      {
+        "key": "wallet.connect",
+        "enabled": true
+      }
+    ]
+  },
+  "evidenceColumn": {
+    "column_name": "evidence",
+    "data_type": "jsonb",
+    "is_nullable": "YES"
+  },
+  "migrationSqlSha256": "56f7844f71553236ce3bb48f4eb056ce90ea43a7ade31acd04a010688898ea2f",
+  "scope": "Full backup restore and exact additive migration SQL validated; Prisma migration metadata is intentionally not changed by this SQL-only restore drill"
+}

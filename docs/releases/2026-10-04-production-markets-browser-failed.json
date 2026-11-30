@@ -1,0 +1,65 @@
+{
+  "origin": "https://superbowl.gg",
+  "verifiedAt": "2026-10-04T21:38:32.568Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "accessedAt": "2026-10-04T21:38:30.723Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/games/cmsovqhk4006mpk5vjfwkv30b",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/predict",
+        "/nfl/teams/minnesota-vikings",
+        "/nfl/teams/miami-dolphins",
+        "/nfl/week/4",
+        "/nfl/week/4/predictions",
+        "/nfl/standings"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": [
+        {
+          "label": "Live",
+          "href": "#live",
+          "targetExists": true
+        },
+        {
+          "label": "Plays",
+          "href": "#plays",
+          "targetExists": true
+        },
+        {
+          "label": "Stats",
+          "href": "#stats",
+          "targetExists": true
+        },
+        {
+          "label": "Players",
+          "href": "#players",
+          "targetExists": true
+        },
+        {
+          "label": "Markets",
+          "href": "#markets",
+          "targetExists": true
+        },
+        {
+          "label": "Analysis",
+          "href": "#analysis",
+          "targetExists": true
+        }
+      ]
+    }
+  ],
+  "scope": "Unauthenticated production layout/SEO reads; analytics and all mutations blocked; no wallet, checkout or real trading E2E"
+}

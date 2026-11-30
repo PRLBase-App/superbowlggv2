@@ -1,0 +1,81 @@
+{
+  "observedAt": "2026-10-04T22:59:43.633Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/api/trading/status",
+      "accessedAt": "2026-10-04T22:59:42.933Z",
+      "status": 200,
+      "cacheControl": "no-store",
+      "spoofedCallerClaims": false,
+      "observation": {
+        "observedAt": "2026-10-04T22:59:43.259Z",
+        "providers": {
+          "polymarket": {
+            "rollout": "PUBLIC",
+            "quoteFlagEnabled": false,
+            "orderFlagEnabled": false,
+            "serverAvailability": {
+              "source": "https://polymarket.com/api/geoblock",
+              "observedAt": "2026-10-04T22:59:43.164Z",
+              "status": "RESTRICTED"
+            },
+            "message": "Polymarket currently restricts this server connection. In-app trading is unavailable."
+          },
+          "dflow": {
+            "rollout": "PUBLIC",
+            "quoteFlagEnabled": false,
+            "orderFlagEnabled": false,
+            "supportedExecution": "sync-v0-only",
+            "message": "dFlow trading is not enabled. Proof/KYC setup remains available."
+          }
+        },
+        "scope": "Infrastructure observation only; no user eligibility, KYC approval, account quote, order submission or money-test result."
+      }
+    },
+    {
+      "url": "https://superbowl.gg/api/trading/status",
+      "accessedAt": "2026-10-04T22:59:43.325Z",
+      "status": 200,
+      "cacheControl": "no-store",
+      "spoofedCallerClaims": true,
+      "observation": {
+        "observedAt": "2026-10-04T22:59:43.366Z",
+        "providers": {
+          "polymarket": {
+            "rollout": "PUBLIC",
+            "quoteFlagEnabled": false,
+            "orderFlagEnabled": false,
+            "serverAvailability": {
+              "source": "https://polymarket.com/api/geoblock",
+              "observedAt": "2026-10-04T22:59:43.164Z",
+              "status": "RESTRICTED"
+            },
+            "message": "Polymarket currently restricts this server connection. In-app trading is unavailable."
+          },
+          "dflow": {
+            "rollout": "PUBLIC",
+            "quoteFlagEnabled": false,
+            "orderFlagEnabled": false,
+            "supportedExecution": "sync-v0-only",
+            "message": "dFlow trading is not enabled. Proof/KYC setup remains available."
+          }
+        },
+        "scope": "Infrastructure observation only; no user eligibility, KYC approval, account quote, order submission or money-test result."
+      }
+    },
+    {
+      "url": "https://superbowl.gg/api/health",
+      "accessedAt": "2026-10-04T22:59:43.427Z",
+      "status": 200,
+      "cacheControl": "no-store",
+      "healthy": true
+    },
+    {
+      "url": "https://superbowl.gg/settings",
+      "accessedAt": "2026-10-04T22:59:43.633Z",
+      "status": 307,
+      "signInRequired": true
+    }
+  ],
+  "scope": "Public infrastructure/health reads and sign-in guard only. Spoofed caller claims do not change infrastructure flags or provider observation. Not a signed-geo/Proof/wallet or financial E2E."
+}

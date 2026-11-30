@@ -70,6 +70,10 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
     <div className="space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta) }} />
 
+      <h1 className="font-display text-2xl font-bold tracking-tight text-brand-text sm:text-3xl">
+        {game.awayTeam.name} vs {game.homeTeam.name}
+      </h1>
+
       {/* scoreboard */}
       <section className="card yardlines relative overflow-hidden">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">

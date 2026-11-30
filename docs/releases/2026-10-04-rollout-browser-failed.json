@@ -1,0 +1,43 @@
+{
+  "outcome": "FAILED",
+  "failure": "The old smoke selector required a live/final score announcement even for an observed SCHEDULED game. Diagnostic page/feed reads confirmed the scheduled page and two real market cards were present. This run is retained and not counted as a pass.",
+  "origin": "https://superbowl.gg",
+  "verifiedAt": "2026-10-04T23:01:14.093Z",
+  "rows": [
+    {
+      "url": "https://superbowl.gg/nfl/schedule",
+      "accessedAt": "2026-10-04T23:00:58.223Z",
+      "width": 320,
+      "status": 200,
+      "h1Count": 1,
+      "viewportWidth": 320,
+      "canonical": "https://superbowl.gg/nfl/schedule",
+      "horizontalOverflow": false,
+      "jsonLdCount": 2,
+      "jsonLdValid": true,
+      "mainInternalLinks": [
+        "/",
+        "/nfl",
+        "/nfl/schedule?type=pre",
+        "/nfl/schedule?type=reg",
+        "/nfl/schedule?type=pre&week=1",
+        "/nfl/schedule?type=pre&week=2",
+        "/nfl/schedule?type=pre&week=3",
+        "/nfl/schedule?type=pre&week=4",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/games/cmsr01hhz000umk3cwqy8qknw",
+        "/blog/2026-nfl-bye-week-schedule-team-calendar-guide",
+        "/nfl/scores",
+        "/nfl/predictions"
+      ],
+      "tableRows": 0,
+      "headshotLoaded": false,
+      "accessibleHeadshotFallback": false,
+      "profileFactLabels": [],
+      "ambiguousProfileNote": false,
+      "marketCards": [],
+      "gameSectionLinks": []
+    }
+  ],
+  "scope": "Unauthenticated production layout/SEO reads; analytics and all mutations blocked; no wallet, checkout or real trading E2E"
+}
