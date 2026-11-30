@@ -14,7 +14,7 @@ for (const sitemap of sitemaps) {
 }
 for (let i = 0; i < urls.length; i += 10_000) {
   const batch = urls.slice(i, i + 10_000);
-  const response = await fetch("https://api.indexnow.org/indexnow", {
+  const response = await fetch((process.env.INDEXNOW_ENDPOINT ?? "https://api.indexnow.org/indexnow"), {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify({ host, key, keyLocation: `${base}/indexnow-key.txt`, urlList: batch }),
