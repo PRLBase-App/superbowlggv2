@@ -95,7 +95,7 @@ describe("IndexNow", () => {
     expect(await submitIndexNow(["https://superbowl.gg/"], { env: {} as NodeJS.ProcessEnv })).toMatchObject({ submitted: 0, skipped: "INDEXNOW_KEY not configured" });
     const calls: Array<{ urlList: string[] }> = [];
     const fetchImpl = (async (_url: string, init: { body: string }) => { calls.push(JSON.parse(init.body)); return new Response(null, { status: 202 }); }) as unknown as typeof fetch;
-    const env = { INDEXNOW_KEY: "0123456789abcdef" } as NodeJS.ProcessEnv;
+    const env = { INDEXNOW_KEY: "0123456789abcdef" } as unknown as NodeJS.ProcessEnv;
     const first = await submitIndexNow(["https://superbowl.gg/nfl/scores", "https://evil.example/x", "https://superbowl.gg/nfl/scores"], { env, fetchImpl });
     expect(first).toMatchObject({ submitted: 1, status: 202 });
     expect(calls[0]!.urlList).toEqual(["https://superbowl.gg/nfl/scores"]);
