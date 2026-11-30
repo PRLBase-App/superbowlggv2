@@ -49,3 +49,26 @@ Hermes creates preview and recap jobs in the database. The external writer is th
 The project-level AI spend cap is €10/month for paid providers. The owner has selected AGY for this article workflow; do not fall back to a paid writer. Review an AGY pilot with `HERMES_EDITORIAL_MAX_JOBS=1` before enabling recurring publication. The runner prioritizes pending recaps over previews; `HERMES_EDITORIAL_JOB_ID` can target a single returned job for a pilot.
 
 The comparison article `polymarket-vs-kalshi-vs-draftkings-nfl` is idempotently published by the seed. Review its dated provider statements whenever fees or geographic rules change. Never include `.env` files or the unrelated `social/queue/` files in a release.
+
+## Alibaba production deploy (since 2026-11-30)
+
+Production runs on the Alibaba Simple Application Server in Singapore (shared with other projects) as the
+Compose project `clone-superbowl-gg` (`web`, `worker`, `postgres`). SSH from operator machines is restricted;
+deploys run through Alibaba Cloud Assistant.
+
+1. Push to `main` on GitHub (public repository).
+2. On the server: clone `main`, `docker build --build-arg NEXT_PUBLIC_REOWN_PROJECT_ID=… --build-arg NEXT_PUBLIC_APP_URL=https://superbowl.gg -t sbgg/app:<sha>-pub .`
+   (NEXT_PUBLIC_* values are inlined at build time; without the build args wallet connect is disabled.)
+3. Back up `compose.private.json`, point `web`/`worker` at the new image, run
+   `pnpm --filter @sbgg/db production:prepare` in a one-off `web` container, then `docker compose up -d --no-deps web worker`.
+4. Purge the nginx microcache (`/var/cache/nginx/sbgg`) and the Cloudflare zone cache, because new builds change chunk names.
+
+Edge and routing:
+- nginx microcaches anonymous GET pages for 60 s (`X-Sbgg-Cache`); a Cloudflare Cache Rule does the same at the edge.
+  Both bypass session cookies, `/api`, `/auth`, `/admin`, `/wallet`, `/settings`, RSC requests and `?ref=` links.
+- Cloudflare Worker `sbgg-trading-geo` on `superbowl.gg/api/trading/*` adds the HMAC-signed visitor location.
+- Polymarket geoblocks the Singapore IP; `TRADING_EGRESS_PROXY_URL` routes only `*.polymarket.com` through a
+  locked-down proxy in Hong Kong (firewalled to the Singapore IP, Polymarket domains only).
+- Inside the containers `superbowl.gg` resolves to the Docker host (`/etc/hosts`), so server-side self-requests
+  bypass Cloudflare and the geo Worker.
+- `INDEXNOW_KEY` is served at `/indexnow-key.txt`; the worker pings IndexNow for changed pages.
