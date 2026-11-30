@@ -7,14 +7,32 @@ import { getTeam } from "@/lib/data";
 import { kickoffDisplay, gameStatusLabel } from "@sbgg/core";
 import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 import { ExternalMarkets } from "@/components/external-markets";
+import { cache } from "react";
+import { prisma } from "@sbgg/db";
+import { faqJsonLd, ordinal, teamSnapshot } from "@/lib/answers";
+
+const loadTeamPage = cache(async (slug: string) => {
+  const team = await getTeam(slug);
+  if (!team) return null;
+  const seasonId = team.standings[0]?.seasonId;
+  const divisionRows = team.division && seasonId
+    ? await prisma.standing.findMany({ where: { seasonId, team: { division: team.division } }, include: { team: true } })
+    : [];
+  const games = [...team.homeGames, ...team.awayGames];
+  return { team, snapshot: teamSnapshot(team, divisionRows, games) };
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const team = await getTeam(slug);
-  if (!team) return { title: "Team not found" };
+  const data = await loadTeamPage(slug);
+  if (!data) return { title: "Team not found" };
+  const { team, snapshot } = data;
+  const year = currentNflSeasonYear();
+  const place = snapshot.divisionRank && snapshot.division ? `, ${ordinal(snapshot.divisionRank)} in ${snapshot.division}` : "";
   return {
-    title: `${team.name} Standings, Schedule & Stats`,
-    description: `${team.name} (${team.abbreviation}): ${currentNflSeasonYear()} NFL standings, schedule, recent results and team statistics.`,
+    // Keyword first ("<Team> standings"), then the live answer people search for: record and place.
+    title: snapshot.record ? `${team.name} Standings ${year}: ${snapshot.record}${place}` : `${team.name} Standings, Schedule & Stats ${year}`,
+    description: `${team.name} ${year} record${snapshot.record ? ` ${snapshot.record}` : ""}${place ? ` (${place.slice(2)})` : ""}. Live standings, schedule, scores${snapshot.nextGame ? ", next game" : ""} and team stats, updated after every game.`,
     alternates: { canonical: `/nfl/teams/${team.slug}` },
   };
 }
@@ -23,8 +41,9 @@ export const revalidate = 300;
 
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const team = await getTeam(slug);
-  if (!team) notFound();
+  const data = await loadTeamPage(slug);
+  if (!data) notFound();
+  const { team, snapshot } = data;
 
   const games = [...team.homeGames, ...team.awayGames].sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
   const standing = team.standings[0];
@@ -34,12 +53,17 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     "@type": "SportsTeam",
     name: team.name,
     alternateName: team.abbreviation,
+    url: `https://superbowl.gg/nfl/teams/${team.slug}`,
+    ...(team.logoUrl ? { logo: team.logoUrl } : {}),
+    sport: "American football",
     memberOf: { "@type": "SportsOrganization", name: "National Football League" },
+    ...(team.stadium ? { location: { "@type": "StadiumOrArena", name: team.stadium } } : {}),
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(teamSchema) }} />
+      {snapshot.faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(snapshot.faq)) }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Teams", href: "/nfl/teams" }, { label: team.name }]} />
       <SeoHubShell
         title={team.name}
@@ -50,6 +74,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           { href: `/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`, label: `${team.conference ?? "NFL"} standings` },
         ]}
       >
+        <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}{snapshot.nextGame ? <> <Link href={`/predict`} className="font-semibold text-brand-primary hover:underline">Pick this game free</Link>.</> : null}</p>
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <section id="team-stats" className="card mb-6 scroll-mt-20 space-y-2">
@@ -113,6 +138,12 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             </section>
           </aside>
         </div>
+        {snapshot.faq.length ? (
+          <section className="mt-8">
+            <h2 className="font-display mb-3 text-xl font-semibold">{team.name} FAQ</h2>
+            <div className="space-y-2">{snapshot.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}</div>
+          </section>
+        ) : null}
       </SeoHubShell>
     </>
   );

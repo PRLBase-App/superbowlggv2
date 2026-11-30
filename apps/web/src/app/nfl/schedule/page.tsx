@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const preseason = sp.type === "pre";
   return {
-    title: preseason ? `${label} Preseason Schedule — Every Game, Every Week` : `${label} Schedule — Every Game, Every Week`,
+    title: preseason ? `${label} Preseason Schedule — Every Game, Every Week` : season && !isHistoricalNflSeason(season.year) ? `NFL Schedule ${season.year}: Every Game by Week, Kickoff Times (ET) & Results` : `${label} Schedule — Every Game, Every Week`,
     description: season && isHistoricalNflSeason(season.year)
       ? `Archived ${season.year} NFL schedule from the configured sports provider: dates, matchups, results and broadcast info.`
       : `${preseason ? "Full preseason schedule" : `Full ${label.toLowerCase()} schedule`} by week: dates, times, matchups and broadcast info.`,

@@ -6,7 +6,7 @@ import { getGames } from "@/lib/data";
 import { prisma } from "@sbgg/db";
 
 export const metadata: Metadata = {
-  title: "NFL Odds — Moneyline, Spreads, Totals & Player Props",
+  title: "NFL Odds This Week: Moneylines, Spreads, Totals & Prediction Markets",
   description: "Compare current NFL moneylines, point spreads, totals and available player props from configured sportsbook data providers.",
   alternates: { canonical: "/nfl/odds" },
 };

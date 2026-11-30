@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { faqJsonLd } from "@/lib/answers";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
 import { SUPER_BOWLS, superBowlChampionships } from "@/lib/super-bowl-data";
 
 export const metadata: Metadata = {
-  title: "Super Bowl — Predictions, Odds, History & Winners",
-  description: "The Super Bowl authority hub: predictions, odds, schedule, complete history, winners, MVPs, records and venues.",
+  title: "Super Bowl LXI 2027: Date, Stadium, Odds, Predictions & History",
+  description: "Super Bowl LXI is scheduled for February 14, 2027 at SoFi Stadium in Inglewood, California. Follow the playoff race, odds, predictions and every past winner, MVP and record.",
+  alternates: { canonical: "/super-bowl" },
 };
 
 export const revalidate = 3600;
@@ -15,16 +17,39 @@ export default async function SuperBowlHubPage() {
   const latest = SUPER_BOWLS[SUPER_BOWLS.length - 1]!;
   const champs = superBowlChampionships();
 
+  const previous = SUPER_BOWLS[SUPER_BOWLS.length - 2]!;
+  const roman = (value: number) => [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((acc, [n, r]) => { while (value >= (n as number)) { acc += r; value -= n as number; } return acc; }, "");
+  const name = `Super Bowl ${roman(latest.number)}`;
+  const date = latest.scheduledDate ? new Date(`${latest.scheduledDate}T12:00:00Z`) : null;
+  const dateText = date ? date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null;
+  const leader = champs[0];
+  const tied = leader ? champs.filter((c) => c.count === leader.count).map((c) => c.team) : [];
+  const answer = `${name} ${dateText ? `is scheduled for ${dateText},` : "will be played"} at ${latest.venue} in ${latest.city}. The matchup is decided by the AFC and NFC Championship Games. ${previous.winner !== "TBD" ? `The most recent champion is the ${previous.winner}, who beat the ${previous.loser} ${previous.score} in Super Bowl ${roman(previous.number)}.` : ""}`;
+  const faq = [
+    ...(dateText ? [{ question: `When is ${name}?`, answer: `${name} is scheduled for ${dateText}.` }] : []),
+    { question: `Where is ${name} being played?`, answer: `${name} will be played at ${latest.venue} in ${latest.city}.` },
+    ...(previous.winner !== "TBD" ? [{ question: "Who won the last Super Bowl?", answer: `The ${previous.winner} won Super Bowl ${roman(previous.number)} (${previous.year}), beating the ${previous.loser} ${previous.score}. ${previous.mvp} was named MVP.` }] : []),
+    ...(leader ? [{ question: "Which team has won the most Super Bowls?", answer: `${tied.join(" and ")} ${tied.length > 1 ? "share" : "holds"} the record with ${leader.count} Super Bowl titles.` }] : []),
+  ];
   const hubSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "Super Bowl Hub",
-    about: { "@type": "SportsEvent", name: "Super Bowl" },
+    about: {
+      "@type": "SportsEvent",
+      name,
+      ...(latest.scheduledDate ? { startDate: latest.scheduledDate } : {}),
+      eventStatus: "https://schema.org/EventScheduled",
+      sport: "American football",
+      location: { "@type": "StadiumOrArena", name: latest.venue, address: latest.city },
+      organizer: { "@type": "SportsOrganization", name: "National Football League" },
+    },
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(hubSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)) }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl" }]} />
       <SeoHubShell
         title="Super Bowl"
@@ -41,9 +66,10 @@ export default async function SuperBowlHubPage() {
           { href: "/super-bowl/stadiums", label: "Stadiums" },
         ]}
       >
+        <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Play free NFL Pick&apos;em on the road to {name}</Link>.</p>
         <section className="card yardlines relative overflow-hidden">
           <Badge_tone />
-          <h2 className="font-display text-2xl font-semibold text-brand-text">Super Bowl {latest.number} — {latest.year}</h2>
+          <h2 className="font-display text-2xl font-semibold text-brand-text">{name} — {latest.year}</h2>
           <p className="mt-2 text-brand-muted">
             {latest.winner === "TBD" ? "The matchup will be decided in the playoffs." : `${latest.winner} vs ${latest.loser}`} · {latest.venue}, {latest.city}
           </p>
@@ -83,6 +109,10 @@ export default async function SuperBowlHubPage() {
             </div>
           </section>
         </div>
+        <section className="mt-8 space-y-2">
+          <h2 className="font-display text-xl font-semibold text-brand-text">{name} FAQ</h2>
+          {faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
+        </section>
       </SeoHubShell>
     </>
   );

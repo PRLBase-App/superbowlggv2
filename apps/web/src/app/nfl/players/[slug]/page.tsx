@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
 import { PlayerPortrait } from "@/components/player-portrait";
 import { ExternalMarkets } from "@/components/external-markets";
-import { getPlayer } from "@/lib/data";
+import { getPlayer, resolveRenamedPlayerSlug } from "@/lib/data";
 import { playerStatColumns } from "@/lib/player-stats";
 import { observedProfileHeight, observedRosterStatus } from "@/lib/player-profile-facts";
 import { currentNflSeasonYear } from "@/lib/season";
@@ -47,7 +47,11 @@ export default async function PlayerPage({ params, searchParams }: {
   const year = Number.isInteger(requested) && requested >= 1920 && requested <= current ? requested : current;
   const phase = query.phase === "PRE" || query.phase === "POST" ? query.phase : "REGULAR";
   const player = await getPlayer(slug, year, phase);
-  if (!player) notFound();
+  if (!player) {
+    const current = await resolveRenamedPlayerSlug(slug);
+    if (current) permanentRedirect(`/nfl/players/${current}`);
+    notFound();
+  }
   const [careerRows, linkedArticles, nextGame] = await Promise.all([
     prisma.playerGameStats.findMany({
       where: { playerId: player.id, game: { league: { slug: "NFL" }, status: "FINAL" } },

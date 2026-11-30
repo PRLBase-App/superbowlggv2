@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 const publicPages: { path: string; frequency: SitemapEntry["changefreq"]; priority: number }[] = [
   { path: "/", frequency: "hourly", priority: 1 },
   { path: "/games", frequency: "hourly", priority: 0.9 },
+  { path: "/predict", frequency: "hourly", priority: 0.9 },
   { path: "/predictions", frequency: "hourly", priority: 0.9 },
   { path: "/leaderboard/all-time", frequency: "daily", priority: 0.8 },
   { path: "/leaderboard/weekly", frequency: "daily", priority: 0.7 },

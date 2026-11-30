@@ -7,13 +7,20 @@ const body = `# Superbowl.gg
 - [NFC, AFC and division standings](https://superbowl.gg/nfl/standings)
 - [NFL playoff picture](https://superbowl.gg/nfl/playoffs)
 - [NFL schedule](https://superbowl.gg/nfl/schedule)
-- [NFL scores](https://superbowl.gg/nfl/scores)
+- [NFL scores, newest week first](https://superbowl.gg/nfl/scores)
 - [NFL player statistical leaders](https://superbowl.gg/nfl/stats)
 - [NFL teams](https://superbowl.gg/nfl/teams)
 - [NFL players](https://superbowl.gg/nfl/players)
 - [Super Bowl winners](https://superbowl.gg/super-bowl/winners)
 - [Super Bowl MVPs](https://superbowl.gg/super-bowl/mvp)
 - [Super Bowl records](https://superbowl.gg/super-bowl/records)
+
+## Play and compare
+
+- [Free weekly NFL Pick'em (one-tap picks for every game)](https://superbowl.gg/predict)
+- [Weekly predictor leaderboard](https://superbowl.gg/leaderboard/weekly)
+- [NFL odds and prediction-market prices](https://superbowl.gg/nfl/odds)
+- [Super Bowl LXI hub: date, stadium, odds and history](https://superbowl.gg/super-bowl)
 
 ## Provenance and editorial pages
 
@@ -25,6 +32,8 @@ const body = `# Superbowl.gg
 ## Interpretation
 
 - NFL seasons are labeled by the calendar year in which they begin.
+- Kickoff times are shown in US Eastern time (ET).
+- Pick'em and community predictions use virtual units with no cash value.
 - A dash means unavailable or incomplete; a measured zero is shown as 0.
 - A visible sync time is retrieval time and does not imply that the upstream publisher changed its data then.
 - Standings display order is not necessarily official playoff seeding. Unresolved tiebreakers are labeled.

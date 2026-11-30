@@ -7,6 +7,7 @@ import { enqueueEditorialJobs } from "./editorial";
 import { syncMarketQuotes } from "./market-quotes";
 import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
 import { reconcileTradingOrders } from "./trading-reconciliation";
+import { pingChangedUrls } from "./indexnow-ping";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -167,6 +168,8 @@ async function runDue(): Promise<JobResult[]> {
   await runScheduled("PROCESS_GAMIFICATION", 30 * MINUTE, "referrals", processReferrals, results);
   await runScheduled("SEND_NOTIFICATIONS", 15 * MINUTE, "notifications", sendFollowNotifications, results);
   await runScheduled("SYNC_NEWS", 30 * MINUTE, "NFL news", syncNews, results);
+  try { await pingChangedUrls(); }
+  catch { console.warn("[indexnow] change detection unavailable"); }
   try { await reconcileTradingOrders(); }
   catch { console.warn("[trading] reconciliation unavailable; unresolved orders remain blocked"); }
   if (Date.now() - lastMarketMappingRefresh >= 10 * MINUTE) {

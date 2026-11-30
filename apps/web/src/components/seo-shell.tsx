@@ -24,8 +24,19 @@ export function SeoHubShell({ title, description, children, links }: { title: st
 
 /** Breadcrumb nav for SEO. */
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: `https://superbowl.gg${item.href}` } : {}),
+    })),
+  };
   return (
     <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }} />
       {items.map((it, i) => (
         <span key={it.label} className="flex items-center gap-1.5">
           {it.href ? (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { currentNflSeasonYear } from "@/lib/season";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { nflWeekLinks, parseNflWeek } from "@/lib/nfl-week";
@@ -13,8 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ week: str
   if (weekNum === null) notFound();
   const week = String(weekNum);
   return {
-    title: `NFL Week ${week} — Schedule, Predictions, Odds & Scores`,
-    description: `NFL Week ${week}: full schedule, community predictions, odds and scores.`,
+    title: `NFL Week ${week} Schedule, Scores, Odds & Picks (${currentNflSeasonYear()})`,
+    description: `NFL Week ${week} ${currentNflSeasonYear()}: every game with kickoff times in ET, live and final scores, current odds and free one-tap picks.`,
     alternates: { canonical: `/nfl/week/${week}` },
   };
 }

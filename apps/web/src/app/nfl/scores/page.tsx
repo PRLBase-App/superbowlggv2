@@ -5,32 +5,60 @@ import { Badge, TeamBadge, EmptyState } from "@/components/ui";
 import { getGames, getSeason } from "@/lib/data";
 import { kickoffDisplay } from "@sbgg/core";
 import { isHistoricalNflSeason, nflSeasonLabel, gameWeekLabel } from "@/lib/season";
+import { asOfDate, faqJsonLd } from "@/lib/answers";
+import { prisma } from "@sbgg/db";
+
+/** Latest completed week (regular season or playoffs) for the current season. */
+async function latestFinalWeek() {
+  const season = await getSeason();
+  if (!season) return null;
+  return prisma.game.findFirst({ where: { seasonId: season.id, status: "FINAL", seasonType: { not: "PRE" } }, orderBy: { scheduledAt: "desc" }, select: { seasonType: true, week: true } });
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
   return {
-    title: historical ? `${label} Scores — Final Results` : "NFL Scores Today — Live & Final Results",
-    description: historical ? `Final scores from the archived ${season?.year} NFL provider dataset.` : "NFL scores: live scores, final results and upcoming games.",
+    title: historical ? `${label} Scores — Final Results` : `NFL Scores Today: Live Scores & Week ${(await latestFinalWeek())?.week ?? ""} Results (${season?.year ?? ""})`.replace("Week  Results", "Final Results"),
+    description: historical ? `Final scores from the archived ${season?.year} NFL provider dataset.` : "Live NFL scores and every final from the latest week, newest first, plus kickoff times in ET for the games coming up next.",
   };
 }
 
 export const revalidate = 30;
 
 export default async function NflScoresPage() {
+  const latest = await latestFinalWeek();
   const [finalGames, liveGames, upcoming, season] = await Promise.all([
-    getGames({ status: "FINAL", limit: 30 }),
+    // Newest finals first. (Ascending order used to surface August preseason games as "final scores".)
+    getGames({ status: "FINAL", limit: 32, order: "desc", ...(latest ? { seasonType: latest.seasonType } : {}) }),
     getGames({ status: "LIVE", limit: 5 }),
     getGames({ status: "SCHEDULED", limit: 12 }),
     getSeason(),
   ]);
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
+  const latestWeekGames = latest ? finalGames.filter((game) => game.week === latest.week && game.seasonType === latest.seasonType) : [];
+  const weekName = latest ? (latest.seasonType === "POST" ? "playoff" : `Week ${latest.week}`) : "";
+  const resultLine = (g: (typeof finalGames)[number]) => {
+    const homeWon = g.homeScore > g.awayScore;
+    const winner = homeWon ? g.homeTeam : g.awayTeam;
+    const loser = homeWon ? g.awayTeam : g.homeTeam;
+    const hi = Math.max(g.homeScore, g.awayScore); const lo = Math.min(g.homeScore, g.awayScore);
+    return g.homeScore === g.awayScore ? `${g.awayTeam.shortName} and ${g.homeTeam.shortName} tied ${hi}-${lo}` : `${winner.shortName} beat ${loser.shortName} ${hi}-${lo}`;
+  };
+  const answer = latestWeekGames.length
+    ? `NFL ${weekName} scores${latestWeekGames[0] ? ` (updated ${asOfDate(latestWeekGames[0].scheduledAt)})` : ""}: ${latestWeekGames.slice(0, 8).map(resultLine).join("; ")}${latestWeekGames.length > 8 ? `; plus ${latestWeekGames.length - 8} more finals below` : ""}.`
+    : null;
+  const faq = latestWeekGames.length ? [
+    { question: `What were the NFL ${weekName} scores?`, answer: `${latestWeekGames.map(resultLine).join("; ")}.` },
+    ...(liveGames.length ? [{ question: "Which NFL games are live right now?", answer: liveGames.map((g) => `${g.awayTeam.shortName} ${g.awayScore}, ${g.homeTeam.shortName} ${g.homeScore}`).join("; ") + "." }] : []),
+  ] : [];
 
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Scores" }]} />
+      {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
       <SeoHubShell title={`${label} Scores`} description={historical ? "Final scores from the archived provider season." : "Live and final NFL scores from the current season, plus what's coming up next."}>
         {liveGames.length ? (
           <section className="mb-8">
@@ -53,8 +81,9 @@ export default async function NflScoresPage() {
           </section>
         ) : null}
 
+        {answer && !historical ? <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick the next slate free</Link>.</p> : null}
         <section className="mb-8">
-          <h2 className="font-display mb-3 text-xl font-semibold">Final scores</h2>
+          <h2 className="font-display mb-3 text-xl font-semibold">Final scores{weekName ? ` · newest first` : ""}</h2>
           {finalGames.length === 0 ? (
             <EmptyState title="No finished games yet" />
           ) : (

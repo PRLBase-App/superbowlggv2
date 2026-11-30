@@ -6,15 +6,17 @@ import { getSeason, getStandings } from "@/lib/data";
 import { isHistoricalNflSeason, nflSeasonLabel } from "@/lib/season";
 import { sortStandings } from "@/lib/standings";
 import Link from "next/link";
+import { faqJsonLd, standingsSummary } from "@/lib/answers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   return {
-    title: `${label} Standings — NFC & AFC`,
+    // "NFL Standings" stays first: this URL is the top organic landing page on Bing/Yahoo/DuckDuckGo.
+    title: season && !isHistoricalNflSeason(season.year) ? `NFL Standings ${season.year}: AFC & NFC Standings by Division` : `${label} Standings — NFC & AFC`,
     description: season && isHistoricalNflSeason(season.year)
       ? `Final ${season.year} NFL standings from the configured sports provider.`
-      : `${label} standings: wins, losses, points for and against.`,
+      : `Live ${season?.year ?? ""} NFL standings for all 8 divisions: records, win percentage, points for and against, streaks and who leads the AFC and NFC, updated after every game.`,
     alternates: { canonical: "/nfl/standings" },
   };
 }
@@ -45,12 +47,16 @@ export default async function NflStandingsPage() {
     isBasedOn: "https://github.com/nflverse/nflverse-data",
   };
 
+  const summary = standingsSummary(standings);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetSchema).replace(/</g, "\\u003c") }} />
+      {summary.faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(summary.faq)).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Standings" }]} />
       <SeoHubShell title={`${label} Standings`} description={historical ? "Final conference and division standings from the archived provider season." : "NFC and AFC standings: team records, winning percentage, points scored and recent form."} links={[{ href: "#nfc", label: "NFC standings" }, { href: "#afc", label: "AFC standings" }, { href: "#divisions", label: "Division standings" }]}>
-        <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Last complete-table observation: <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { timeZone: "UTC" })} UTC</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
+        <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Last complete-table observation: <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { timeZone: "America/New_York" })} ET</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
+        {!historical && standings.length ? <p className="card text-[15px] leading-7 text-brand-text" data-answer>{summary.answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick this week&apos;s games free</Link>.</p> : null}
         {standings.length === 0 ? (
           <EmptyState title="Standings update once games finish" />
         ) : (
@@ -82,6 +88,12 @@ export default async function NflStandingsPage() {
           <p>These tables show regular-season records. Teams with the same winning percentage are displayed by record and point differential; that display order does not establish official playoff seeds. See the <Link href="/nfl/playoffs" className="underline">playoff picture and tiebreaker explanation</Link>.</p>
           <p>Explore <Link href="/nfl/teams" className="underline">all NFL teams</Link>, the <Link href="/nfl/schedule" className="underline">remaining schedule</Link> and <Link href="/nfl/stats" className="underline">player statistical leaders</Link>.</p>
         </section>
+        {!historical && summary.faq.length ? (
+          <section className="space-y-2">
+            <h2 className="font-display text-xl font-semibold text-brand-text">NFL standings FAQ</h2>
+            {summary.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
+          </section>
+        ) : null}
       </SeoHubShell>
     </>
   );
