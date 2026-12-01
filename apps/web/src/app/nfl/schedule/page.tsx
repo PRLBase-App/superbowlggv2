@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { fitTitle } from "@/lib/seo-titles";
+import { getCurrentSlateWeek } from "@/lib/prediction-data";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { GamesList } from "@/components/games-list";
@@ -11,11 +13,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const preseason = sp.type === "pre";
+  const slate = !preseason ? await getCurrentSlateWeek() : null;
+  const current = slate?.seasonType === "REGULAR" ? `Week ${slate.week}` : slate ? "Playoffs" : null;
   return {
-    title: preseason ? `${label} Preseason Schedule — Every Game, Every Week` : season && !isHistoricalNflSeason(season.year) ? `NFL Schedule ${season.year}: Every Game by Week, Kickoff Times (ET) & Results` : `${label} Schedule — Every Game, Every Week`,
+    title: preseason ? `${label} Preseason Schedule — Every Game, Every Week` : season && !isHistoricalNflSeason(season.year) ? fitTitle([`NFL Schedule ${season.year}`, current ? `: ${current} Games, Kickoff Times & TV` : ": Every Game by Week, Kickoff Times & TV"]) : `${label} Schedule — Every Game, Every Week`,
     description: season && isHistoricalNflSeason(season.year)
       ? `Archived ${season.year} NFL schedule from the configured sports provider: dates, matchups, results and broadcast info.`
-      : `${preseason ? "Full preseason schedule" : `Full ${label.toLowerCase()} schedule`} by week: dates, times, matchups and broadcast info.`,
+      : `${preseason ? "Full preseason schedule" : `Full ${label.toLowerCase()} schedule`} by week${current ? `, starting with ${current}` : ""}: dates, kickoff times (ET), TV channels, odds and results.`,
   };
 }
 
@@ -43,17 +47,18 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
     const regularInWeek = await getGames({ week: weekParam, seasonType: "REGULAR", limit: 1 });
     type = regularInWeek.length > 0 ? "reg" : hasPre ? "pre" : "reg";
   } else {
-    type = hasPre ? "pre" : "reg";
+    // Preseason is the default only while preseason games are still ahead; afterwards the regular season.
+    type = preGames.some((game) => game.scheduledAt >= new Date()) ? "pre" : "reg";
   }
 
   const now = new Date();
+  const slate = type === "reg" && weekParam == null ? await getCurrentSlateWeek(now) : null;
   const week = weekParam ?? (type === "pre"
     ? preWeeks.find((w) => preGames.some((game) => game.week === w && game.scheduledAt >= now)) ?? preWeeks[0] ?? 1
-    : 1);
+    : slate?.seasonType === "REGULAR" ? slate.week : slate ? 18 : Math.max(1, season?.currentWeek ?? 1));
 
-  const weeks = type === "pre"
-    ? preWeeks
-    : Array.from({ length: Math.min(18, Math.max(4, season?.currentWeek ?? 4)) }, (_, i) => i + 1);
+  // The whole regular-season schedule is published in advance: offer all 18 weeks.
+  const weeks = type === "pre" ? preWeeks : Array.from({ length: 18 }, (_, i) => i + 1);
 
   const games = await getGames({ week, seasonType: type === "pre" ? "PRE" : "REGULAR", limit: 40 });
 

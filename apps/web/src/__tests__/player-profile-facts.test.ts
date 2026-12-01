@@ -18,5 +18,8 @@ describe("Observed player profile facts", () => {
     for (const value of ["ACT", "IR", "PUP", "OUT", "Active", "Practice squad"]) {
       expect(observedRosterStatus(value)).toBe(value);
     }
+    expect(observedRosterStatus("A01")).toBe("Active");
+    expect(observedRosterStatus("R04")).toBe("Reserve");
+    expect(observedRosterStatus("P01")).toBe("Practice squad");
   });
 });

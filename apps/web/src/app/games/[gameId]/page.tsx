@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import { fitDescription, fitTitle } from "@/lib/seo-titles";
 import { marketsFor } from "@/lib/ticker";
 import Link from "next/link";
@@ -165,13 +166,15 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
         <div className="space-y-8 lg:col-span-2">
           <p className="text-sm"><Link href={`/nfl/matchups/${matchupSlug(game.awayTeam, game.homeTeam)}`} className="font-semibold text-brand-primary hover:underline">{game.awayTeam.shortName} vs {game.homeTeam.shortName}: head-to-head history since 1999 →</Link></p>
           {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
-          <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} />
+          {game.status !== "FINAL" ? <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
           <div id="markets" className="scroll-mt-40"><ExternalMarkets gameId={game.id} /></div>
           {/* predictions tab */}
           <section>
             <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>
             {full.predictions.length === 0 ? (
-              <EmptyState title="No predictions yet" body="Be the first to publish a pick on this game." action={{ href: "#make-pick", label: "Make a pick" }} />
+              game.status === "FINAL"
+                ? <EmptyState title="Picks are closed for this game" body="See this week's open games and make your picks before kickoff." action={{ href: "/predict", label: "Pick this week's games" }} />
+                : <EmptyState title="No predictions yet" body="Be the first to publish a pick on this game." action={{ href: "#make-pick", label: "Make a pick" }} />
             ) : (
               <div className="space-y-3">
                 {full.predictions.map((p) => (
@@ -183,16 +186,9 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
                           {p.status === "SETTLED" ? p.result : "Pending"}
                         </Badge>
                       </div>
-                      <span className="text-xs font-semibold text-brand-primary">{p.oddsAtCreation == null ? "Community line" : p.oddsAtCreation}</span>
+                      <span className="text-xs font-semibold text-brand-primary">{pickOddsLabel(p.oddsAtCreation)}</span>
                     </div>
-                    <p className="mt-2 text-sm text-brand-text">
-                      {p.marketType === "MONEYLINE" ? "Moneyline" : p.marketType === "SPREAD" ? "Spread" : p.marketType === "TOTAL" ? "Total" : "Player prop"}:{" "}
-                      <strong>
-                        {p.selection === "home" ? game.homeTeam.abbreviation : p.selection === "away" ? game.awayTeam.abbreviation : p.selection}
-                        {p.line != null ? ` ${p.line > 0 ? "+" : ""}${p.line}` : ""}
-                      </strong>
-                      {p.player ? ` · ${p.player.name}` : ""}
-                    </p>
+                    <p className="mt-2 text-sm text-brand-text"><strong>{selectionLabel({ ...p, game })}</strong></p>
                     {p.analysis ? <p className="mt-1 line-clamp-2 text-xs text-brand-muted">{p.analysis}</p> : null}
                     <p className="mt-2 text-xs text-brand-muted">{p.virtualUnits} unit{p.virtualUnits !== 1 ? "s" : ""} · {p.confidence} confidence · {p.publishedAt.toLocaleDateString()}</p>
                   </Link>
@@ -204,7 +200,10 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
           {/* stats */}
           <section id="stats" className="scroll-mt-40">
             <SectionTitle sub="Team performance in this game">Stats</SectionTitle>
-            {full.teamStats.length === 0 ? (
+            {liveCenter?.teamStats ? (
+              // One set of numbers: the official box score from the game feed is shown in the game center above.
+              <p className="text-sm text-brand-muted">Official team stats from the box score are in the <Link href="#live-center" className="font-semibold text-brand-primary hover:underline">game center above</Link>.</p>
+            ) : full.teamStats.length === 0 ? (
               <EmptyState title="Stats appear after the final whistle" body="Full box score lands when the game settles." />
             ) : (
               <div className="overflow-x-auto rounded-xl border border-brand-border">
@@ -246,7 +245,11 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
               <EmptyState title="No player stats yet" />
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
-                {full.playerStats.map((ps) => (
+                {full.playerStats
+                  .filter((ps) => [ps.passingYards, ps.rushingYards, ps.receivingYards, ps.receptions, ps.passingTds, ps.interceptions, ps.fantasyPoints].some((value) => value != null && value !== 0))
+                  .sort((a, b) => (b.fantasyPoints ?? 0) - (a.fantasyPoints ?? 0))
+                  .slice(0, 12)
+                  .map((ps) => (
                   <Card key={ps.id}>
                     <p className="text-sm font-semibold text-brand-text"><Link href={`/nfl/players/${ps.player.slug}`} className="hover:text-brand-primary">{ps.player.name}</Link> <span className="text-brand-muted">· {ps.player.position}</span></p>
                     <div className="mt-1.5 grid grid-cols-2 gap-1 text-xs text-brand-muted">

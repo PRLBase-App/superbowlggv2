@@ -11,6 +11,7 @@ import { getOddsProvider, type GameOdds, type OddsOutcome } from "@sbgg/odds";
 import { checkAchievements, grantXpAndCoins, recordSettlementRewards } from "@sbgg/gamification";
 import { communityStatValue, sumObserved } from "@sbgg/core";
 import { XMLParser } from "fast-xml-parser";
+import { syncNflverseInjuries } from "./injuries-nflverse";
 import { ESPN_NFL_NEWS_JSON, matchNewsTeam, parseEspnNewsJson, type ParsedNewsItem } from "./news";
 import { shouldCaptureOddsSnapshot } from "./odds-snapshot";
 import { computePredictionResult, needsSettlementRecovery } from "./settlement";
@@ -368,7 +369,11 @@ export async function syncPlayers(): Promise<JobResult> {
 
 export async function syncInjuries(): Promise<JobResult> {
   return withLog("SYNC_INJURIES", SPORTS_PROVIDER, async () => {
-    if (SPORTS_PROVIDER === "nflverse") return { processed: 0 };
+    // nflverse republishes the official weekly injury reports as open data.
+    if (SPORTS_PROVIDER === "nflverse") {
+      const { season } = await currentSeason();
+      return syncNflverseInjuries(season);
+    }
     const provider = getSportsProvider();
     const { league } = await currentSeason();
     const teamMappings = await prisma.providerEntityMapping.findMany({

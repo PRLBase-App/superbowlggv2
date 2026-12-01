@@ -1,3 +1,4 @@
+import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,9 +44,9 @@ export default async function UserPredictionsPage({ params }: { params: Promise<
                 </Badge>
               </div>
               <p className="mt-2 font-semibold text-brand-text">
-                {prediction.marketType.replace("_", " ")} · {prediction.selection}{prediction.line != null ? ` ${prediction.line > 0 ? "+" : ""}${prediction.line}` : ""}
+                {selectionLabel(prediction)}
               </p>
-              <p className="mt-1 text-xs text-brand-muted">{prediction.oddsAtCreation == null ? "Community line · no sportsbook odds" : `Decimal odds ${prediction.oddsAtCreation.toFixed(2)}`} · {timeAgo(prediction.publishedAt)}</p>
+              <p className="mt-1 text-xs text-brand-muted">{pickOddsLabel(prediction.oddsAtCreation)} · {timeAgo(prediction.publishedAt)}</p>
             </Link>
           ))}
         </div>

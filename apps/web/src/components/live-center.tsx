@@ -54,7 +54,7 @@ export function LiveCenter({ gameId, initial, home, away }: { gameId: string; in
         <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-brand-text">{live ? <Radio className="h-5 w-5 text-brand-danger" /> : null}{live ? "Live game center" : "Game center"}</h2>
         <p className="text-xs text-brand-muted">{state.broadcast ? <><Tv className="mr-1 inline h-3.5 w-3.5" />{state.broadcast} · </> : null}{live ? `Q${state.quarter ?? "–"} ${state.clock ?? ""}` : state.status === "FINAL" ? "Final" : ""}</p>
       </div>
-      {live || state.ballOnHomeYard !== null ? (
+      {live ? (
         <div className="space-y-2">
           <MiniField yardLine={state.ballOnHomeYard} distance={state.distance} possession={state.possession} homeAbbr={home} awayAbbr={away} />
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

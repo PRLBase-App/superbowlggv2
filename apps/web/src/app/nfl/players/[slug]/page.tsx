@@ -125,7 +125,13 @@ export default async function PlayerPage({ params, searchParams }: {
       </form>
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">{year} {phaseLabel.toLowerCase()} totals</h2>
-        {player.gameStats.length ? <Card><p className="mb-4 text-sm text-brand-muted">{player.gameStats.length} available game records. A dash means at least one observation is missing.</p><dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">{columns.map((column) => <div key={column.label}><dt className="text-xs text-brand-muted">{column.label}</dt><dd className="scoreboard-num text-xl">{observedStat(column.value(player.gameStats), column.decimals)}</dd></div>)}</dl></Card> : <EmptyState title="Season statistics unavailable" body="No completed-game statistics have been supplied for this selection. This does not mean the player appeared in zero games." />}
+        {player.gameStats.length ? <Card><p className="mb-4 text-sm text-brand-muted">{player.gameStats.length} games with statistics.</p><dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">{columns.map((column) => {
+          // Totals over the games that report this stat; a partial total is marked with the game count.
+          const complete = column.value(player.gameStats);
+          const reporting = complete == null ? player.gameStats.filter((row) => column.value([row]) != null) : player.gameStats;
+          const value = complete ?? (reporting.length ? column.value(reporting) : null);
+          return <div key={column.label}><dt className="text-xs text-brand-muted">{column.label}</dt><dd className="scoreboard-num text-xl">{observedStat(value, column.decimals)}</dd>{complete == null && value != null ? <dd className="text-[11px] text-brand-muted">in {reporting.length} of {player.gameStats.length} games</dd> : null}</div>;
+        })}</dl></Card> : <EmptyState title="Season statistics unavailable" body="No completed-game statistics have been supplied for this selection. This does not mean the player appeared in zero games." />}
       </section>
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold">Recent games</h2>

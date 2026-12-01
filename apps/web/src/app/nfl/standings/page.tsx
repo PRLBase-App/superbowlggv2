@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { easternDay, fitDescription } from "@/lib/seo-titles";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { EmptyState } from "@/components/ui";
 import { StandingsTable } from "@/components/standings-table";
@@ -13,12 +14,16 @@ import { PlayoffOddsTable } from "@/components/futures-markets";
 export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
+  if (!season || isHistoricalNflSeason(season.year)) {
+    return { title: `${label} Standings — NFC & AFC`, description: `Final ${season?.year ?? ""} NFL standings from the configured sports provider.`, alternates: { canonical: "/nfl/standings" } };
+  }
+  const rows = await getStandings();
+  const leader = (conference: string) => rows.filter((row) => row.team.conference === conference).sort((a, b) => (b.wins + b.ties / 2) / Math.max(1, b.wins + b.losses + b.ties) - (a.wins + a.ties / 2) / Math.max(1, a.wins + a.losses + a.ties))[0];
+  const leaders = ["AFC", "NFC"].map(leader).filter((row): row is NonNullable<typeof row> => Boolean(row)).map((row) => `${row.team.name.split(" ").at(-1)} (${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""})`);
   return {
     // "NFL Standings" stays first: this URL is the top organic landing page on Bing/Yahoo/DuckDuckGo.
-    title: season && !isHistoricalNflSeason(season.year) ? `NFL Standings ${season.year}: AFC & NFC Standings by Division` : `${label} Standings — NFC & AFC`,
-    description: season && isHistoricalNflSeason(season.year)
-      ? `Final ${season.year} NFL standings from the configured sports provider.`
-      : `Live ${season?.year ?? ""} NFL standings for all 8 divisions: records, win percentage, points for and against, streaks and who leads the AFC and NFC, updated after every game.`,
+    title: `NFL Standings ${season.year}: AFC & NFC by Division, Playoff Odds`,
+    description: fitDescription(`Updated ${easternDay()}${leaders.length ? `: ${leaders.join(" and ")} lead the AFC and NFC` : ""}. All 8 divisions with records, games back, points and streaks, plus playoff odds for every team.`),
     alternates: { canonical: "/nfl/standings" },
   };
 }
@@ -57,7 +62,7 @@ export default async function NflStandingsPage() {
       {summary.faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(summary.faq)).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Standings" }]} />
       <SeoHubShell title={`${label} Standings`} description={historical ? "Final conference and division standings from the archived provider season." : "NFC and AFC standings: team records, winning percentage, points scored and recent form."} links={[{ href: "#nfc", label: "NFC standings" }, { href: "#afc", label: "AFC standings" }, { href: "#divisions", label: "Division standings" }]}>
-        <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Last complete-table observation: <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { timeZone: "America/New_York" })} ET</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
+        <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Updated <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
         {!historical ? <KeyGamesStrip /> : null}
         {standings.length === 0 ? (
           <EmptyState title="Standings update once games finish" />

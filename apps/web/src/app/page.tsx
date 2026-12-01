@@ -9,6 +9,7 @@ import { SuperBowlFavorites } from "@/components/futures-markets";
 import { FieldPattern } from "@/components/field-art";
 import { getAffiliateOffers, getGames, getLeaderboard, getMarketplaceOffers, getNews, getPredictionFeed, getSeason, getStandings, getTeams } from "@/lib/data";
 import { Badge, Card, EmptyState, SectionTitle, TeamBadge } from "@/components/ui";
+import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import { NewsCard } from "@/components/news-card";
 import { TeamMarquee } from "@/components/team-marquee";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
@@ -147,8 +148,8 @@ export default async function HomePage() {
           <SectionTitle sub="Community analysis ranked by engagement and recency"><Link href="/predictions" className="text-brand-text hover:text-brand-primary">Trending predictions</Link></SectionTitle>
           <div className="space-y-3">{trending.slice(0, 4).map((prediction) => (
             <Link key={prediction.id} href={`/predictions/${prediction.id}`} className="card card-hover flex items-center justify-between gap-4">
-              <div><p className="text-sm font-bold text-brand-text">@{prediction.user.profile?.username ?? "predictor"}</p><p className="mt-1 text-xs text-brand-muted">{prediction.game.awayTeam.abbreviation} at {prediction.game.homeTeam.abbreviation} · {gameWeekLabel(prediction.game.seasonType, prediction.game.week)}</p><p className="mt-2 text-sm font-semibold text-brand-primary">{prediction.marketType}: {prediction.selection}{prediction.line != null ? ` (${prediction.line})` : ""}</p></div>
-              <div className="text-right"><Badge tone="blue">{prediction.confidence}</Badge><p className="mt-2 text-xs text-brand-muted">{prediction.oddsAtCreation == null ? "Community line · no sportsbook odds" : `Odds ${prediction.oddsAtCreation}`}</p></div>
+              <div><p className="text-sm font-bold text-brand-text">@{prediction.user.profile?.username ?? "predictor"}</p><p className="mt-1 text-xs text-brand-muted">{prediction.game.awayTeam.abbreviation} at {prediction.game.homeTeam.abbreviation} · {gameWeekLabel(prediction.game.seasonType, prediction.game.week)}</p><p className="mt-2 text-sm font-semibold text-brand-primary">{selectionLabel(prediction)}</p></div>
+              <div className="text-right"><Badge tone="blue">{prediction.confidence.charAt(0) + prediction.confidence.slice(1).toLowerCase()}</Badge><p className="mt-2 text-xs text-brand-muted">{pickOddsLabel(prediction.oddsAtCreation)}</p></div>
             </Link>
           ))}{!trending.length ? <EmptyState title="No 2026 predictions yet" body="The feed opens as soon as current-season games are available." action={{ href: "/predict", label: "Open the pick board" }} /> : null}</div>
         </div>
@@ -160,7 +161,7 @@ export default async function HomePage() {
               <div className="flex items-center gap-3"><span className={`flex h-9 w-9 items-center justify-center rounded-xl font-display text-lg font-bold ${index === 0 ? "bg-brand-gold/15 text-brand-gold" : "bg-brand-primary/10 text-brand-primary"}`}>{index + 1}</span><div><p className="text-sm font-bold text-brand-text">{row.user.profile?.displayName ?? row.user.name}</p><p className="text-xs text-brand-muted">@{row.user.profile?.username ?? "predictor"}</p></div></div>
               <div className="text-right"><p className="scoreboard-num font-bold text-brand-text">{Math.round(row.accuracy * 100)}%</p><p className="text-xs text-brand-muted">{row.settled} settled</p></div>
             </Link>
-          ))}{!leaderboard.length ? <EmptyState title="The leaderboard awaits its first qualifiers" body="Minimum sample rules prevent misleading rankings." /> : null}</div>
+          ))}{!leaderboard.length ? <EmptyState title="Be the first on the leaderboard" body="Rankings open once predictors have enough settled picks. Pick this week's games free to qualify early." action={{ href: "/predict", label: "Make your picks" }} /> : null}</div>
         </div>
       </section>
 

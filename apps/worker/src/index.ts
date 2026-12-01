@@ -154,9 +154,8 @@ async function runDue(): Promise<JobResult[]> {
     await runScheduled("SYNC_SCHEDULE", inSeason ? HOUR : 6 * HOUR, "schedule", syncGames, results);
     await runScheduled("SYNC_STANDINGS", inSeason ? 2 * HOUR : 12 * HOUR, "standings", syncStandings, results);
     await runScheduled("SYNC_PLAYERS", 6 * HOUR, "players", syncPlayers, results);
-    // nflverse liefert keine Injury-Daten (syncInjuries ist dort ein No-op) —
-    // daher 24h-Intervall statt 6h, um leere Runs zu vermeiden.
-    await runScheduled("SYNC_INJURIES", providerName() === "nflverse" ? DAY : 6 * HOUR, "injuries", syncInjuries, results);
+    // nflverse republishes the official injury reports (Wed–Sat updates during the season).
+    await runScheduled("SYNC_INJURIES", 6 * HOUR, "injuries", syncInjuries, results);
     await runScheduled("SYNC_LIVE_GAMES", 15 * MINUTE, "live games", syncLiveGames, results);
   } else {
     console.warn("[worker] sports data provider is not configured; synchronization is unavailable");
