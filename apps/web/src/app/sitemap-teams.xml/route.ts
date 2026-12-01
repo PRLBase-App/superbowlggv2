@@ -5,5 +5,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const teams = await prisma.team.findMany({ select: { slug: true, updatedAt: true }, orderBy: { name: "asc" }, take: 50_000 });
-  return sitemapUrlSet(teams.map((team) => ({ loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}`, lastmod: team.updatedAt, changefreq: "daily", priority: 0.7 })));
+  return sitemapUrlSet(teams.flatMap((team) => [
+    { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}`, lastmod: team.updatedAt, changefreq: "daily", priority: 0.7 },
+    { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}/schedule`, lastmod: team.updatedAt, changefreq: "daily", priority: 0.6 },
+    { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}/roster`, lastmod: team.updatedAt, changefreq: "weekly", priority: 0.5 },
+  ]));
 }

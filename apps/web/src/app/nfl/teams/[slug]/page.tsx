@@ -75,6 +75,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         title={team.name}
         description={`${currentNflSeasonYear()} NFL season · ${team.division ?? team.conference ?? "NFL"}${standing ? ` · Record ${standing.wins}-${standing.losses}${standing.ties ? `-${standing.ties}` : ""}` : " · Record unavailable"}`}
         links={[
+          { href: `/nfl/teams/${team.slug}/schedule`, label: `${currentNflSeasonYear()} schedule` },
+          { href: `/nfl/teams/${team.slug}/roster`, label: "Roster" },
           { href: `/nfl/teams/${team.slug}/predictions`, label: "Team predictions" },
           { href: "#team-stats", label: "Team stats" },
           { href: `/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`, label: `${team.conference ?? "NFL"} standings` },

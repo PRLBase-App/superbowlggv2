@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const player = await prisma.player.findUnique({ where: { slug } });
   if (!player) return { title: "Player not found" };
-  return { title: `${player.name} — Stats & Game Log`, description: `${player.name}: NFL profile, season statistics and game logs with source coverage explained.`, alternates: { canonical: `/nfl/players/${player.slug}` } };
+  return { title: `${player.name} Stats ${currentNflSeasonYear()}: Game Log & Season Totals${player.position ? ` (${player.position})` : ""}`, description: `${player.name}: NFL profile, season statistics and game logs with source coverage explained.`, alternates: { canonical: `/nfl/players/${player.slug}` } };
 }
 
 function ageOn(birthDate: Date, date: Date): number {
