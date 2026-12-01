@@ -13,7 +13,7 @@ export type QuickPickState = { side: QuickSide | null; saved: "server" | "device
 function TeamMark({ team, size = 28 }: { team: SlateGame["home"]; size?: number }) {
   return (
     <span className="logo-tile inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-brand-border p-0.5" style={{ width: size + 6, height: size + 6, ...(team.logoUrl ? {} : { backgroundColor: team.primaryColor ?? "#1e293b" }) }}>
-      {team.logoUrl ? <Image src={team.logoUrl} alt="" width={size} height={size} className="h-full w-full object-contain" /> : <span className="text-[10px] font-bold text-white">{team.abbreviation}</span>}
+      {team.logoUrl ? <Image src={team.logoUrl} alt="" width={size} height={size} className="h-full w-full object-contain" /> : <span className="text-[11px] font-bold text-white">{team.abbreviation}</span>}
     </span>
   );
 }

@@ -52,7 +52,7 @@ export function OddsCell({ price, point, label }: { price?: number | null; point
   const fmt = (p: number) => (p >= 2 ? `+${Math.round((p - 1) * 100)}` : `${Math.round(-100 / (p - 1))}`);
   return (
     <span className="inline-flex flex-col items-center rounded-lg border border-brand-border bg-brand-surface2 px-2.5 py-1.5">
-      {label ? <span className="text-[10px] uppercase tracking-wide text-brand-muted">{label}</span> : null}
+      {label ? <span className="text-[11px] uppercase tracking-wide text-brand-muted">{label}</span> : null}
       <span className="scoreboard-num text-sm text-brand-text">
         {price != null ? fmt(price) : "—"}
         {point != null ? <span className="text-brand-muted"> {point > 0 ? "+" : ""}{point}</span> : null}

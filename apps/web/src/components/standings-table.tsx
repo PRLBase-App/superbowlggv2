@@ -128,7 +128,7 @@ export function StandingsTable({
                   aria-label={`Sort by ${col.label}`}
                 >
                   {col.label}
-                  <span aria-hidden="true" className="inline-block w-3 text-center text-[10px] text-brand-muted">
+                  <span aria-hidden="true" className="inline-block w-3 text-center text-[11px] text-brand-muted">
                     {sortKey === col.key ? (sortDir === "desc" ? "▼" : "▲") : ""}
                   </span>
                 </button>
@@ -159,12 +159,12 @@ export function StandingsTable({
                     />
                     <span className="min-w-[38px] font-medium text-brand-text sm:min-w-[90px]"><span className="sm:hidden">{s.team.abbreviation}</span><span className="hidden sm:inline">{s.team.name}</span></span>
                     {showDivision && s.team.division ? (
-                      <span className="rounded-full bg-brand-surface2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-muted">
+                      <span className="rounded-full bg-brand-surface2 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-muted">
                         {s.team.division}
                       </span>
                     ) : null}
                     {isLeader && showPlayoffLine ? (
-                      <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-primary">
+                      <span className="rounded-full bg-brand-primary/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-primary">
                         Div Leader
                       </span>
                     ) : null}

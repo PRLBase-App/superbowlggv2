@@ -105,3 +105,24 @@ export async function getTickerItems(now = new Date()): Promise<TickerItem[]> {
   cached = { at: now.getTime(), items };
   return items;
 }
+
+export interface SideMarket { team: string; cents: number }
+
+/** Polymarket price for each side of a game (freshest unexpired quote per mapped outcome). */
+export async function sideMarketsFor(gameIds: string[], now = new Date()): Promise<Map<string, SideMarket[]>> {
+  const result = new Map<string, SideMarket[]>();
+  if (!gameIds.length) return result;
+  const mappings = await prisma.externalMarketMapping.findMany({
+    where: { gameId: { in: gameIds }, provider: "POLYMARKET", status: "VERIFIED", verifiedAt: { not: null } },
+    select: { gameId: true, label: true, quotes: { where: { expiresAt: { gt: now } }, orderBy: { observedAt: "desc" }, take: 1, select: { price: true } } },
+  });
+  for (const mapping of mappings) {
+    const quote = mapping.quotes[0];
+    if (!quote) continue;
+    const sides = result.get(mapping.gameId) ?? [];
+    const team = shortName(mapping.label);
+    if (!sides.some((side) => side.team === team)) sides.push({ team, cents: Math.round(quote.price * 100) });
+    result.set(mapping.gameId, sides);
+  }
+  return result;
+}

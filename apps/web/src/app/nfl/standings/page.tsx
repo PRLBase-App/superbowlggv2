@@ -58,7 +58,6 @@ export default async function NflStandingsPage() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Standings" }]} />
       <SeoHubShell title={`${label} Standings`} description={historical ? "Final conference and division standings from the archived provider season." : "NFC and AFC standings: team records, winning percentage, points scored and recent form."} links={[{ href: "#nfc", label: "NFC standings" }, { href: "#afc", label: "AFC standings" }, { href: "#divisions", label: "Division standings" }]}>
         <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Last complete-table observation: <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { timeZone: "America/New_York" })} ET</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
-        {!historical && standings.length ? <p className="card text-[15px] leading-7 text-brand-text" data-answer>{summary.answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick this week&apos;s games free</Link>.</p> : null}
         {!historical ? <KeyGamesStrip /> : null}
         {standings.length === 0 ? (
           <EmptyState title="Standings update once games finish" />

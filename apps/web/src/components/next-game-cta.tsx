@@ -47,7 +47,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
           <div className="flex flex-col gap-2 md:w-60">
             {market ? (
               <Link href={`/games/${game.id}#markets`} className="flex items-center justify-between rounded-xl border border-brand-primary/30 bg-brand-primary/5 px-3 py-2.5 transition hover:border-brand-primary">
-                <span><span className="block text-[10px] font-bold uppercase tracking-wide text-brand-primary">{market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"}</span><span className="text-sm font-semibold text-brand-text">{market.team} {market.cents}¢{market.change ? <span className={market.change > 0 ? "text-brand-success" : "text-brand-danger"}> {market.change > 0 ? "▲" : "▼"}{Math.abs(market.change)}</span> : null}</span></span>
+                <span><span className="block text-[11px] font-bold uppercase tracking-wide text-brand-primary">{market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"}</span><span className="text-sm font-semibold text-brand-text">{market.team} {market.cents}¢{market.change ? <span className={market.change > 0 ? "text-brand-success" : "text-brand-danger"}> {market.change > 0 ? "▲" : "▼"}{Math.abs(market.change)}</span> : null}</span></span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary"><BarChart3 className="h-4 w-4" />Trade</span>
               </Link>
             ) : null}

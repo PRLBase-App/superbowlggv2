@@ -21,8 +21,8 @@ function WinProbabilityChart({ points, home, away }: { points: LiveCenterState["
         <line x1="0" x2={width} y1={height / 2} y2={height / 2} stroke="currentColor" className="text-brand-border" strokeDasharray="4 4" />
         <path d={`${path} L${width},${height} L0,${height} Z`} className="fill-brand-primary/15" />
         <path d={path} fill="none" className="stroke-brand-primary" strokeWidth="2.5" />
-        <text x="4" y="12" className="fill-brand-muted text-[10px]">{home}</text>
-        <text x="4" y={height - 4} className="fill-brand-muted text-[10px]">{away}</text>
+        <text x="4" y="12" className="fill-brand-muted text-[11px]">{home}</text>
+        <text x="4" y={height - 4} className="fill-brand-muted text-[11px]">{away}</text>
       </svg>
     </figure>
   );

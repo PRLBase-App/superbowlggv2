@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/*
+ * Mobile safety net: a `.grid` without a base column template sizes its implicit column to the widest
+ * min-content child, which pushed game pages to 533px on a 375px phone. Default to one shrinkable column;
+ * any grid-cols-* utility (including sm:/lg: variants) lives in the utilities layer and still wins.
+ */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid > * { min-width: 0; }
+}
+
 @theme {
   --color-brand-bg: var(--sb-bg);
   --color-brand-surface: var(--sb-surface);

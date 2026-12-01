@@ -44,7 +44,7 @@ function QuickPickOdds({ gameId, options }: { gameId: string; options?: Predicti
     <div className="flex gap-1.5">
       {outcomes.map((outcome) => (
         <Link key={outcome.id} href={`/predict?game=${encodeURIComponent(gameId)}&outcome=${encodeURIComponent(outcome.id)}`} className="min-h-11 min-w-20 rounded-lg border border-brand-border bg-brand-surface2 px-2 py-1.5 text-left transition hover:border-brand-primary">
-          <span className="block truncate text-[10px] font-semibold text-brand-muted">{outcome.name}</span>
+          <span className="block truncate text-[11px] font-semibold text-brand-muted">{outcome.name}</span>
           <span className="scoreboard-num text-xs text-brand-primary">{americanOdds(outcome.price)}</span>
         </Link>
       ))}

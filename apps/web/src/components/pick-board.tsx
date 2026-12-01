@@ -96,7 +96,7 @@ export function PickBoard({ games, authenticated, initialGameId, initialOutcomeI
                     {entries.map((entry) => (
                       <button key={entry.key} type="button" onClick={() => setSelection({ game, marketGroup: entry.key as PredictionMarketGroupKey | "COMMUNITY" })} className="min-h-14 rounded-xl border border-brand-border bg-brand-surface px-3 py-2 text-left transition hover:border-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
                         <span className="block text-xs font-semibold text-brand-text">{entry.label}</span>
-                        <span className="mt-1 block text-[10px] text-brand-muted">{entry.detail}</span>
+                        <span className="mt-1 block text-[11px] text-brand-muted">{entry.detail}</span>
                       </button>
                     ))}
                   </div>

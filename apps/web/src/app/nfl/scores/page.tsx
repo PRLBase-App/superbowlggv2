@@ -7,6 +7,9 @@ import { kickoffDisplay } from "@sbgg/core";
 import { isHistoricalNflSeason, nflSeasonLabel, gameWeekLabel } from "@/lib/season";
 import { asOfDate, faqJsonLd } from "@/lib/answers";
 import { KeyGamesStrip } from "@/components/next-game-cta";
+import { CryptoTradingStrip, GameOddsCard } from "@/components/game-odds-card";
+import { getSlateGames } from "@/lib/prediction-data";
+import { sideMarketsFor } from "@/lib/ticker";
 import { prisma } from "@sbgg/db";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
@@ -39,6 +42,11 @@ export default async function NflScoresPage() {
   ]);
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
+  // Odds and Polymarket prices for live games and the next kickoffs (the money section of this page).
+  const marketIds = [...liveGames.map((g) => g.id), ...upcoming.slice(0, 6).map((g) => g.id)];
+  const [slate, sideMarkets] = historical ? [[], new Map()] as const : await Promise.all([getSlateGames({ gameIds: marketIds }), sideMarketsFor(marketIds)]);
+  const slateById = new Map(slate.map((game) => [game.id, game]));
+  const liveDetail = new Map(liveGames.map((g) => [g.id, { quarter: g.quarter, clock: g.clock }]));
   const latestWeekGames = latest ? finalGames.filter((game) => game.week === latest.week && game.seasonType === latest.seasonType) : [];
   const weekName = latest ? (latest.seasonType === "POST" ? "playoff" : `Week ${latest.week}`) : "";
   const resultLine = (g: (typeof finalGames)[number]) => {
@@ -62,25 +70,17 @@ export default async function NflScoresPage() {
       {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
       <SeoHubShell title={`${label} Scores`} description={historical ? "Final scores from the archived provider season." : "Live and final NFL scores from the current season, plus what's coming up next."}>
         {liveGames.length ? (
-          <section className="mb-8">
-            <h2 className="font-display mb-3 text-xl font-semibold text-brand-danger">● Live now</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {liveGames.map((g) => (
-                <Link key={g.id} href={`/games/${g.id}`} className="card card-hover">
-                  <div className="flex items-center justify-between">
-                    <TeamBadge abbr={g.awayTeam.abbreviation} color={g.awayTeam.primaryColor} logoUrl={g.awayTeam.logoUrl} size="sm" />
-                    <span className="scoreboard-num text-2xl text-brand-text">{g.awayScore}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <TeamBadge abbr={g.homeTeam.abbreviation} color={g.homeTeam.primaryColor} logoUrl={g.homeTeam.logoUrl} size="sm" />
-                    <span className="scoreboard-num text-2xl text-brand-text">{g.homeScore}</span>
-                  </div>
-                  <p className="mt-2 text-xs text-brand-muted">{g.quarter}Q · {g.clock}</p>
-                </Link>
-              ))}
+          <section className="mb-8 space-y-3">
+            <h2 className="font-display text-xl font-semibold text-brand-danger">● Live now · odds &amp; live markets</h2>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {liveGames.map((g) => {
+                const game = slateById.get(g.id);
+                return game ? <GameOddsCard key={g.id} game={game} sides={sideMarkets.get(g.id) ?? []} {...liveDetail.get(g.id)} /> : null;
+              })}
             </div>
           </section>
         ) : null}
+        {!historical && marketIds.length ? <div className="mb-8"><CryptoTradingStrip /></div> : null}
 
         {answer && !historical ? <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick the next slate free</Link>.</p> : null}
         {!historical ? <KeyGamesStrip title="Live and next games" /> : null}
@@ -113,9 +113,17 @@ export default async function NflScoresPage() {
         <p className="mb-6 text-sm text-brand-muted">Finished a game? Read what the result means in <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>, compare the closing number on <Link href="/nfl/odds" className="font-semibold text-brand-primary hover:underline">NFL odds</Link>, or check how each team moved in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">power rankings</Link>.</p>
 
         <section>
-          <h2 className="font-display mb-3 text-xl font-semibold">Up next</h2>
+          <h2 className="font-display mb-3 text-xl font-semibold">Up next · odds &amp; markets</h2>
+          {upcoming.some((g) => slateById.has(g.id)) ? (
+            <div className="mb-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {upcoming.slice(0, 6).map((g) => {
+                const game = slateById.get(g.id);
+                return game ? <GameOddsCard key={g.id} game={game} sides={sideMarkets.get(g.id) ?? []} /> : null;
+              })}
+            </div>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((g) => (
+            {upcoming.filter((g) => !slateById.has(g.id)).map((g) => (
               <Link key={g.id} href={`/games/${g.id}`} className="card card-hover">
                 <div className="flex items-center justify-between text-sm">
                   <TeamBadge abbr={g.awayTeam.abbreviation} color={g.awayTeam.primaryColor} logoUrl={g.awayTeam.logoUrl} size="sm" />
