@@ -11,7 +11,7 @@ import { getOddsProvider, type GameOdds, type OddsOutcome } from "@sbgg/odds";
 import { checkAchievements, grantXpAndCoins, recordSettlementRewards } from "@sbgg/gamification";
 import { communityStatValue, sumObserved } from "@sbgg/core";
 import { XMLParser } from "fast-xml-parser";
-import { matchNewsTeam } from "./news";
+import { ESPN_NFL_NEWS_JSON, matchNewsTeam, parseEspnNewsJson, type ParsedNewsItem } from "./news";
 import { shouldCaptureOddsSnapshot } from "./odds-snapshot";
 import { computePredictionResult, needsSettlementRecovery } from "./settlement";
 export { computePredictionResult, needsSettlementRecovery } from "./settlement";
@@ -811,68 +811,60 @@ function xmlText(value: unknown): string | null {
   return null;
 }
 
-/** Synchronize ESPN's published NFL RSS content without copying full articles. */
+/** ESPN's published NFL RSS (fallback; www.espn.com blocks some datacenter IPs). */
+async function fetchEspnRss(): Promise<ParsedNewsItem[]> {
+  const response = await fetch(ESPN_NFL_RSS, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new Error(`ESPN RSS request failed (${response.status})`);
+  const parsed = new XMLParser({ ignoreAttributes: false, trimValues: true }).parse(await response.text()) as XmlNode;
+  const channel = ((parsed.rss as XmlNode | undefined)?.channel ?? {}) as XmlNode;
+  const entries = Array.isArray(channel.item) ? channel.item : channel.item ? [channel.item] : [];
+  return entries.flatMap((rawEntry): ParsedNewsItem[] => {
+    const entry = rawEntry as XmlNode;
+    const title = xmlText(entry.title);
+    const url = xmlText(entry.link);
+    const sourceGuid = xmlText(entry.guid) ?? url;
+    const published = xmlText(entry.pubDate);
+    if (!title || !url || !sourceGuid || !published) return [];
+    let destination: URL;
+    try { destination = new URL(url); } catch { return []; }
+    if (destination.hostname !== "espn.com" && !destination.hostname.endsWith(".espn.com")) return [];
+    const publishedAt = new Date(published);
+    if (Number.isNaN(publishedAt.getTime())) return [];
+    return [{ sourceGuid, title, excerpt: xmlText(entry.description), author: xmlText(entry["dc:creator"]), url, publishedAt, teamNames: [] }];
+  });
+}
+
+/** Synchronize ESPN NFL headlines (headline, summary, link only; no article text or photos are copied). */
 export async function syncNews(): Promise<JobResult> {
-  return withLog("SYNC_NEWS", "espn-rss", async () => {
-    const response = await fetch(ESPN_NFL_RSS, {
-      headers: { "user-agent": "Superbowl.gg/2.0 (+https://superbowl.gg)" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (!response.ok) throw new Error(`ESPN RSS request failed (${response.status})`);
-    const parsed = new XMLParser({ ignoreAttributes: false, trimValues: true }).parse(await response.text()) as XmlNode;
-    const channel = ((parsed.rss as XmlNode | undefined)?.channel ?? {}) as XmlNode;
-    const entries = Array.isArray(channel.item) ? channel.item : channel.item ? [channel.item] : [];
-    const sourceImageUrl = xmlText((channel.image as XmlNode | undefined)?.url);
+  return withLog("SYNC_NEWS", "espn-news", async () => {
+    let items: ParsedNewsItem[];
+    try {
+      // Default runtime User-Agent, as for the ESPN scoreboard feed.
+      const response = await fetch(ESPN_NFL_NEWS_JSON, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+      if (!response.ok) throw new Error(`ESPN news JSON request failed (${response.status})`);
+      items = parseEspnNewsJson(await response.json());
+      if (!items.length) throw new Error("ESPN news JSON returned no articles");
+    } catch (error) {
+      console.warn("[news] ESPN JSON unavailable, trying RSS", error instanceof Error ? error.message : error);
+      items = await fetchEspnRss();
+    }
     const teams = await prisma.team.findMany({
-      where: { league: { slug: "NFL" } },
+      where: { league: { slug: "NFL" }, conference: { in: ["AFC", "NFC"] } },
       select: { id: true, name: true, shortName: true, abbreviation: true },
     });
     let processed = 0;
-    for (const rawEntry of entries) {
-      const entry = rawEntry as XmlNode;
-      const title = xmlText(entry.title);
-      const excerpt = xmlText(entry.description);
-      const url = xmlText(entry.link);
-      const sourceGuid = xmlText(entry.guid) ?? url;
-      const published = xmlText(entry.pubDate);
-      if (!title || !url || !sourceGuid || !published) continue;
-      let destination: URL;
-      try {
-        destination = new URL(url);
-      } catch {
-        continue;
-      }
-      if (destination.hostname !== "espn.com" && !destination.hostname.endsWith(".espn.com")) continue;
-      const publishedAt = new Date(published);
-      if (Number.isNaN(publishedAt.getTime())) continue;
-      const teamId = matchNewsTeam(`${title} ${excerpt ?? ""}`, teams);
+    for (const item of items) {
+      const tagged = item.teamNames.map((name) => teams.find((team) => team.name.toLowerCase() === name.toLowerCase())?.id).find(Boolean);
       const data = {
-        source: "ESPN",
-        sourceGuid,
-        title,
-        excerpt,
-        author: xmlText(entry["dc:creator"]),
-        url,
-        sourceImageUrl,
-        teamId,
-        publishedAt,
+        source: "ESPN", sourceGuid: item.sourceGuid, title: item.title, excerpt: item.excerpt, author: item.author, url: item.url,
+        // No third-party source artwork: cards fall back to the team logo or a crisp text badge.
+        sourceImageUrl: null,
+        teamId: tagged ?? matchNewsTeam(`${item.title} ${item.excerpt ?? ""}`, teams),
+        publishedAt: item.publishedAt,
       };
-      const existing = await prisma.newsItem.findFirst({
-        where: { OR: [{ sourceGuid }, { url }] },
-        select: { id: true },
-      });
-      if (existing) {
-        await prisma.newsItem.update({
-          where: { id: existing.id },
-          data: {
-            ...data,
-            syncedAt: new Date(),
-          },
-        });
-      } else {
-        await prisma.newsItem.create({ data });
-      }
+      const existing = await prisma.newsItem.findFirst({ where: { OR: [{ sourceGuid: item.sourceGuid }, { url: item.url }] }, select: { id: true } });
+      if (existing) await prisma.newsItem.update({ where: { id: existing.id }, data: { ...data, syncedAt: new Date() } });
+      else await prisma.newsItem.create({ data });
       processed++;
     }
     return { processed };

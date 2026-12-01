@@ -4,6 +4,7 @@ import { SeoService } from "@sbgg/seo";
 import { providerName } from "@sbgg/sports";
 import { startSportsScoreFeed } from "./sports-live";
 import { enqueueEditorialJobs } from "./editorial";
+import { runEditorialWriter } from "./editorial-writer";
 import { syncMarketQuotes } from "./market-quotes";
 import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
 import { reconcileTradingOrders } from "./trading-reconciliation";
@@ -34,6 +35,7 @@ const FAILURE_RETRY_CEILING = 6 * HOUR;
 let lastFuturesRefresh = 0;
 let lastHistoryRefresh = 0;
 let lastMarketMappingRefresh = 0;
+let lastEditorialWrite = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
 function inSeasonNow(now = new Date()): boolean {
@@ -204,6 +206,13 @@ async function runDue(): Promise<JobResult[]> {
     console.error("[editorial] enqueue failed", error);
     results.push({ processed: 0, error: error instanceof Error ? error.message : String(error) });
   }
+  if (Date.now() - lastEditorialWrite >= 30 * MINUTE) {
+    try {
+      const written = await runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10));
+      lastEditorialWrite = Date.now();
+      if (written.processed || written.expired) console.info("[editorial] writer", written);
+    } catch (error) { console.error("[editorial] writer failed", error instanceof Error ? error.message : error); }
+  }
 
   const seo = new SeoService();
   try {
@@ -294,6 +303,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   referrals: processReferrals,
   notifications: sendFollowNotifications,
   editorial: async () => ({ processed: await enqueueEditorialJobs() }),
+  write: async () => runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10)),
   futures: async () => syncFuturesMarkets(),
   espn: async () => syncEspnScoreboard(),
   "espn-details": async () => syncEspnGameDetails(),
