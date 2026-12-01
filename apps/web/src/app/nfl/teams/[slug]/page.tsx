@@ -9,6 +9,7 @@ import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 import { ExternalMarkets } from "@/components/external-markets";
 import { NextGameCta } from "@/components/next-game-cta";
 import { TeamFuturesCard } from "@/components/futures-markets";
+import { getMatchupTeams, matchupSlug } from "@/lib/matchups";
 import { cache } from "react";
 import { prisma } from "@sbgg/db";
 import { faqJsonLd, ordinal, teamSnapshot } from "@/lib/answers";
@@ -46,6 +47,9 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const data = await loadTeamPage(slug);
   if (!data) notFound();
   const { team, snapshot } = data;
+  const allTeams = await getMatchupTeams();
+  const upcomingOpponents = [...team.homeGames, ...team.awayGames].filter((g) => g.status === "SCHEDULED").sort((x, y) => x.scheduledAt.getTime() - y.scheduledAt.getTime()).map((g) => (g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId));
+  const rivals = [...new Map([...allTeams.filter((t) => t.id !== team.id && t.division && t.division === team.division), ...upcomingOpponents.slice(0, 3).map((id) => allTeams.find((t) => t.id === id)).filter((t): t is NonNullable<typeof t> => Boolean(t))].map((t) => [t.id, t])).values()];
 
   const games = [...team.homeGames, ...team.awayGames].sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
   const standing = team.standings[0];
@@ -142,6 +146,13 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             </section>
           </aside>
         </div>
+        <section className="mt-8">
+          <h2 className="font-display mb-3 text-xl font-semibold">{team.name} head-to-head</h2>
+          <div className="flex flex-wrap gap-2">
+            {rivals.map((rival) => <Link key={rival.id} href={`/nfl/matchups/${matchupSlug(team, rival)}`} className="rounded-full border border-brand-border px-3 py-1.5 text-sm font-semibold text-brand-text hover:border-brand-primary hover:text-brand-primary">{team.shortName} vs {rival.shortName}</Link>)}
+            <Link href="/nfl/matchups" className="rounded-full px-3 py-1.5 text-sm font-semibold text-brand-primary hover:underline">All rivalries →</Link>
+          </div>
+        </section>
         {snapshot.faq.length ? (
           <section className="mt-8">
             <h2 className="font-display mb-3 text-xl font-semibold">{team.name} FAQ</h2>

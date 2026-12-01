@@ -7,6 +7,7 @@ export function GET() {
     "/sitemap-pages.xml",
     "/sitemap-games.xml",
     "/sitemap-teams.xml",
+    "/sitemap-matchups.xml",
     "/sitemap-players.xml",
     "/sitemap-predictions.xml",
     "/sitemap-super-bowl.xml",

@@ -16,9 +16,10 @@ describe("ESPN scoreboard parser", () => {
   });
 
   it("reads live situations with yard line measured from the home goal line", () => {
-    const live = parseScoreboard({ events: [{ id: "1", competitions: [{ date: "2026-12-06T18:00Z", status: { type: { state: "in" } }, competitors: [
-      { homeAway: "home", team: { id: "4", displayName: "Cincinnati Bengals" } }, { homeAway: "away", team: { id: "18", displayName: "New Orleans Saints" } }],
+    const live = parseScoreboard({ events: [{ id: "1", competitions: [{ date: "2026-12-06T18:00Z", status: { type: { state: "in" }, period: 3, displayClock: "8:42" }, competitors: [
+      { homeAway: "home", score: "17", team: { id: "4", displayName: "Cincinnati Bengals" } }, { homeAway: "away", score: "10", team: { id: "18", displayName: "New Orleans Saints" } }],
       situation: { down: 3, distance: 7, yardLine: 70, possession: "18", downDistanceText: "3rd & 7 at NO 30", isRedZone: false, lastPlay: { text: "Pass incomplete", probability: { homeWinPercentage: 0.61 } } } }] }] });
+    expect(live[0]).toMatchObject({ homeScore: 17, awayScore: 10, period: 3, clock: "8:42" });
     expect(live[0]!.situation).toMatchObject({ down: 3, distance: 7, ballOnHomeYard: 70, possessionEspnId: "18", homeWinPct: 0.61, lastPlayText: "Pass incomplete" });
   });
 

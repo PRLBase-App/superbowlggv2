@@ -14,15 +14,29 @@ import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
+import { matchupSlug } from "@/lib/matchups";
 
 export async function generateMetadata({ params }: { params: Promise<{ gameId: string }> }): Promise<Metadata> {
   const { gameId } = await params;
   const g = await getGameWithOdds(gameId);
   if (!g) return { title: "Game not found" };
   const weekTitle = gameWeekTitle(g.seasonType, g.week);
+  const away = g.awayTeam.shortName ?? g.awayTeam.name;
+  const home = g.homeTeam.shortName ?? g.homeTeam.name;
+  const day = g.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+  const kickoff = g.scheduledAt.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+  // Search-intent titles: before kickoff people want odds, prediction and the TV channel; during and after, the score.
+  const title = g.status === "FINAL"
+    ? `${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore} Recap, Stats & Box Score`
+    : g.status === "LIVE"
+      ? `${away} vs ${home} Live Score: ${g.awayScore}-${g.homeScore} Updates, Stats & Odds`
+      : `${away} vs ${home} (${day}): Odds, Prediction, TV Channel & Live Score`;
+  const description = g.status === "FINAL"
+    ? `${g.awayTeam.name} ${g.awayScore}, ${g.homeTeam.name} ${g.homeScore} (${weekTitle}). Final score, play-by-play, win probability, team stats and community picks.`
+    : `${g.awayTeam.name} at ${g.homeTeam.name}, ${kickoff} ET${g.broadcast ? ` on ${g.broadcast}` : ""}. Live odds, prediction-market prices, free one-tap pick and live game center.`;
   return {
-    title: `${g.awayTeam.name} vs ${g.homeTeam.name} Predictions, Odds & Picks`,
-    description: `${weekTitle}: ${g.awayTeam.name} at ${g.homeTeam.name}. Community predictions, odds, stats and injury report.`,
+    title,
+    description,
     alternates: { canonical: `/games/${g.id}` },
     openGraph: { title: `${g.awayTeam.abbreviation} @ ${g.homeTeam.abbreviation} — Game Center`, description: `${weekTitle} matchup, odds and community picks on Superbowl.gg` },
   };
@@ -145,6 +159,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
+          <p className="text-sm"><Link href={`/nfl/matchups/${matchupSlug(game.awayTeam, game.homeTeam)}`} className="font-semibold text-brand-primary hover:underline">{game.awayTeam.shortName} vs {game.homeTeam.shortName}: head-to-head history since 1999 →</Link></p>
           {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
           <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} />
           <div id="markets" className="scroll-mt-40"><ExternalMarkets gameId={game.id} /></div>

@@ -24,6 +24,10 @@ export interface EspnScoreboardEvent {
   homeName: string;
   awayName: string;
   homeEspnId: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  period: number | null;
+  clock: string | null;
   broadcast: string | null;
   situation: {
     down: number | null;
@@ -59,6 +63,10 @@ export function parseScoreboard(payload: unknown): EspnScoreboardEvent[] {
       homeName: str(obj(home.team).displayName) ?? "",
       awayName: str(obj(away.team).displayName) ?? "",
       homeEspnId: str(obj(home.team).id) ?? "",
+      homeScore: num(home.score),
+      awayScore: num(away.score),
+      period: num(obj(competition.status).period),
+      clock: str(obj(competition.status).displayClock),
       broadcast: names.length ? [...new Set(names)].join(", ") : str(competition.broadcast),
       situation: Object.keys(situation).length ? {
         down: num(situation.down),
@@ -169,9 +177,16 @@ export async function syncEspnScoreboard(now = new Date()): Promise<{ processed:
     if (!homeTeamId || !awayTeamId) continue;
     const game = await prisma.game.findFirst({
       where: { homeTeamId, awayTeamId, scheduledAt: { gte: new Date(event.startsAt.getTime() - 36 * 3_600_000), lte: new Date(event.startsAt.getTime() + 36 * 3_600_000) } },
-      select: { id: true, espnEventId: true, broadcast: true },
+      select: { id: true, espnEventId: true, broadcast: true, status: true, homeScore: true, awayScore: true, quarter: true, clock: true },
     });
     if (!game) continue;
+    // ESPN is usually first to flip games live/final; use it when our score feed lags behind.
+    if ((event.state === "in" || event.state === "post") && event.homeScore !== null && event.awayScore !== null && game.status !== "FINAL") {
+      const status = event.state === "in" ? "LIVE" : "FINAL";
+      if (game.status !== status || game.homeScore !== event.homeScore || game.awayScore !== event.awayScore || game.quarter !== event.period || game.clock !== event.clock) {
+        await prisma.game.update({ where: { id: game.id }, data: { status, homeScore: event.homeScore, awayScore: event.awayScore, quarter: event.period, clock: event.state === "in" ? event.clock : null, liveSource: "ESPN public scoreboard", providerUpdatedAt: now } });
+      }
+    }
     if (game.espnEventId !== event.eventId || (event.broadcast && game.broadcast !== event.broadcast)) {
       await prisma.game.update({ where: { id: game.id }, data: { espnEventId: event.eventId, ...(event.broadcast ? { broadcast: event.broadcast } : {}) } });
     }

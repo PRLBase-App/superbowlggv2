@@ -1749,3 +1749,22 @@ model GameLiveState {
   updatedAt        DateTime @updatedAt
   game             Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
 }
+
+/// Historical NFL results (nflverse games.csv, 1999–present) for head-to-head matchup pages.
+model HistoricalGame {
+  id         String   @id
+  season     Int
+  gameType   String
+  week       Int
+  gameday    DateTime
+  awayTeamId String
+  homeTeamId String
+  awayScore  Int?
+  homeScore  Int?
+  overtime   Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@index([awayTeamId, homeTeamId])
+  @@index([homeTeamId, awayTeamId])
+  @@index([season])
+}

@@ -10,6 +10,7 @@ import { reconcileTradingOrders } from "./trading-reconciliation";
 import { pingChangedUrls } from "./indexnow-ping";
 import { syncFuturesMarkets } from "./futures-markets";
 import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./espn-live";
+import { syncHistoricalGames } from "./historical-games";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -31,6 +32,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FAILURE_RETRY_CEILING = 6 * HOUR;
 let lastFuturesRefresh = 0;
+let lastHistoryRefresh = 0;
 let lastMarketMappingRefresh = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
@@ -178,6 +180,10 @@ async function runDue(): Promise<JobResult[]> {
       console.info("[futures] refreshed season markets", futures);
     } catch (error) { console.warn("[futures] Polymarket futures unavailable; previous prices stay visible", error instanceof Error ? error.message : error); }
   }
+  if (Date.now() - lastHistoryRefresh >= 24 * HOUR) {
+    try { const history = await syncHistoricalGames(); lastHistoryRefresh = Date.now(); console.info("[history] nflverse results", history); }
+    catch (error) { console.warn("[history] nflverse games unavailable", error instanceof Error ? error.message : error); }
+  }
   try { await pingChangedUrls(); }
   catch { console.warn("[indexnow] change detection unavailable"); }
   try { await reconcileTradingOrders(); }
@@ -291,6 +297,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   futures: async () => syncFuturesMarkets(),
   espn: async () => syncEspnScoreboard(),
   "espn-details": async () => syncEspnGameDetails(),
+  history: async () => syncHistoricalGames(),
 };
 
 async function main(): Promise<void> {
