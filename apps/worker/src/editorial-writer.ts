@@ -47,6 +47,17 @@ export function scoringEvents(plays: Bundle["plays"]): ScoringEvent[] {
     if (play.homeScore == null || play.awayScore == null || !SAFE_ID.test(play.id)) continue;
     const homeDiff = play.homeScore - home;
     const awayDiff = play.awayScore - away;
+    if (homeDiff < 0 || awayDiff < 0) {
+      // Score went back (overturned or corrected play): drop that team's last score so a re-scored play is counted once.
+      for (const [team, diff] of [["home", homeDiff], ["away", awayDiff]] as const) {
+        if (diff >= 0) continue;
+        const index = events.map((event) => event.team).lastIndexOf(team);
+        if (index >= 0) events.splice(index, 1);
+      }
+      home = play.homeScore;
+      away = play.awayScore;
+      continue;
+    }
     home = play.homeScore;
     away = play.awayScore;
     if (homeDiff <= 0 && awayDiff <= 0) continue;

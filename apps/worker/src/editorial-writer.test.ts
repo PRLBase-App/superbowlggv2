@@ -57,6 +57,12 @@ describe("data-driven editorial writer", () => {
     ]);
   });
 
+  it("counts a corrected score only once", () => {
+    const play = (id: string, homeScore: number, awayScore: number, description = "") => ({ id, sequence: 1, quarter: 2, clock: null, description, homeScore, awayScore, observedAt: "x", source: "nflverse" });
+    const events = scoringEvents([play("a:1", 0, 3, "field goal is GOOD"), play("a:2", 0, 0), play("a:3", 0, 3, "field goal is GOOD"), play("a:4", 0, 6, "field goal is GOOD")] as never);
+    expect(events.map((event) => [event.label, event.away])).toEqual([["field goal", 3], ["field goal", 6]]);
+  });
+
   it("writes a recap that passes the production editorial validation", () => {
     const value = bundle();
     const draft = writeRecap(value)!;
