@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseScoreboard, parseSummary } from "./espn-live";
+
+const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
+
+describe("ESPN scoreboard parser", () => {
+  it("extracts event ids, kickoff, teams and TV listings", () => {
+    const events = parseScoreboard(fixture("espn-scoreboard.json"));
+    expect(events.length).toBeGreaterThan(0);
+    const first = events[0]!;
+    expect(first.eventId).toMatch(/^\d+$/);
+    expect(first.homeName).toMatch(/\w+ \w+/);
+    expect(first.broadcast).toBe("CBS");
+    expect(["pre", "in", "post"]).toContain(first.state);
+  });
+
+  it("reads live situations with yard line measured from the home goal line", () => {
+    const live = parseScoreboard({ events: [{ id: "1", competitions: [{ date: "2026-12-06T18:00Z", status: { type: { state: "in" } }, competitors: [
+      { homeAway: "home", team: { id: "4", displayName: "Cincinnati Bengals" } }, { homeAway: "away", team: { id: "18", displayName: "New Orleans Saints" } }],
+      situation: { down: 3, distance: 7, yardLine: 70, possession: "18", downDistanceText: "3rd & 7 at NO 30", isRedZone: false, lastPlay: { text: "Pass incomplete", probability: { homeWinPercentage: 0.61 } } } }] }] });
+    expect(live[0]!.situation).toMatchObject({ down: 3, distance: 7, ballOnHomeYard: 70, possessionEspnId: "18", homeWinPct: 0.61, lastPlayText: "Pass incomplete" });
+  });
+
+  it("skips malformed events", () => {
+    expect(parseScoreboard({ events: [{ id: "x" }, null, "bad"] })).toEqual([]);
+    expect(parseScoreboard(null)).toEqual([]);
+  });
+});
+
+describe("ESPN summary parser", () => {
+  it("returns plays, a downsampled win probability series and key team stats", () => {
+    const summary = parseSummary(fixture("espn-summary.json"), 10);
+    expect(summary.homeEspnId).toBe("4");
+    expect(summary.plays.length).toBeGreaterThan(0);
+    expect(summary.plays[0]).toMatchObject({ period: 1, type: expect.any(String), text: expect.stringContaining("kicks") });
+    expect(summary.winProbability.length).toBeLessThanOrEqual(11);
+    expect(summary.winProbability[0]!.homeWinPct).toBeGreaterThan(0);
+    expect(summary.teamStats.home["Total Yards"]).toBeDefined();
+    expect(summary.teamStats.away["Total Yards"]).toBeDefined();
+    expect(summary.lastPlay?.ballOnHomeYard).toEqual(expect.any(Number));
+  });
+});

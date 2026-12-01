@@ -9,6 +9,7 @@ import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings
 import { reconcileTradingOrders } from "./trading-reconciliation";
 import { pingChangedUrls } from "./indexnow-ping";
 import { syncFuturesMarkets } from "./futures-markets";
+import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./espn-live";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -246,6 +247,7 @@ async function waitForNextCycle(durationMs: number): Promise<void> {
 /** Always-on Railway worker wrapper around the durable due dispatcher. */
 async function runLoop(): Promise<JobResult[]> {
   const stopSportsFeed = startSportsScoreFeed();
+  const stopEspnFeed = startEspnLiveFeed();
   const handleSigterm = () => requestStop("SIGTERM");
   const handleSigint = () => requestStop("SIGINT");
   process.once("SIGTERM", handleSigterm);
@@ -264,6 +266,7 @@ async function runLoop(): Promise<JobResult[]> {
     }
   } finally {
     stopSportsFeed();
+    stopEspnFeed();
     process.off("SIGTERM", handleSigterm);
     process.off("SIGINT", handleSigint);
   }
@@ -286,6 +289,8 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   notifications: sendFollowNotifications,
   editorial: async () => ({ processed: await enqueueEditorialJobs() }),
   futures: async () => syncFuturesMarkets(),
+  espn: async () => syncEspnScoreboard(),
+  "espn-details": async () => syncEspnGameDetails(),
 };
 
 async function main(): Promise<void> {

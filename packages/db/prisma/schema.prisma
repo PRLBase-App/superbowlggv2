@@ -493,6 +493,9 @@ model Game {
   createdBy         String?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
+  /// ESPN public scoreboard event id (free, unofficial feed) used for live situation, plays and TV listings.
+  espnEventId       String?    @unique
+  liveState         GameLiveState?
 
   league      League                  @relation(fields: [leagueId], references: [id], onDelete: Cascade)
   season      Season                  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
@@ -1721,4 +1724,28 @@ model FuturesMarket {
   @@unique([provider, conditionId])
   @@index([teamId, kind])
   @@index([kind, scope])
+}
+
+/// Latest live situation for a game from the ESPN public feed (field position, down & distance, win probability).
+model GameLiveState {
+  gameId           String   @id
+  source           String   @default("espn")
+  possessionTeamId String?
+  down             Int?
+  distance         Int?
+  /// Ball position as yards from the home team's goal line (0–100).
+  ballOnHomeYard   Int?
+  downDistanceText String?
+  possessionText   String?
+  isRedZone        Boolean  @default(false)
+  lastPlayText     String?
+  homeWinPct       Float?
+  /// Downsampled [{ play, homeWinPct }] series for the win probability chart.
+  winProbability   Json?
+  /// Compact team box score: { home: { label: value }, away: { ... } }.
+  teamStats        Json?
+  currentDrive     Json?
+  observedAt       DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  game             Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
 }

@@ -12,6 +12,8 @@ import { gameWeekHref, gameWeekTitle } from "@/lib/season";
 import { observedStat } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
+import { LiveCenter } from "@/components/live-center";
+import { getLiveCenterState } from "@/lib/live-state";
 
 export async function generateMetadata({ params }: { params: Promise<{ gameId: string }> }): Promise<Metadata> {
   const { gameId } = await params;
@@ -66,6 +68,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
     eventStatus: schemaEventStatus(game.status),
   };
 
+  const liveCenter = await getLiveCenterState(game.id);
   return (
     <div className="space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta) }} />
@@ -142,6 +145,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
+          {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
           <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} />
           <div id="markets" className="scroll-mt-40"><ExternalMarkets gameId={game.id} /></div>
           {/* predictions tab */}
