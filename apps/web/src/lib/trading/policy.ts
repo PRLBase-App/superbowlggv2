@@ -13,8 +13,9 @@ export function managedMappingCurrent(evidence: unknown, game: { scheduledAt: Da
   return Number.isFinite(observed) && now - observed <= 30 * 60_000 && observed <= now + 60_000 && value.gameKickoff === game.scheduledAt.toISOString() && value.homeTeam === game.homeTeam.name && value.awayTeam === game.awayTeam.name;
 }
 
-// Conservative new-position policy, sourced 2026-10-03. Live provider checks are also mandatory.
-const polyNoNewPositions = new Set("IR SY CU KP AU BY BE BI BR CF CD ET FR DE IQ IT LB LY MM NZ NI PL RU SG SO SK SS SD TW TH GB US UM VE YE ZW IE JP MT NL KR".split(" "));
+// Conservative new-position policy, re-checked against docs.polymarket.com geoblock list on 2026-12-01
+// (added AR, SI). Live provider checks are also mandatory.
+const polyNoNewPositions = new Set("IR SY CU KP AR AU BY BE BI BR CF CD ET FR DE IQ IT LB LY MM NZ NI PL RU SG SO SK SI SS SD TW TH GB US UM VE YE ZW IE JP MT NL KR".split(" "));
 const canadaNoNewPositions = new Set(["BC", "ON", "AB", "QC"]);
 
 export function trustedGeo(request: Request, secret = process.env.TRADING_GEO_HMAC_KEY, now = Date.now()): GeoEvidence | null {

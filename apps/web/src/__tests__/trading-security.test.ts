@@ -70,7 +70,8 @@ describe("Fail-closed geographic and activation gates", () => {
     expect(jurisdictionAllowed("DFLOW", { country: "ES", region: "", observedAt: now }, undefined)).toBe(false);
   });
   it("blocks US/Germany/close-only regions even if accidentally allowlisted", () => {
-    for (const country of ["US", "DE", "FR", "GB", "JP", "MT", "IR"]) expect(jurisdictionAllowed("POLYMARKET", { country, region: "", observedAt: now }, country)).toBe(false);
+    for (const country of ["US", "DE", "FR", "GB", "JP", "MT", "IR", "AR", "SI"]) expect(jurisdictionAllowed("POLYMARKET", { country, region: "", observedAt: now }, country)).toBe(false);
+    for (const country of ["US", "AR", "SI"]) expect(jurisdictionAllowed("POLYMARKET", { country, region: "", observedAt: now }, "*")).toBe(false);
     expect(jurisdictionAllowed("POLYMARKET", { country: "CA", region: "ON", observedAt: now }, "CA")).toBe(false);
     expect(jurisdictionAllowed("POLYMARKET", { country: "CA", region: "", observedAt: now }, "CA")).toBe(false);
     expect(jurisdictionAllowed("POLYMARKET", { country: "ES", region: "", observedAt: now }, "ES")).toBe(true);
