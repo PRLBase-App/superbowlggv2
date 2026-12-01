@@ -47,7 +47,7 @@ function Step({ done, active, title, children }: { done: boolean; active: boolea
 }
 
 /** One page for the whole money path: wallet → Polymarket account → trading approvals → deposit → withdraw. */
-export function FundsWizard({ initialWallets, initialPolymarketStatuses }: { initialWallets: WalletRow[]; initialPolymarketStatuses: Record<string, string> }) {
+export function FundsWizard({ initialWallets, initialPolymarketStatuses, returnTo = null }: { initialWallets: WalletRow[]; initialPolymarketStatuses: Record<string, string>; returnTo?: string | null }) {
   const [wallets, setWallets] = useState(initialWallets);
   const [polyStatuses, setPolyStatuses] = useState(initialPolymarketStatuses);
   const [adult, setAdult] = useState(false);
@@ -239,7 +239,7 @@ export function FundsWizard({ initialWallets, initialPolymarketStatuses }: { ini
               {deposit.recent.length ? <div className="text-xs text-brand-muted"><p className="font-semibold">Recent deposits</p>{deposit.recent.map((tx, index) => <p key={index}>{STATUS_LABEL[tx.status] ?? tx.status}{tx.createdTimeMs ? ` · ${new Date(tx.createdTimeMs).toLocaleString()}` : ""}</p>)}</div> : null}
             </div>
           )}
-          {balance !== null && balance > 0n ? <p><Link href="/nfl/scores" className="font-semibold text-brand-primary underline">Find a game to trade →</Link></p> : null}
+          {balance !== null && balance > 0n ? <p><Link href={returnTo ? `${returnTo}#markets` : "/nfl/scores"} className="btn-primary inline-flex min-h-11 items-center">{returnTo ? "Back to the game and trade →" : "Find a game to trade →"}</Link></p> : null}
         </Step>
       </ol>
 

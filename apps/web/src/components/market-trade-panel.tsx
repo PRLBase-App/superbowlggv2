@@ -31,7 +31,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
   const [amount, setAmount] = useState("10.00"), [adult, setAdult] = useState(false), [confirmed, setConfirmed] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null), [key, setKey] = useState("");
   const [orders, setOrders] = useState<Order[]>([]), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  const [now, setNow] = useState(0), [loaded, setLoaded] = useState(false);
+  const [now, setNow] = useState(0), [loaded, setLoaded] = useState(false), [needsAccount, setNeedsAccount] = useState(false);
   const [availability, setAvailability] = useState<{ ok: boolean; message: string } | null>(null);
   const { open } = useAppKit();
   const evm = useAppKitAccount({ namespace: "eip155" }), sol = useAppKitAccount({ namespace: "solana" });
@@ -56,7 +56,11 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
       if (!active) return;
       const rows = (listed.wallets as Wallet[]).filter((wallet) => wallet.verifiedAt && wallet.chain === (provider === "DFLOW" ? "SOLANA" : "EVM"));
       setWallets(rows); setWalletId(rows[0]?.id || ""); setOrders(history.orders); setLoaded(true);
-    }).catch((error) => { if (active) setMessage(error instanceof Error ? error.message : "Sign in and link a wallet first."); });
+    }).catch((error) => {
+      if (!active) return;
+      if (error instanceof Error && /sign in/i.test(error.message)) setNeedsAccount(true);
+      else setMessage(error instanceof Error ? error.message : "Sign in and link a wallet first.");
+    });
     const timer = setInterval(() => setNow(Date.now()), 1_000);
     return () => { active = false; clearInterval(timer); };
   }, [provider]);
@@ -129,6 +133,23 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
       <p className="font-semibold text-brand-text">In-app trading is not available right now.</p>
       {availability.message ? <p className="text-brand-muted">{availability.message}</p> : null}
       <p><Link href="/predict" className="font-semibold text-brand-primary underline">Make a free pick instead</Link></p>
+    </div>;
+  }
+
+  if (needsAccount) {
+    const next = encodeURIComponent(`/funds?from=${encodeURIComponent(`/games/${gameId}`)}`);
+    return <div className="mt-4 space-y-3 rounded-xl border border-brand-primary/40 bg-brand-primary/5 p-4 text-sm">
+      <p className="font-semibold text-brand-text">Create your free account to trade this game</p>
+      <ol className="list-decimal space-y-1 pl-5 text-brand-muted">
+        <li>Sign up with email or Google (about 1 minute)</li>
+        <li>Get your free wallet and add USDC, ETH, SOL or BTC</li>
+        <li>Come back and buy at the live price</li>
+      </ol>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href={`/auth/sign-up?next=${next}`} onClick={() => trackEvent("cta_trade_signup", { gameId })} className="btn-primary inline-flex min-h-11 items-center justify-center text-sm">Create account</Link>
+        <Link href={`/auth/sign-in?next=${next}`} className="btn-secondary inline-flex min-h-11 items-center justify-center text-sm">Sign in</Link>
+      </div>
+      <p className="text-xs text-brand-muted">21+, eligible regions only. <Link href="/responsible-gaming" className="underline">Responsible gaming</Link></p>
     </div>;
   }
 

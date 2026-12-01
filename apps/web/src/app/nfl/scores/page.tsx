@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     // Dated title: "today" queries reward visible freshness. Revalidates every 30 seconds.
     title: fitTitle([`NFL Scores Today (${easternDay()}): Live Scores`, latest ? ` & Week ${latest.week} Results` : null]),
-    description: fitDescription(`Live NFL scores, every final and next kickoffs with odds.${line ? ` Latest: ${line}.` : ""} Updated every 30 seconds.`),
+    description: fitDescription(`Live NFL scores, every final and the next kickoffs with odds.${line ? ` Latest: ${line}.` : ""}`),
   };
 }
 

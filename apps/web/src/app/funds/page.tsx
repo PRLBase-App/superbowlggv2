@@ -4,6 +4,7 @@ import { prisma } from "@sbgg/db";
 import { requireSession } from "@/lib/session";
 import { SectionTitle } from "@/components/ui";
 import { FundsLauncher } from "@/components/funds-launcher";
+import { safeReturnTo } from "@/lib/return-url";
 
 export const metadata: Metadata = {
   title: "Deposit & Withdraw",
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-export default async function FundsPage() {
+export default async function FundsPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
+  const returnTo = from && from.startsWith("/games/") ? safeReturnTo(from, "/nfl/scores") : null;
   const session = await requireSession("/auth/sign-up?next=%2Ffunds");
   const [walletFlag, wallets, connections] = await Promise.all([
     prisma.featureFlag.findUnique({ where: { key: "wallet.connect" }, select: { enabled: true } }),
@@ -27,7 +30,7 @@ export default async function FundsPage() {
         <span className="text-brand-text">Funds</span>
       </SectionTitle>
       {enabled ? (
-        <FundsLauncher initialWallets={wallets} initialPolymarketStatuses={Object.fromEntries(connections.map((row) => [row.walletId, row.eligibilityStatus]))} />
+        <FundsLauncher returnTo={returnTo} initialWallets={wallets} initialPolymarketStatuses={Object.fromEntries(connections.map((row) => [row.walletId, row.eligibilityStatus]))} />
       ) : (
         <div className="card space-y-2 text-sm">
           <p className="font-semibold text-brand-text">In-app trading wallets are not available right now.</p>
