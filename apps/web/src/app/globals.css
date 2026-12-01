@@ -341,3 +341,12 @@ body {
   }
   .logo-marquee { transform: none !important; }
 }
+
+/* Live ticker marquee: two identical copies scroll by half the track width for a seamless loop. */
+@keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker-scroll 60s linear infinite; }
+.ticker-viewport:hover .ticker-track, .ticker-viewport:focus-within .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-viewport { overflow-x: auto; }
+}

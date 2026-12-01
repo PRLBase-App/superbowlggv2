@@ -7,6 +7,8 @@ import { isHistoricalNflSeason, nflSeasonLabel } from "@/lib/season";
 import { sortStandings } from "@/lib/standings";
 import Link from "next/link";
 import { faqJsonLd, standingsSummary } from "@/lib/answers";
+import { KeyGamesStrip } from "@/components/next-game-cta";
+import { PlayoffOddsTable } from "@/components/futures-markets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
@@ -57,6 +59,7 @@ export default async function NflStandingsPage() {
       <SeoHubShell title={`${label} Standings`} description={historical ? "Final conference and division standings from the archived provider season." : "NFC and AFC standings: team records, winning percentage, points scored and recent form."} links={[{ href: "#nfc", label: "NFC standings" }, { href: "#afc", label: "AFC standings" }, { href: "#divisions", label: "Division standings" }]}>
         <p className="text-sm text-brand-muted">Regular season · {season?.year ?? "Season unavailable"}. {lastSync ? <>Last complete-table observation: <time dateTime={lastSync.toISOString()}>{lastSync.toLocaleString("en-US", { timeZone: "America/New_York" })} ET</time>.</> : null} <Link className="underline" href="/data-methodology">Sources and methodology</Link>.</p>
         {!historical && standings.length ? <p className="card text-[15px] leading-7 text-brand-text" data-answer>{summary.answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick this week&apos;s games free</Link>.</p> : null}
+        {!historical ? <KeyGamesStrip /> : null}
         {standings.length === 0 ? (
           <EmptyState title="Standings update once games finish" />
         ) : (
@@ -75,6 +78,7 @@ export default async function NflStandingsPage() {
             })}
           </div>
         )}
+        {!historical ? <PlayoffOddsTable /> : null}
         <section id="divisions" className="min-w-0 scroll-mt-20 space-y-4">
           <h2 className="font-display text-2xl font-semibold">NFL division standings</h2>
           <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-2">{(["NFC", "AFC"] as const).flatMap(conf => ["East", "North", "South", "West"].map(division => {

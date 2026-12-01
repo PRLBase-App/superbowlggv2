@@ -5,6 +5,7 @@ import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
 import { PlayerPortrait } from "@/components/player-portrait";
 import { ExternalMarkets } from "@/components/external-markets";
+import { NextGameCta } from "@/components/next-game-cta";
 import { getPlayer, resolveRenamedPlayerSlug } from "@/lib/data";
 import { playerStatColumns } from "@/lib/player-stats";
 import { observedProfileHeight, observedRosterStatus } from "@/lib/player-profile-facts";
@@ -115,6 +116,7 @@ export default async function PlayerPage({ params, searchParams }: {
           {player.injuries[0] ? <p className="mt-4 text-sm text-brand-muted">Latest injury report: <strong className="text-brand-text">{player.injuries[0].status}</strong>{player.injuries[0].bodyPart ? ` · ${player.injuries[0].bodyPart}` : ""} · {formatDate(player.injuries[0].reportedAt)}</p> : null}
         </div>
       </Card>
+      {player.teamId ? <div className="mt-6"><NextGameCta teamId={player.teamId} heading={`${player.team?.shortName ?? player.team?.name ?? "Team"} next game`} /></div> : null}
       {nextGame ? <ExternalMarkets gameId={nextGame.id} /> : null}
       <form className="flex flex-wrap items-end gap-3" method="get">
         <label className="text-sm">Season<select name="season" defaultValue={year} className="ml-2 rounded border border-brand-border bg-brand-surface p-2">{years.map(value => <option key={value} value={value}>{value}</option>)}</select></label>

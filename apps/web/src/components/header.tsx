@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ComponentType } from "react";
-import { Bell, CalendarDays, Coins, Home, ListOrdered, Menu, Search, ShieldCheck, UserRound, WandSparkles, X } from "lucide-react";
+import { Bell, CalendarDays, Coins, Home, ListOrdered, Menu, Search, UserRound, WandSparkles, X } from "lucide-react";
 import type { SessionUserView } from "@/lib/session";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { LiveTicker } from "@/components/live-ticker";
 
 const NAV = [
   { href: "/nfl/scores", label: "Scores" },
@@ -53,12 +55,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
 
   return (
     <header className="sticky top-0 z-50 shadow-[0_4px_20px_rgba(19,21,32,0.14)]">
-      <div className="hidden border-b border-white/10 bg-[#0d393a] text-white md:block">
-        <div className="mx-auto flex h-8 max-w-[1440px] items-center justify-between px-6 text-[11px] font-semibold uppercase tracking-[0.12em]">
-          <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> 2026 NFL season · Road to Super Bowl LXI</span>
-          <Link href="/predict" className="text-[#9dd3ff] hover:text-white">Free NFL Pick&apos;em is open · pick every game, climb the leaderboard →</Link>
-        </div>
-      </div>
+      <LiveTicker />
       <div className="border-b border-white/10 bg-brand-nav text-white">
         <div className="relative mx-auto flex h-16 max-w-[1680px] items-center justify-between gap-2 px-3 sm:px-5">
           <Link href="/" className="group flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Superbowl.gg home">
@@ -80,6 +77,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
 
           <div className="flex items-center gap-2">
             <button type="button" className="hidden h-11 w-11 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 md:flex min-[1280px]:hidden" onClick={() => setCompactOpen((open) => !open)} aria-expanded={compactOpen} aria-controls="compact-primary-navigation" aria-label="Toggle navigation">{compactOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <ThemeToggle authenticated={Boolean(user)} />
             <Link href="/search" className="flex h-11 w-11 items-center justify-center rounded-lg text-white/65 transition hover:bg-white/10 hover:text-white" aria-label="Search teams, players and games"><Search className="h-5 w-5" /></Link>
             {user ? (
               <>

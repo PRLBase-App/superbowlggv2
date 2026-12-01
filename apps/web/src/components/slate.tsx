@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { ArrowRight, Trophy } from "lucide-react";
 import type { SlateGame } from "@/lib/prediction-data";
+import type { TickerMarket } from "@/lib/ticker";
 import { QuickPick, type QuickPickState } from "@/components/quick-pick";
 
 const ET = "America/New_York";
@@ -15,11 +16,12 @@ function kickoffLabel(iso: string): string {
   return `${day} · ${time} ET`;
 }
 
-export function SlateCard({ game, authenticated, onChange, compact = false }: {
+export function SlateCard({ game, authenticated, onChange, compact = false, market }: {
   game: SlateGame;
   authenticated: boolean;
   onChange?: (gameId: string, state: QuickPickState) => void;
   compact?: boolean;
+  market?: TickerMarket | null;
 }) {
   const live = game.status === "LIVE";
   const final = game.status === "FINAL";
@@ -27,7 +29,10 @@ export function SlateCard({ game, authenticated, onChange, compact = false }: {
     <article className="card flex min-w-0 flex-col gap-3 !p-4">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-brand-muted">{game.seasonType === "POST" ? "Playoffs" : `Week ${game.week}`} · {kickoffLabel(game.scheduledAt)}</span>
-        {live ? <span className="rounded-full bg-brand-danger/15 px-2 py-0.5 font-bold text-brand-danger">LIVE</span> : final ? <span className="rounded-full bg-brand-muted/15 px-2 py-0.5 font-bold text-brand-muted">FINAL</span> : null}
+        <span className="flex items-center gap-1.5">
+          {market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary hover:bg-brand-primary/20" title={`${market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"} price`}>{market.team} {market.cents}¢{market.change ? (market.change > 0 ? " ▲" : " ▼") : ""}</Link> : null}
+          {live ? <span className="rounded-full bg-brand-danger/15 px-2 py-0.5 font-bold text-brand-danger">LIVE</span> : final ? <span className="rounded-full bg-brand-muted/15 px-2 py-0.5 font-bold text-brand-muted">FINAL</span> : null}
+        </span>
       </div>
       <Link href={`/games/${game.id}`} className="flex items-center justify-between gap-2 text-sm font-semibold text-brand-text hover:text-brand-primary">
         <span className="truncate">{game.away.name} <span className="font-normal text-brand-muted">at</span> {game.home.name}</span>
@@ -43,7 +48,7 @@ export function SlateCard({ game, authenticated, onChange, compact = false }: {
 }
 
 /** Weekly pick'em: every game of the current week with one-tap picks and progress. */
-export function PickemSlate({ games, authenticated, title }: { games: SlateGame[]; authenticated: boolean; title: string }) {
+export function PickemSlate({ games, authenticated, title, markets = {} }: { games: SlateGame[]; authenticated: boolean; title: string; markets?: Record<string, TickerMarket> }) {
   const [states, setStates] = useState<Record<string, QuickPickState>>({});
   const onChange = useCallback((gameId: string, state: QuickPickState) => {
     setStates((current) => current[gameId]?.side === state.side && current[gameId]?.saved === state.saved ? current : { ...current, [gameId]: state });
@@ -67,7 +72,7 @@ export function PickemSlate({ games, authenticated, title }: { games: SlateGame[
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {games.map((game) => <SlateCard key={game.id} game={game} authenticated={authenticated} onChange={onChange} />)}
+        {games.map((game) => <SlateCard key={game.id} game={game} authenticated={authenticated} onChange={onChange} market={markets[game.id] ?? null} />)}
       </div>
       {!authenticated && onDevice > 0 ? (
         <div className="sticky bottom-20 z-40 md:bottom-4">

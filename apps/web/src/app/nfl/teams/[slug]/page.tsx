@@ -7,6 +7,8 @@ import { getTeam } from "@/lib/data";
 import { kickoffDisplay, gameStatusLabel } from "@sbgg/core";
 import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 import { ExternalMarkets } from "@/components/external-markets";
+import { NextGameCta } from "@/components/next-game-cta";
+import { TeamFuturesCard } from "@/components/futures-markets";
 import { cache } from "react";
 import { prisma } from "@sbgg/db";
 import { faqJsonLd, ordinal, teamSnapshot } from "@/lib/answers";
@@ -75,6 +77,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         ]}
       >
         <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}{snapshot.nextGame ? <> <Link href={`/predict`} className="font-semibold text-brand-primary hover:underline">Pick this game free</Link>.</> : null}</p>
+        <NextGameCta teamId={team.id} sticky />
+        <TeamFuturesCard teamId={team.id} teamName={team.name} />
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <section id="team-stats" className="card mb-6 scroll-mt-20 space-y-2">

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui";
 import { getCurrentSlateWeek, getPickBoardGames, getSlateGames } from "@/lib/prediction-data";
 import { getSessionUser } from "@/lib/session";
 import { currentNflSeasonYear } from "@/lib/season";
+import { marketsFor } from "@/lib/ticker";
 
 function slateTitle(slate: { seasonType: string; week: number } | null): string {
   if (!slate) return "NFL Pick'em";
@@ -33,6 +34,7 @@ export default async function PredictPage({ searchParams }: { searchParams: Prom
     game ? getPickBoardGames(new Date(), 48).then((rows) => rows.filter((row) => row.id === game)) : Promise.resolve([]),
   ]);
   const title = slateTitle(slate);
+  const markets = Object.fromEntries(await marketsFor(games.map(({ id }) => id), new Date()));
 
   return (
     <div className="space-y-6">
@@ -47,7 +49,7 @@ export default async function PredictPage({ searchParams }: { searchParams: Prom
       {advanced.length ? <PickBoard games={advanced} authenticated={Boolean(user)} initialGameId={game} initialOutcomeId={outcome} /> : null}
 
       {games.length ? (
-        <PickemSlate games={games} authenticated={Boolean(user)} title={`${games.length} games on the slate`} />
+        <PickemSlate games={games} authenticated={Boolean(user)} title={`${games.length} games on the slate`} markets={markets} />
       ) : (
         <EmptyState title="The next slate is loading" body="Games appear here as soon as the schedule and fresh odds are available." action={{ href: "/nfl/schedule", label: "Browse the schedule" }} />
       )}

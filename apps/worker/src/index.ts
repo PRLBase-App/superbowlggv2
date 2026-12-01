@@ -8,6 +8,7 @@ import { syncMarketQuotes } from "./market-quotes";
 import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
 import { reconcileTradingOrders } from "./trading-reconciliation";
 import { pingChangedUrls } from "./indexnow-ping";
+import { syncFuturesMarkets } from "./futures-markets";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -28,6 +29,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const FAILURE_RETRY_CEILING = 6 * HOUR;
+let lastFuturesRefresh = 0;
 let lastMarketMappingRefresh = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
@@ -168,6 +170,13 @@ async function runDue(): Promise<JobResult[]> {
   await runScheduled("PROCESS_GAMIFICATION", 30 * MINUTE, "referrals", processReferrals, results);
   await runScheduled("SEND_NOTIFICATIONS", 15 * MINUTE, "notifications", sendFollowNotifications, results);
   await runScheduled("SYNC_NEWS", 30 * MINUTE, "NFL news", syncNews, results);
+  if (Date.now() - lastFuturesRefresh >= 15 * MINUTE) {
+    try {
+      const futures = await syncFuturesMarkets();
+      lastFuturesRefresh = Date.now();
+      console.info("[futures] refreshed season markets", futures);
+    } catch (error) { console.warn("[futures] Polymarket futures unavailable; previous prices stay visible", error instanceof Error ? error.message : error); }
+  }
   try { await pingChangedUrls(); }
   catch { console.warn("[indexnow] change detection unavailable"); }
   try { await reconcileTradingOrders(); }
@@ -276,6 +285,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   referrals: processReferrals,
   notifications: sendFollowNotifications,
   editorial: async () => ({ processed: await enqueueEditorialJobs() }),
+  futures: async () => syncFuturesMarkets(),
 };
 
 async function main(): Promise<void> {

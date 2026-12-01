@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { faqJsonLd } from "@/lib/answers";
+import { SuperBowlFavorites } from "@/components/futures-markets";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
@@ -67,6 +68,7 @@ export default async function SuperBowlHubPage() {
         ]}
       >
         <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Play free NFL Pick&apos;em on the road to {name}</Link>.</p>
+        <SuperBowlFavorites />
         <section className="card yardlines relative overflow-hidden">
           <Badge_tone />
           <h2 className="font-display text-2xl font-semibold text-brand-text">{name} — {latest.year}</h2>

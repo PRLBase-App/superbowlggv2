@@ -425,6 +425,7 @@ model Team {
   awayGames Game[]             @relation("AwayTeam")
   players   Player[]
   standings Standing[]
+  futuresMarkets FuturesMarket[]
   favorites UserFavoriteTeam[]
   gameStats GameTeamStats[]
   news      NewsItem[]
@@ -1692,4 +1693,32 @@ model SeoApiCache {
   expiresAt  DateTime
 
   @@index([expiresAt])
+}
+
+/// Season-long prediction markets (champion, conference, division, postseason, MVP) mapped to teams.
+/// Prices are indicative observations refreshed by the worker; they are not executable quotes.
+model FuturesMarket {
+  id          String   @id @default(cuid())
+  provider    String   @default("POLYMARKET")
+  kind        String
+  scope       String?
+  eventSlug   String
+  eventTitle  String
+  marketId    String
+  conditionId String
+  marketSlug  String
+  label       String
+  teamId      String?
+  yesPrice    Float
+  volume      Float?
+  url         String
+  active      Boolean  @default(true)
+  observedAt  DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, conditionId])
+  @@index([teamId, kind])
+  @@index([kind, scope])
 }

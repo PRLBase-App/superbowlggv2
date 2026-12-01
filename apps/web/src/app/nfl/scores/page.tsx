@@ -6,6 +6,7 @@ import { getGames, getSeason } from "@/lib/data";
 import { kickoffDisplay } from "@sbgg/core";
 import { isHistoricalNflSeason, nflSeasonLabel, gameWeekLabel } from "@/lib/season";
 import { asOfDate, faqJsonLd } from "@/lib/answers";
+import { KeyGamesStrip } from "@/components/next-game-cta";
 import { prisma } from "@sbgg/db";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
@@ -82,6 +83,7 @@ export default async function NflScoresPage() {
         ) : null}
 
         {answer && !historical ? <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Pick the next slate free</Link>.</p> : null}
+        {!historical ? <KeyGamesStrip title="Live and next games" /> : null}
         <section className="mb-8">
           <h2 className="font-display mb-3 text-xl font-semibold">Final scores{weekName ? ` · newest first` : ""}</h2>
           {finalGames.length === 0 ? (

@@ -6,6 +6,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/header";
 import { SiteFooter } from "@/components/footer";
 import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
+import { THEME_BOOT_SCRIPT } from "@/components/theme-toggle";
 import { getSessionUser } from "@/lib/session";
 import { brand, env } from "@sbgg/core";
 
@@ -95,8 +96,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang="en" className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"}>
+    <html lang="en" className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"} {...(user ? { "data-theme-user": "1" } : {})} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {canonical ? <link rel="canonical" href={canonical} /> : null}
       </head>
       <body className="min-h-screen bg-brand-bg text-brand-text">

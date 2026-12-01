@@ -1,10 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BarChart3, BookOpenCheck, CheckCircle2, Newspaper, ShieldCheck, Trophy, Zap } from "lucide-react";
 import { getSessionUser } from "@/lib/session";
 import { getCurrentSlateWeek, getNextOpenGameIds, getSlateGames } from "@/lib/prediction-data";
 import { SlateCard } from "@/components/slate";
+import { marketsFor } from "@/lib/ticker";
+import { SuperBowlFavorites } from "@/components/futures-markets";
+import { FieldPattern } from "@/components/field-art";
 import { getAffiliateOffers, getGames, getLeaderboard, getMarketplaceOffers, getNews, getPredictionFeed, getSeason, getStandings, getTeams } from "@/lib/data";
 import { Badge, Card, EmptyState, SectionTitle, TeamBadge } from "@/components/ui";
 import { NewsCard } from "@/components/news-card";
@@ -72,6 +74,7 @@ export default async function HomePage() {
 
   const slateTitle = slate ? (slate.seasonType === "POST" ? "Playoff Pick'em" : `Week ${slate.week} Pick'em`) : "Pick'em";
   const heroGames = (nextOpenGames.length ? nextOpenGames : slateGames).slice(0, 3);
+  const markets = await marketsFor([...new Set([...heroGames, ...slateGames].map(({ id }) => id))], new Date());
   const moreGames = slateGames.filter((game) => game.status === "SCHEDULED" && !heroGames.some((hero) => hero.id === game.id)).slice(0, 6);
 
   return (
@@ -79,8 +82,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <section className="reveal-up relative overflow-hidden rounded-[28px] bg-brand-nav text-white shadow-[0_24px_70px_rgba(19,21,32,0.22)]">
-        <Image src="https://r2.thesportsdb.com/images/media/league/fanart/mle56m1631264965.jpg" alt="NFL field and league shield" fill priority sizes="100vw" className="object-cover object-center opacity-35" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#131520] via-[#131520]/95 to-[#131520]/70" />
+        <FieldPattern />
         <div className="relative grid items-center gap-8 px-5 py-10 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:px-12 lg:py-12">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#9dd3ff] backdrop-blur">
@@ -101,7 +103,7 @@ export default async function HomePage() {
             <p className="mt-4 text-xs text-white/50">Virtual units only · no cash value · picks lock at kickoff</p>
           </div>
           <div className="grid min-w-0 gap-3 text-brand-text">
-            {heroGames.length ? heroGames.map((game) => <SlateCard key={game.id} game={game} authenticated={Boolean(user)} compact />) : <EmptyState title="The next slate is loading" body="Games appear as soon as the schedule and fresh odds are available." />}
+            {heroGames.length ? heroGames.map((game) => <SlateCard key={game.id} game={game} authenticated={Boolean(user)} compact market={markets.get(game.id) ?? null} />) : <EmptyState title="The next slate is loading" body="Games appear as soon as the schedule and fresh odds are available." />}
           </div>
         </div>
       </section>
@@ -112,7 +114,7 @@ export default async function HomePage() {
             <SectionTitle sub="Tap a team to pick the winner. Picks lock at kickoff.">More {slateTitle} games</SectionTitle>
             <Link href="/predict" className="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">Pick the full slate ({slateGames.length} games) <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{moreGames.map((game) => <SlateCard key={game.id} game={game} authenticated={Boolean(user)} />)}</div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{moreGames.map((game) => <SlateCard key={game.id} game={game} authenticated={Boolean(user)} market={markets.get(game.id) ?? null} />)}</div>
           {showGames[0] ? <div className="mt-6"><ExternalMarkets gameId={showGames[0].id} /></div> : null}
         </section>
       ) : null}
@@ -162,10 +164,12 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <SuperBowlFavorites />
+
       <section className="relative overflow-hidden rounded-[28px] bg-[#0d393a] text-white shadow-xl">
         <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
           <div className="p-7 sm:p-10"><Badge tone="gold">Super Bowl {nextSuperBowl.number} · {nextSuperBowl.year}</Badge><h2 className="mt-4 font-display text-3xl font-bold sm:text-4xl">The road to Super Bowl LXI runs through the entire 2026 season.</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-white/70">Follow every division race and playoff step toward {nextSuperBowl.venue} in {nextSuperBowl.city}. Matchup participants remain undetermined until the conference championships, and betting lines appear only when a configured provider publishes a verifiable market.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/super-bowl" className="btn-primary">Explore the Super Bowl LXI hub</Link><Link href="/super-bowl/history" className="inline-flex items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Review championship history</Link></div></div>
-          <div className="relative min-h-64"><Image src="https://r2.thesportsdb.com/images/media/league/fanart/il1x7f1631264828.jpg" alt="NFL stadium under the lights" fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover opacity-75" /><div className="absolute inset-0 bg-gradient-to-r from-[#0d393a] to-transparent" /></div>
+          <div className="relative min-h-64 overflow-hidden"><FieldPattern className="opacity-90" /></div>
         </div>
       </section>
 
