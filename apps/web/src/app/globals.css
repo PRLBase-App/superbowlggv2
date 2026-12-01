@@ -8,6 +8,8 @@
 @layer base {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .grid > * { min-width: 0; }
+  /* Browsers default fieldsets to min-content width, which blocked the scrollable market tabs from shrinking. */
+  fieldset { min-width: 0; }
 }
 
 @theme {

@@ -50,7 +50,7 @@ export function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame;
       </div>
       <div className="mt-auto grid grid-cols-2 gap-2">
         {hasMarket
-          ? <Link href={`/games/${game.id}#markets`} className="btn-primary inline-flex min-h-11 items-center justify-center gap-1 text-sm">{live ? "Trade live" : "Trade"} with crypto</Link>
+          ? <Link href={`/games/${game.id}#markets`} className="btn-primary inline-flex min-h-11 items-center justify-center gap-1 text-sm">{live ? "Trade live" : "Trade now"}<span className="hidden sm:inline"> with crypto</span></Link>
           : <Link href={`/games/${game.id}#make-pick`} className="btn-primary inline-flex min-h-11 items-center justify-center text-sm">Free pick</Link>}
         <Link href="/funds" className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Bitcoin className="h-4 w-4" />Open account</Link>
       </div>
