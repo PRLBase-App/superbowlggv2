@@ -2,6 +2,7 @@ import { prisma } from "@sbgg/db";
 import Link from "next/link";
 import { cache } from "react";
 import { MarketTradeLauncher } from "./market-trade-launcher";
+import { RegionGate } from "./trade-actions";
 import { managedMappingCurrent } from "@/lib/trading/policy";
 import { TrackedOutbound } from "./tracked-outbound";
 
@@ -44,8 +45,12 @@ export async function ExternalMarkets({ gameId }: { gameId: string }) {
         <p className="mt-1 font-semibold">{mapping.label}</p>
         <p className="mt-2 text-sm">Indicative {mapping.provider === "POLYMARKET" ? "midpoint" : `${quote.outcome} ask`}: <strong>{(quote.price * 100).toLocaleString("en-US", { maximumFractionDigits: 3 })}¢</strong></p>
         <p className="mt-1 text-xs text-brand-muted">{quote.source} · updated {quote.observedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET</p>
-        {destination ? <TrackedOutbound href={destination} provider={mapping.provider} gameId={gameId} className="mt-3 inline-block text-sm font-semibold text-brand-primary hover:underline">Trade on {mapping.provider === "DFLOW" ? "dFlow" : "Polymarket"} ↗</TrackedOutbound> : null}
-        {mapping.provider === "POLYMARKET" || mapping.provider === "DFLOW" ? enabled("wallet.connect") && enabled(`trading.${mapping.provider.toLowerCase()}.quotes`) && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <MarketTradeLauncher mappingId={mapping.id} provider={mapping.provider} gameId={gameId} /> : null : null}
+        <RegionGate fallback={<Link href={`/games/${gameId}#make-pick`} className="btn-secondary mt-3 inline-flex min-h-11 items-center">Pick this game free</Link>}>
+          {mapping.provider === "POLYMARKET" || mapping.provider === "DFLOW" ? enabled("wallet.connect") && enabled(`trading.${mapping.provider.toLowerCase()}.quotes`) && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID
+            ? <MarketTradeLauncher mappingId={mapping.id} provider={mapping.provider} gameId={gameId} label={`Buy ${mapping.label.split("·").at(-1)?.trim() ?? mapping.label} · ${Math.round(quote.price * 100)}¢`} />
+            : null : null}
+          {destination ? <TrackedOutbound href={destination} provider={mapping.provider} gameId={gameId} className="mt-3 block text-xs font-semibold text-brand-muted hover:underline">Or trade on {mapping.provider === "DFLOW" ? "dFlow" : "Polymarket"} ↗</TrackedOutbound> : null}
+        </RegionGate>
       </div>;
     })}</div>
     <p className="text-xs text-brand-muted">Prices are indicative, can change and are not offers to trade. Prediction markets are only for eligible adults where they are legal; availability depends on your location and provider eligibility. Not available? <Link href="/predict" className="underline">Make a free pick instead</Link>. <Link href="/responsible-gaming" className="underline">Responsible gaming</Link>.</p>

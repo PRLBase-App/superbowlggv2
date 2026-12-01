@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Bitcoin, Radio } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
+import { TradeActions } from "@/components/trade-actions";
 import { kickoffDisplay } from "@sbgg/core";
 import { TeamBadge } from "@/components/ui";
 import { americanOdds } from "@/lib/quick-pick";
@@ -48,25 +49,10 @@ export function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame;
           );
         })}
       </div>
-      <div className="mt-auto grid grid-cols-2 gap-2">
-        {hasMarket
-          ? <Link href={`/games/${game.id}#markets`} className="btn-primary inline-flex min-h-11 items-center justify-center gap-1 text-sm">{live ? "Trade live" : "Trade now"}<span className="hidden sm:inline"> with crypto</span></Link>
-          : <Link href={`/games/${game.id}#make-pick`} className="btn-primary inline-flex min-h-11 items-center justify-center text-sm">Free pick</Link>}
-        <Link href="/funds" className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Bitcoin className="h-4 w-4" />Open account</Link>
-      </div>
+      <div className="mt-auto"><TradeActions gameId={game.id} live={live} hasMarket={hasMarket} /></div>
     </article>
   );
 }
 
-/** Explains the in-app crypto path once per page, next to the odds cards. */
-export function CryptoTradingStrip() {
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
-        <p className="font-semibold text-brand-text">Trade NFL games with crypto, right here</p>
-        <p className="text-sm text-brand-muted">Sign in with email or Google, get a free wallet and fund it with USDC, USDT, ETH, SOL or BTC. Polymarket prices update live. 21+, eligible regions only.</p>
-      </div>
-      <Link href="/funds" className="btn-primary inline-flex min-h-11 shrink-0 items-center justify-center px-4 text-sm">Open account in 1 minute</Link>
-    </div>
-  );
-}
+/** Explains the in-app crypto path where trading is offered, the free contest elsewhere. */
+export { RegionStrip as CryptoTradingStrip } from "@/components/trade-actions";

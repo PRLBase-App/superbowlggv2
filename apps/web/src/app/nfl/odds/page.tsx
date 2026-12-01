@@ -5,6 +5,7 @@ import { OddsCell, TeamBadge, EmptyState } from "@/components/ui";
 import { getGames } from "@/lib/data";
 import { sideMarketsFor } from "@/lib/ticker";
 import { CryptoTradingStrip } from "@/components/game-odds-card";
+import { TradeActions } from "@/components/trade-actions";
 import { prisma } from "@sbgg/db";
 
 export const metadata: Metadata = {
@@ -61,10 +62,7 @@ export default async function NflOddsPage() {
                   {polymarket.get(game.id)?.length ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-primary/5 p-3 text-sm">
                       <span className="font-semibold text-brand-text">Polymarket: {polymarket.get(game.id)!.map((side) => `${side.team} ${side.cents}¢`).join(" · ")}</span>
-                      <span className="flex gap-2">
-                        <Link href={`/games/${game.id}#markets`} className="btn-primary inline-flex min-h-10 items-center px-3 text-sm">Trade with crypto</Link>
-                        <Link href="/funds" className="btn-secondary inline-flex min-h-10 items-center px-3 text-sm">Open account</Link>
-                      </span>
+                      <span className="w-full sm:w-auto sm:min-w-72"><TradeActions gameId={game.id} hasMarket /></span>
                     </div>
                   ) : null}
                   {/* Phones: one compact block per sportsbook instead of a sideways-scrolling table. */}

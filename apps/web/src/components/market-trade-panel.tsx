@@ -28,7 +28,7 @@ async function messageHash(transaction: VersionedTransaction) {
 
 export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: string; provider: "POLYMARKET" | "DFLOW"; gameId: string }) {
   const [wallets, setWallets] = useState<Wallet[]>([]), [walletId, setWalletId] = useState("");
-  const [amount, setAmount] = useState("1.00"), [adult, setAdult] = useState(false), [confirmed, setConfirmed] = useState(false);
+  const [amount, setAmount] = useState("10.00"), [adult, setAdult] = useState(false), [confirmed, setConfirmed] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null), [key, setKey] = useState("");
   const [orders, setOrders] = useState<Order[]>([]), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const [now, setNow] = useState(0), [loaded, setLoaded] = useState(false);
@@ -144,7 +144,13 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
     </div> : null}
     {wallets.length === 1 ? <p>Wallet <span className="font-mono">{wallets[0]!.address.slice(0, 8)}…{wallets[0]!.address.slice(-6)}</span></p>
       : wallets.length > 1 ? <label className="block">Verified wallet<select value={walletId} disabled={busy} onChange={(event) => { setWalletId(event.target.value); setQuote(null); }} className="mt-1 block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2"><option value="">Select a linked wallet</option>{wallets.map((wallet) => <option key={wallet.id} value={wallet.id}>{wallet.address.slice(0, 8)}…{wallet.address.slice(-6)}</option>)}</select></label> : null}
-    <label className="block">Maximum token budget ($1–$25)<input type="text" inputMode="decimal" value={amount} disabled={busy} onChange={(event) => { setAmount(event.target.value); setQuote(null); }} className="mt-1 block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2" /></label>
+    <div>
+      <span className="block">Amount ($1–$25)</span>
+      <div className="mt-1 grid grid-cols-4 gap-2">
+        {["5", "10", "25"].map((preset) => <button key={preset} type="button" disabled={busy} onClick={() => { setAmount(`${preset}.00`); setQuote(null); }} className={`min-h-11 rounded border text-sm font-semibold ${Number(amount) === Number(preset) ? "border-brand-primary bg-brand-primary/10 text-brand-primary" : "border-brand-border"}`}>${preset}</button>)}
+        <input type="text" inputMode="decimal" aria-label="Custom amount in dollars" value={amount} disabled={busy} onChange={(event) => { setAmount(event.target.value); setQuote(null); }} className="block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2" />
+      </div>
+    </div>
     <label className="flex items-start gap-2"><input type="checkbox" checked={adult} disabled={busy} onChange={(event) => setAdult(event.target.checked)} className="mt-1" /><span>I am at least 21 and legally eligible in my location. Prediction-market positions can lose their full value.</span></label>
     <button type="button" disabled={busy || !walletId || !adult || unresolved} onClick={() => void getQuote()} className="btn-secondary min-h-11">Request fresh quote</button>
     {quote ? <div className="space-y-2 rounded border border-brand-border p-3">

@@ -5,6 +5,7 @@ import { getSlateGames } from "@/lib/prediction-data";
 import { marketsFor } from "@/lib/ticker";
 import { getSessionUser } from "@/lib/session";
 import { QuickPick } from "@/components/quick-pick";
+import { MarketActionLabel, StickyGameBar } from "@/components/trade-actions";
 
 const ET = "America/New_York";
 
@@ -48,7 +49,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
             {market ? (
               <Link href={`/games/${game.id}#markets`} className="flex items-center justify-between rounded-xl border border-brand-primary/30 bg-brand-primary/5 px-3 py-2.5 transition hover:border-brand-primary">
                 <span><span className="block text-[11px] font-bold uppercase tracking-wide text-brand-primary">{market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"}</span><span className="text-sm font-semibold text-brand-text">{market.team} {market.cents}¢{market.change ? <span className={market.change > 0 ? "text-brand-success" : "text-brand-danger"}> {market.change > 0 ? "▲" : "▼"}{Math.abs(market.change)}</span> : null}</span></span>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary"><BarChart3 className="h-4 w-4" />Trade</span>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary"><BarChart3 className="h-4 w-4" /><MarketActionLabel /></span>
               </Link>
             ) : null}
             <Link href={`/games/${game.id}`} className="btn-secondary min-h-11 justify-center">{live ? "Open live center" : "Game center & odds"} <ArrowRight className="h-4 w-4" /></Link>
@@ -56,12 +57,8 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
         </div>
       </section>
       {sticky ? (
-        <div className="fixed inset-x-0 bottom-[60px] z-40 border-t border-brand-border bg-brand-surface/95 px-3 py-2 shadow-[0_-8px_20px_rgba(19,21,32,0.12)] backdrop-blur md:hidden">
-          <Link href={live ? `/games/${game.id}` : "/predict"} className="flex items-center justify-between gap-3">
-            <span className="min-w-0 truncate text-sm font-semibold text-brand-text">{live ? `LIVE ${game.away.abbreviation} ${game.awayScore}–${game.homeScore} ${game.home.abbreviation}` : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt).split(" · ")[1]}`}{market ? <span className="ml-2 text-brand-primary">{market.team} {market.cents}¢</span> : null}</span>
-            <span className="btn-primary min-h-10 shrink-0 !px-3 text-sm">{live ? "Live" : "Pick free"}</span>
-          </Link>
-        </div>
+        <StickyGameBar gameId={game.id} live={live} hasMarket={Boolean(market)} market={market ? `${market.team} ${market.cents}¢` : null}
+          label={live ? `LIVE ${game.away.abbreviation} ${game.awayScore}–${game.homeScore} ${game.home.abbreviation}` : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt).split(" · ")[1]}`} />
       ) : null}
     </>
   );
