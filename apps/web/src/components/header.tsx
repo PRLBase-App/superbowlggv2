@@ -94,7 +94,8 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
                     <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-brand-border bg-brand-surface p-1.5 text-brand-text shadow-2xl">
                       <Link href="/predict" className="block min-h-11 rounded-xl px-3 py-3 text-sm font-bold text-brand-primary hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Make a pick</Link>
                       <Link href={`/users/${user.username ?? "me"}`} className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>My predictor profile</Link>
-                      <Link href="/wallet" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Wallet and rewards</Link>
+                      <Link href="/funds" className="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Deposit &amp; withdraw</Link>
+                      <Link href="/wallet" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Coins and rewards</Link>
                       <Link href="/achievements" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Achievements</Link>
                       <Link href="/settings" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Account settings</Link>
                       {user.isAdmin ? <Link href="/admin" className="block rounded-xl px-3 py-2 text-sm text-brand-secondary hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>Admin dashboard</Link> : null}
@@ -124,7 +125,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href} className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${isActive(item.href) ? "text-brand-primary" : "text-brand-muted"} ${item.highlight ? "-mt-4" : ""}`}>
+              <Link key={item.href} href={item.href} className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold ${isActive(item.href) ? "text-brand-primary" : "text-brand-muted"} ${item.highlight ? "-mt-4" : ""}`}>
                 {item.highlight ? <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-primary text-brand-on-primary shadow-[0_8px_20px_rgba(62,125,213,0.35)]"><Icon className="h-5 w-5" /></span> : <Icon className="h-5 w-5" />}
                 {item.label}
               </Link>

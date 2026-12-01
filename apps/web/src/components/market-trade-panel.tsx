@@ -31,7 +31,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
   const [amount, setAmount] = useState("1.00"), [adult, setAdult] = useState(false), [confirmed, setConfirmed] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null), [key, setKey] = useState("");
   const [orders, setOrders] = useState<Order[]>([]), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(0), [loaded, setLoaded] = useState(false);
   const [availability, setAvailability] = useState<{ ok: boolean; message: string } | null>(null);
   const { open } = useAppKit();
   const evm = useAppKitAccount({ namespace: "eip155" }), sol = useAppKitAccount({ namespace: "solana" });
@@ -55,7 +55,7 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
     Promise.all([requestJson("/api/wallets", "GET"), requestJson("/api/trading/orders", "GET")]).then(([listed, history]) => {
       if (!active) return;
       const rows = (listed.wallets as Wallet[]).filter((wallet) => wallet.verifiedAt && wallet.chain === (provider === "DFLOW" ? "SOLANA" : "EVM"));
-      setWallets(rows); setWalletId(rows[0]?.id || ""); setOrders(history.orders);
+      setWallets(rows); setWalletId(rows[0]?.id || ""); setOrders(history.orders); setLoaded(true);
     }).catch((error) => { if (active) setMessage(error instanceof Error ? error.message : "Sign in and link a wallet first."); });
     const timer = setInterval(() => setNow(Date.now()), 1_000);
     return () => { active = false; clearInterval(timer); };
@@ -134,8 +134,16 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
 
   return <div className="mt-4 space-y-3 border-t border-brand-border pt-4 text-sm" aria-label={`${provider === "DFLOW" ? "dFlow" : "Polymarket"} trade controls`}>
     <p className="text-brand-muted">Non-custodial trading for eligible users. {provider === "DFLOW" ? "Proof/KYC is required. Only validated synchronous routes are supported." : "Uses your Polymarket Deposit Wallet, pUSD balance and existing provider approvals."}</p>
-    <p><Link href="/settings" className="text-brand-primary underline">Link wallets and complete provider setup</Link> · <Link href="/responsible-gaming" className="text-brand-primary underline">Responsible gaming</Link></p>
-    <label className="block">Verified wallet<select value={walletId} disabled={busy} onChange={(event) => { setWalletId(event.target.value); setQuote(null); }} className="mt-1 block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2"><option value="">Select a linked wallet</option>{wallets.map((wallet) => <option key={wallet.id} value={wallet.id}>{wallet.address.slice(0, 8)}…{wallet.address.slice(-6)}</option>)}</select></label>
+    {provider === "POLYMARKET"
+      ? <p><Link href="/funds" className="font-semibold text-brand-primary underline">Add funds or withdraw</Link> · <Link href="/responsible-gaming" className="text-brand-primary underline">Responsible gaming</Link></p>
+      : <p><Link href="/settings" className="text-brand-primary underline">Link wallets and complete provider setup</Link> · <Link href="/responsible-gaming" className="text-brand-primary underline">Responsible gaming</Link></p>}
+    {provider === "POLYMARKET" && loaded && !wallets.length ? <div className="space-y-2 rounded border border-brand-primary p-3">
+      <p className="font-semibold text-brand-text">Set up trading in about a minute</p>
+      <p className="text-brand-muted">Sign in with email or Google to get a free wallet, create your Polymarket account and add funds, all on superbowl.gg.</p>
+      <Link href="/funds" className="btn-primary inline-flex min-h-11 items-center" onClick={() => trackEvent("funds_cta", { from: "trade_panel" })}>Set up wallet and funds</Link>
+    </div> : null}
+    {wallets.length === 1 ? <p>Wallet <span className="font-mono">{wallets[0]!.address.slice(0, 8)}…{wallets[0]!.address.slice(-6)}</span></p>
+      : wallets.length > 1 ? <label className="block">Verified wallet<select value={walletId} disabled={busy} onChange={(event) => { setWalletId(event.target.value); setQuote(null); }} className="mt-1 block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2"><option value="">Select a linked wallet</option>{wallets.map((wallet) => <option key={wallet.id} value={wallet.id}>{wallet.address.slice(0, 8)}…{wallet.address.slice(-6)}</option>)}</select></label> : null}
     <label className="block">Maximum token budget ($1–$25)<input type="text" inputMode="decimal" value={amount} disabled={busy} onChange={(event) => { setAmount(event.target.value); setQuote(null); }} className="mt-1 block min-h-11 w-full rounded border border-brand-border bg-brand-surface px-2" /></label>
     <label className="flex items-start gap-2"><input type="checkbox" checked={adult} disabled={busy} onChange={(event) => setAdult(event.target.checked)} className="mt-1" /><span>I am at least 21 and legally eligible in my location. Prediction-market positions can lose their full value.</span></label>
     <button type="button" disabled={busy || !walletId || !adult || unresolved} onClick={() => void getQuote()} className="btn-secondary min-h-11">Request fresh quote</button>
@@ -153,6 +161,6 @@ export function MarketTradePanel({ mappingId, provider, gameId }: { mappingId: s
     {orders.filter((order) => order.intent.provider === provider && (order.intent.gameId === gameId || ["UNKNOWN", "SUBMITTING", "ACCEPTED", "INCIDENT"].includes(order.status))).slice(0, 5).map((order) => <div key={order.id} className="rounded border border-brand-border p-2"><p>{order.intent.mapping.label} · {order.status}</p><button type="button" disabled={busy} onClick={() => void refreshOrders(order.id)} className="mt-1 text-brand-primary underline">Check order status</button></div>)}
     {unresolved ? <p role="alert">An order is unresolved. Do not submit a replacement; check its status.</p> : null}
     <button type="button" disabled={busy} className="text-brand-primary underline" onClick={() => void refreshOrders()}>Refresh order history</button>
-    {message ? <p role="status" className="break-words">{message}</p> : null}
+    {message ? <p role="status" className="break-words">{message}{provider === "POLYMARKET" && /balance|approval|funds page/i.test(message) ? <> <Link href="/funds" className="font-semibold text-brand-primary underline">Go to funds</Link></> : null}</p> : null}
   </div>;
 }

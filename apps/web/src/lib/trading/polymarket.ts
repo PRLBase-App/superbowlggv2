@@ -59,8 +59,8 @@ export async function polyBuyingPower(client: Awaited<ReturnType<typeof polyClie
     client.fetchClosedOnlyMode(), client.fetchTradingApprovalsState(), fetchBalanceAllowance(client, { assetType: AssetType.COLLATERAL }),
   ]);
   if (closedOnly) throw new TradingError("This Polymarket account cannot open new positions", 403);
-  if (!approvals.isFullyApproved) throw new TradingError("Complete the required trading approvals at Polymarket before quoting", 409);
-  if (BigInt(balances.balance) < BigInt(budgetMicros)) throw new TradingError("Insufficient pUSD balance in the Deposit Wallet", 409);
+  if (!approvals.isFullyApproved) throw new TradingError("Enable trading on the Funds page (one free signature) before quoting", 409);
+  if (BigInt(balances.balance) < BigInt(budgetMicros)) throw new TradingError("Insufficient pUSD balance; add funds on the Funds page", 409);
 }
 
 export async function polyMarket(assetId: string, eventId: string) {

@@ -256,6 +256,7 @@ model User {
   walletLinkChallenges WalletLinkChallenge[]
   tradingConnections TradingConnection[]
   tradeIntents TradeIntent[]
+  fundsOperations FundsOperation[]
 
   @@index([email])
   @@index([role])
@@ -1378,6 +1379,29 @@ model TradingConnection {
   wallet               ConnectedWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
   @@unique([walletId, provider])
+}
+
+/// User-signed Polymarket Deposit Wallet operations (trading approvals, bridge withdrawals). The server never holds a wallet key.
+model FundsOperation {
+  id              String   @id @default(cuid())
+  userId          String
+  walletId        String
+  /// APPROVALS | WITHDRAW
+  kind            String
+  /// AWAITING_SIGNATURE | SUBMITTED | CONFIRMED | FAILED | EXPIRED
+  status          String   @default("AWAITING_SIGNATURE")
+  amountMicros    String?
+  destination     Json?
+  bridgeAddress   String?
+  transactionHash String?
+  transactionId   String?
+  /// Latest Polymarket bridge status for withdrawals (PROCESSING, COMPLETED, FAILED, ...)
+  bridgeStatus    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model ExternalMarketMapping {
