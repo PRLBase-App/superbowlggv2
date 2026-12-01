@@ -40,7 +40,8 @@ export function TeamBadge({ abbr, name, color, logoUrl, size = "md", link }: { a
         className={`${box} logo-tile relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-border p-1 font-display font-bold text-white shadow-sm`}
         style={logoUrl ? undefined : { backgroundColor: color || "#1e293b" }}
       >
-        {logoUrl ? <Image src={logoUrl} alt={`${name ?? abbr} logo`} width={pixels} height={pixels} className="h-full w-full object-contain" /> : abbr}
+        {/* 1.5x intrinsic size so the 2x candidate also covers 3x phone screens without upscaling. */}
+        {logoUrl ? <Image src={logoUrl} alt={`${name ?? abbr} logo`} width={Math.round(pixels * 1.5)} height={Math.round(pixels * 1.5)} className="h-full w-full object-contain" /> : abbr}
       </span>
       {name ? <span className="text-sm font-medium text-brand-text">{name}</span> : null}
     </span>
