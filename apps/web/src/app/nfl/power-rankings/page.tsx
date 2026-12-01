@@ -3,11 +3,15 @@ import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { TeamBadge } from "@/components/ui";
 import { getStandings } from "@/lib/data";
+import { getCurrentSlateWeek } from "@/lib/prediction-data";
 
-export const metadata: Metadata = {
-  title: "NFL Power Rankings",
-  description: "Superbowl.gg NFL power rankings, computed from standings, point differential and recent form.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const week = await getCurrentSlateWeek();
+  return {
+    title: `NFL Power Rankings${week && week.seasonType !== "POST" ? ` Week ${week.week}` : ""}: All 32 Teams Ranked`,
+    description: "All 32 NFL teams ranked by record, point differential and recent form, updated after every game, with each team's next matchup and odds.",
+  };
+}
 
 export const revalidate = 600;
 

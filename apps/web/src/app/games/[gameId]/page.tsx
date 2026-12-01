@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { fitDescription, fitTitle } from "@/lib/seo-titles";
+import { marketsFor } from "@/lib/ticker";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGameWithOdds, getGame, getInjuries } from "@/lib/data";
@@ -25,15 +27,17 @@ export async function generateMetadata({ params }: { params: Promise<{ gameId: s
   const home = g.homeTeam.shortName ?? g.homeTeam.name;
   const day = g.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
   const kickoff = g.scheduledAt.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
-  // Search-intent titles: before kickoff people want odds, prediction and the TV channel; during and after, the score.
+  // Search-intent titles that fit Google's display: before kickoff odds, prediction and TV channel (plus the
+  // market favourite's chance, which no other result shows); during and after the game, the score first.
+  const market = g.status === "FINAL" ? undefined : (await marketsFor([g.id], new Date())).get(g.id);
   const title = g.status === "FINAL"
-    ? `${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore} Recap, Stats & Box Score`
+    ? fitTitle([`${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore}`, " Recap & Box Score", " Recap"])
     : g.status === "LIVE"
-      ? `${away} vs ${home} Live Score: ${g.awayScore}-${g.homeScore} Updates, Stats & Odds`
-      : `${away} vs ${home} (${day}): Odds, Prediction, TV Channel & Live Score`;
-  const description = g.status === "FINAL"
-    ? `${g.awayTeam.name} ${g.awayScore}, ${g.homeTeam.name} ${g.homeScore} (${weekTitle}). Final score, play-by-play, win probability, team stats and community picks.`
-    : `${g.awayTeam.name} at ${g.homeTeam.name}, ${kickoff} ET${g.broadcast ? ` on ${g.broadcast}` : ""}. Live odds, prediction-market prices, free one-tap pick and live game center.`;
+      ? fitTitle([`${away} vs ${home} Live Score: ${g.awayScore}-${g.homeScore}`, " · Live Odds & Stats"])
+      : fitTitle([`${away} vs ${home} (${day}): Odds, Prediction`, " & TV Channel", market ? ` · ${market.team} ${market.cents}%` : null]);
+  const description = fitDescription(g.status === "FINAL"
+    ? `${g.awayTeam.name} ${g.awayScore}, ${g.homeTeam.name} ${g.homeScore} (${weekTitle}). Final score, scoring plays, win probability, box score and player stats.`
+    : `${g.awayTeam.name} at ${g.homeTeam.name}, ${kickoff} ET${g.broadcast ? ` on ${g.broadcast}` : ""}.${market ? ` Polymarket: ${market.team} ${market.cents}% to win.` : ""} Live odds, free one-tap pick and live game center.`);
   return {
     title,
     description,

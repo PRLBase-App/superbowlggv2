@@ -12,7 +12,8 @@ import { TeamFuturesCard } from "@/components/futures-markets";
 import { getMatchupTeams, matchupSlug } from "@/lib/matchups";
 import { cache } from "react";
 import { prisma } from "@sbgg/db";
-import { faqJsonLd, ordinal, teamSnapshot } from "@/lib/answers";
+import { asOfDate, faqJsonLd, ordinal, recordText, teamSnapshot } from "@/lib/answers";
+import { gamesBehind, sortStandings } from "@/lib/standings";
 
 const loadTeamPage = cache(async (slug: string) => {
   const team = await getTeam(slug);
@@ -22,20 +23,43 @@ const loadTeamPage = cache(async (slug: string) => {
     ? await prisma.standing.findMany({ where: { seasonId, team: { division: team.division } }, include: { team: true } })
     : [];
   const games = [...team.homeGames, ...team.awayGames];
-  return { team, snapshot: teamSnapshot(team, divisionRows, games) };
+  // Market-implied playoff chance (Polymarket "make the postseason") for every division team, if fresh.
+  const playoff = divisionRows.length ? await prisma.futuresMarket.findMany({
+    where: { kind: "POSTSEASON", active: true, teamId: { in: divisionRows.map((row) => row.teamId) }, observedAt: { gt: new Date(Date.now() - 2 * 86_400_000) } },
+    select: { teamId: true, yesPrice: true },
+  }) : [];
+  const playoffPct = new Map(playoff.filter((row) => row.teamId).map((row) => [row.teamId!, Math.round(row.yesPrice * 100)]));
+  return { team, snapshot: teamSnapshot(team, divisionRows, games), divisionRows: sortStandings(divisionRows), playoffPct, asOf: team.standings[0]?.lastUpdated ?? null };
 });
+
+/** Fit a search title into ~62 characters by dropping the least important parts first. */
+function fitTitle(parts: string[], max = 62): string {
+  const kept = [...parts];
+  while (kept.join("").length > max && kept.length > 1) kept.pop();
+  return kept.join("");
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await loadTeamPage(slug);
   if (!data) return { title: "Team not found" };
-  const { team, snapshot } = data;
+  const { team, snapshot, playoffPct, asOf } = data;
   const year = currentNflSeasonYear();
   const place = snapshot.divisionRank && snapshot.division ? `, ${ordinal(snapshot.divisionRank)} in ${snapshot.division}` : "";
+  const odds = playoffPct.get(team.id);
+  const short = team.name.split(" ").at(-1) ?? team.name;
+  // Keyword first ("<Team> standings" matches both "cowboys standings" and "dallas cowboys standings"),
+  // then the live answer: record, place and the market's playoff chance, which no standings widget shows.
+  const title = snapshot.record
+    ? fitTitle([`${short} Standings ${year}: ${snapshot.record}`, place, odds != null ? ` · ${odds}% Playoff Odds` : ""])
+    : `${team.name} Standings, Schedule & Stats ${year}`;
+  const gb = snapshot.gamesBack && snapshot.divisionRank && snapshot.divisionRank > 1 && snapshot.leaderName ? `, ${snapshot.gamesBack} GB of the ${snapshot.leaderName.split(" ").at(-1)}` : "";
+  const description = snapshot.record
+    ? `${team.name}: ${snapshot.record}${place}${gb}${asOf ? ` (updated ${asOfDate(asOf)})` : ""}. Full ${snapshot.division ?? "division"} table${odds != null ? `, ${odds}% playoff odds` : ", playoff race"}, next game & free picks.`
+    : `${team.name} ${year} standings, schedule, scores and team stats, updated after every game.`;
   return {
-    // Keyword first ("<Team> standings"), then the live answer people search for: record and place.
-    title: snapshot.record ? `${team.name} Standings ${year}: ${snapshot.record}${place}` : `${team.name} Standings, Schedule & Stats ${year}`,
-    description: `${team.name} ${year} record${snapshot.record ? ` ${snapshot.record}` : ""}${place ? ` (${place.slice(2)})` : ""}. Live standings, schedule, scores${snapshot.nextGame ? ", next game" : ""} and team stats, updated after every game.`,
+    title,
+    description: description.length > 160 ? `${description.slice(0, 157).replace(/[ ,.;:]+\S*$/, "")}…` : description,
     alternates: { canonical: `/nfl/teams/${team.slug}` },
   };
 }
@@ -46,7 +70,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const data = await loadTeamPage(slug);
   if (!data) notFound();
-  const { team, snapshot } = data;
+  const { team, snapshot, divisionRows, playoffPct } = data;
   const allTeams = await getMatchupTeams();
   const upcomingOpponents = [...team.homeGames, ...team.awayGames].filter((g) => g.status === "SCHEDULED").sort((x, y) => x.scheduledAt.getTime() - y.scheduledAt.getTime()).map((g) => (g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId));
   const rivals = [...new Map([...allTeams.filter((t) => t.id !== team.id && t.division && t.division === team.division), ...upcomingOpponents.slice(0, 3).map((id) => allTeams.find((t) => t.id === id)).filter((t): t is NonNullable<typeof t> => Boolean(t))].map((t) => [t.id, t])).values()];
@@ -73,7 +97,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Teams", href: "/nfl/teams" }, { label: team.name }]} />
       <SeoHubShell
         title={team.name}
-        description={`${currentNflSeasonYear()} NFL season · ${team.division ?? team.conference ?? "NFL"}${standing ? ` · Record ${standing.wins}-${standing.losses}${standing.ties ? `-${standing.ties}` : ""}` : " · Record unavailable"}`}
+        description={`${currentNflSeasonYear()} NFL season · ${team.division ?? team.conference ?? "NFL"}${standing ? ` · Record\u00a0${standing.wins}\u2011${standing.losses}${standing.ties ? `\u2011${standing.ties}` : ""}` : " · Record unavailable"}`}
         links={[
           { href: `/nfl/teams/${team.slug}/schedule`, label: `${currentNflSeasonYear()} schedule` },
           { href: `/nfl/teams/${team.slug}/roster`, label: "Roster" },
@@ -82,14 +106,43 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           { href: `/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`, label: `${team.conference ?? "NFL"} standings` },
         ]}
       >
-        <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}{snapshot.nextGame ? <> <Link href={`/predict`} className="font-semibold text-brand-primary hover:underline">Pick this game free</Link>.</> : null}</p>
+        {divisionRows.length ? (
+          <section className="card mb-6 !p-4" aria-labelledby="division-standings">
+            <h2 id="division-standings" className="font-display text-xl font-semibold text-brand-text">{team.division} standings</h2>
+            <p className="mt-1 text-sm leading-6 text-brand-muted" data-answer>{snapshot.answer.split(/(?<=\.)\s/)[0]}</p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-xs uppercase tracking-wide text-brand-muted"><th className="py-2 pr-2 font-semibold">Team</th><th className="py-2 pr-2 text-right font-semibold">W-L</th><th className="py-2 pr-2 text-right font-semibold">GB</th><th className="hidden py-2 pr-2 text-right font-semibold sm:table-cell">PF</th><th className="hidden py-2 pr-2 text-right font-semibold sm:table-cell">PA</th><th className="py-2 text-right font-semibold">Playoffs</th></tr></thead>
+                <tbody className="divide-y divide-brand-border">
+                  {divisionRows.map((row) => {
+                    const leader = divisionRows[0]!;
+                    const gb = gamesBehind(row.wins, row.losses, row.ties, leader.wins, leader.losses, leader.ties);
+                    const own = row.teamId === team.id;
+                    const odds = playoffPct.get(row.teamId);
+                    return (
+                      <tr key={row.teamId} className={own ? "bg-brand-primary/5 font-semibold" : ""}>
+                        <td className="py-2 pr-2"><Link href={`/nfl/teams/${row.team.slug}`} className="flex items-center gap-2 hover:text-brand-primary"><TeamBadge abbr={row.team.abbreviation} color={row.team.primaryColor} logoUrl={row.team.logoUrl} size="sm" /><span className="truncate">{row.team.name.split(" ").at(-1)}</span></Link></td>
+                        <td className="scoreboard-num py-2 pr-2 text-right">{recordText(row)}</td>
+                        <td className="scoreboard-num py-2 pr-2 text-right">{gb ? gb : "—"}</td>
+                        <td className="scoreboard-num hidden py-2 pr-2 text-right sm:table-cell">{row.pointsFor}</td>
+                        <td className="scoreboard-num hidden py-2 pr-2 text-right sm:table-cell">{row.pointsAgainst}</td>
+                        <td className="scoreboard-num py-2 text-right">{odds != null ? `${odds}%` : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-[11px] text-brand-muted">Playoff chances are market-implied from Polymarket prices. <Link href={`/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`} className="underline">Full {team.conference ?? "NFL"} standings</Link></p>
+          </section>
+        ) : <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}</p>}
         <NextGameCta teamId={team.id} sticky />
         <TeamFuturesCard teamId={team.id} teamName={team.name} />
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <section id="team-stats" className="card mb-6 scroll-mt-20 space-y-2">
-              <h2 className="font-display text-xl font-semibold">{team.name} standings</h2>
-              {standing ? <><p>Regular-season record: <strong data-team-record>{standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""}</strong> · Points scored: {standing.pointsFor} · Points allowed: {standing.pointsAgainst}</p><p className="text-xs text-brand-muted">Standings last synced {standing.lastUpdated.toLocaleString("en-US", { timeZone: "UTC" })} UTC. <Link href="/data-methodology" className="underline">Data methodology</Link></p></> : <p>Current-season standings are not available yet.</p>}
+              <h2 className="font-display text-xl font-semibold">{team.name} record &amp; points</h2>
+              {standing ? <><p>Regular-season record: <strong data-team-record>{standing.wins}-{standing.losses}{standing.ties ? `-${standing.ties}` : ""}</strong> · Points scored: {standing.pointsFor} · Points allowed: {standing.pointsAgainst}</p><p className="text-xs text-brand-muted">Standings last updated {standing.lastUpdated.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET. <Link href="/data-methodology" className="underline">Data methodology</Link></p></> : <p>Current-season standings are not available yet.</p>}
             </section>
             <h2 className="font-display mb-3 text-xl font-semibold">{currentNflSeasonYear()} schedule and results</h2>
             {games.length === 0 ? (

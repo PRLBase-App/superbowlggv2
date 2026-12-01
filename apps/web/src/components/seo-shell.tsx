@@ -3,14 +3,15 @@ import Link from "next/link";
 /** Shared layout for SEO content hubs. */
 export function SeoHubShell({ title, description, children, links }: { title: string; description: string; children: React.ReactNode; links?: { href: string; label: string }[] }) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <header className="card yardlines relative overflow-hidden">
-        <h1 className="font-display text-3xl font-bold text-brand-text">{title}</h1>
-        <p className="mt-2 max-w-2xl text-brand-muted">{description}</p>
+        <h1 className="font-display text-2xl font-bold text-brand-text sm:text-3xl">{title}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-brand-muted sm:text-base">{description}</p>
         {links?.length ? (
-          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Section navigation">
+          // One swipeable row on phones so the page's answer and calls to action stay above the fold.
+          <nav className="scrollbar-subtle -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" aria-label="Section navigation">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="tab bg-brand-surface2 ring-1 ring-brand-border hover:border-brand-primary/60">
+              <Link key={l.href} href={l.href} className="tab shrink-0 whitespace-nowrap bg-brand-surface2 ring-1 ring-brand-border hover:border-brand-primary/60">
                 {l.label}
               </Link>
             ))}

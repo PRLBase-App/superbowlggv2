@@ -22,7 +22,7 @@ export default async function MarketplacePage() {
 
   return (
     <div className="space-y-8">
-      <SectionTitle sub="Admin- and partner-curated rewards for virtual coins">
+      <SectionTitle as="h1" sub="Admin- and partner-curated rewards for virtual coins">
         <span className="text-brand-text">Rewards Store</span>
       </SectionTitle>
       <div className="card border-brand-primary/20 bg-brand-primary/5 text-sm leading-6 text-brand-muted">

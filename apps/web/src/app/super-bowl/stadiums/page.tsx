@@ -4,8 +4,8 @@ import { Card } from "@/components/ui";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 
 export const metadata: Metadata = {
-  title: "Super Bowl Stadiums",
-  description: "Every stadium that has hosted the Super Bowl.",
+  title: "Super Bowl Stadiums: Every Host Venue, Past and Future",
+  description: "Every stadium that has hosted the Super Bowl, how many times, the games played there and the confirmed future host venues.",
 };
 
 export const revalidate = 3600;

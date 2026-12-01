@@ -17,7 +17,7 @@ export async function LeaderboardBoard({ period }: { period: LeaderboardPeriod }
 
   return (
     <div className="space-y-6">
-      <SectionTitle sub={`${selected.label} rankings from genuinely settled predictions`}>
+      <SectionTitle as="h1" sub={`${selected.label} rankings from genuinely settled predictions`}>
         <span className="text-brand-text">NFL Prediction Leaderboard</span>
       </SectionTitle>
 

@@ -11,6 +11,7 @@ import { CryptoTradingStrip, GameOddsCard } from "@/components/game-odds-card";
 import { getSlateGames } from "@/lib/prediction-data";
 import { sideMarketsFor } from "@/lib/ticker";
 import { prisma } from "@sbgg/db";
+import { easternDay, fitDescription, fitTitle } from "@/lib/seo-titles";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
 async function latestFinalWeek() {
@@ -23,9 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
+  if (historical) return { title: `${label} Scores — Final Results`, description: `Final scores from the archived ${season?.year} NFL provider dataset.` };
+  const latest = await latestFinalWeek();
+  const recent = latest ? await getGames({ status: "FINAL", limit: 3, order: "desc", seasonType: latest.seasonType }) : [];
+  const line = recent.map((g) => (g.homeScore >= g.awayScore ? `${g.homeTeam.shortName} ${g.homeScore}-${g.awayScore} ${g.awayTeam.shortName}` : `${g.awayTeam.shortName} ${g.awayScore}-${g.homeScore} ${g.homeTeam.shortName}`)).join(", ");
   return {
-    title: historical ? `${label} Scores — Final Results` : `NFL Scores Today: Live Scores & Week ${(await latestFinalWeek())?.week ?? ""} Results (${season?.year ?? ""})`.replace("Week  Results", "Final Results"),
-    description: historical ? `Final scores from the archived ${season?.year} NFL provider dataset.` : "Live NFL scores and every final from the latest week, newest first, plus kickoff times in ET for the games coming up next.",
+    // Dated title: "today" queries reward visible freshness. Revalidates every 30 seconds.
+    title: fitTitle([`NFL Scores Today (${easternDay()}): Live Scores`, latest ? ` & Week ${latest.week} Results` : null]),
+    description: fitDescription(`Live NFL scores, every final and next kickoffs with odds.${line ? ` Latest: ${line}.` : ""} Updated every 30 seconds.`),
   };
 }
 

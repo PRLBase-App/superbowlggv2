@@ -5,8 +5,8 @@ import { TeamBadge } from "@/components/ui";
 import { getTeams } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "NFL Teams — Every Team Page",
-  description: "All 32 NFL teams with schedules, stats, predictions and odds.",
+  title: "NFL Teams: All 32 Teams, Records & Division Standings",
+  description: "All 32 NFL teams by division with current records, standings, schedules, rosters, playoff odds and the next game for every team.",
 };
 
 export const revalidate = 3600;

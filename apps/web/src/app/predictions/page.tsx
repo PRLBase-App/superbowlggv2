@@ -23,7 +23,7 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3">
-        <SectionTitle sub="Community picks, settled automatically">Predictions</SectionTitle>
+        <SectionTitle as="h1" sub="Community picks, settled automatically">NFL Predictions</SectionTitle>
         <Link href="/predict" className="btn-primary min-h-11">Make a pick</Link>
       </div>
 

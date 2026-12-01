@@ -18,11 +18,11 @@ export function Badge({ children, tone = "slate", className = "" }: { children: 
   return <span className={`badge ${tones[tone] ?? tones.slate} ${className}`}>{children}</span>;
 }
 
-export function SectionTitle({ children, sub }: { children: ReactNode; sub?: string }) {
+export function SectionTitle({ children, sub, as: Heading = "h2" }: { children: ReactNode; sub?: string; as?: "h1" | "h2" }) {
   return (
     <div className="mb-4 flex items-end justify-between">
       <div>
-        <h2 className="font-display text-xl font-semibold text-brand-text sm:text-2xl">{children}</h2>
+        <Heading className="font-display text-xl font-semibold text-brand-text sm:text-2xl">{children}</Heading>
         {sub ? <p className="mt-1 text-sm text-brand-muted">{sub}</p> : null}
       </div>
     </div>

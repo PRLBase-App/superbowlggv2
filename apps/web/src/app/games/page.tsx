@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getGames, getSeason } from "@/lib/data";
+import { fitTitle } from "@/lib/seo-titles";
 import { EmptyState } from "@/components/ui";
 import { GamesList } from "@/components/games-list";
 import type { GameStatus } from "@sbgg/db";
 import { nflSeasonLabel } from "@/lib/season";
 import { getCurrentSlateWeek, getPickBoardGames } from "@/lib/prediction-data";
 
-export const metadata: Metadata = {
-  title: "NFL Games, Odds & Schedule",
-  description: "Browse every NFL game: schedule, live scores, odds and community predictions.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const week = await getCurrentSlateWeek();
+  const label = week ? (week.seasonType === "POST" ? "Playoffs" : `Week ${week.week}`) : null;
+  return {
+    title: fitTitle([`NFL Games This Week${label ? ` (${label})` : ""}: Schedule, Odds & TV Channels`]),
+    description: "Every NFL game this week: kickoff times (ET), TV channels, live scores, odds, prediction-market prices and a free one-tap pick for each matchup.",
+  };
+}
 
 export const revalidate = 60;
 

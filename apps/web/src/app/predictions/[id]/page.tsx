@@ -26,6 +26,7 @@ export default async function PredictionPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="font-display text-2xl font-semibold text-brand-text">{p.game.awayTeam.name} at {p.game.homeTeam.name} pick by {p.user.profile?.displayName ?? p.user.name ?? "a predictor"}</h1>
       <Card>
         <div className="flex items-center justify-between">
           <Link href={`/users/${p.user.profile?.username ?? "me"}`} className="flex items-center gap-2">

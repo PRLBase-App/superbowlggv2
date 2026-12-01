@@ -14,7 +14,6 @@ const publicPages: { path: string; frequency: SitemapEntry["changefreq"]; priori
   { path: "/leaderboard/monthly", frequency: "daily", priority: 0.7 },
   { path: "/leaderboard/season", frequency: "daily", priority: 0.7 },
   { path: "/marketplace", frequency: "daily", priority: 0.5 },
-  { path: "/achievements", frequency: "monthly", priority: 0.4 },
   { path: "/how-it-works", frequency: "monthly", priority: 0.4 },
   { path: "/blog", frequency: "daily", priority: 0.9 },
   { path: "/nfl", frequency: "hourly", priority: 0.9 },

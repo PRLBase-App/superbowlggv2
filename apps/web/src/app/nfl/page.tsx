@@ -7,7 +7,7 @@ import { kickoffDisplay } from "@sbgg/core";
 import { currentNflSeasonYear, nflSeasonLabel } from "@/lib/season";
 
 export const metadata: Metadata = {
-  title: "NFL — Schedule, Scores, Standings, Odds & Predictions",
+  title: "NFL Today: Schedule, Scores, Standings & Odds This Week",
   description: "Complete NFL hub: schedule, scores, standings, odds, predictions, team pages, player stats and injury reports.",
 };
 
