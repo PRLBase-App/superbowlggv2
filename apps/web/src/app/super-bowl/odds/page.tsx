@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
 import { SuperBowlFavorites } from "@/components/futures-markets";
+import { RegionPartnerOffers } from "@/components/trade-actions";
 import { faqJsonLd } from "@/lib/answers";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 import { prisma } from "@sbgg/db";
@@ -61,6 +62,7 @@ export default async function SuperBowlOddsPage() {
         ]}
       >
         <SuperBowlFavorites limit={16} />
+        <RegionPartnerOffers placement="super_bowl_odds" heading="Play Super Bowl LXI odds & picks" max={6} />
 
         <Card>
           <p className="text-xs uppercase tracking-wide text-brand-muted">Super Bowl LXI · {upcoming.year}</p>

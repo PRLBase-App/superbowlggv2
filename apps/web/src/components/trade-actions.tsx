@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bitcoin, Trophy } from "lucide-react";
+import { Bitcoin, ExternalLink, Trophy } from "lucide-react";
 import { trackEvent } from "@/lib/pick-store";
+import { buildAffiliateGoHref } from "@/lib/affiliate-offers";
+import { UsPartnerOffers, useVisitorAffiliateOffers } from "@/components/us-partner-offers";
 
 type Region = "unknown" | "eligible" | "blocked";
 const KEY = "sbgg.tradeRegion";
@@ -36,9 +38,10 @@ export function useTradeRegion(): Region {
   return region;
 }
 
-/** Trade + fund buttons where in-app trading is available; free pick + join everywhere else. */
+/** Trade + fund buttons where in-app trading is available; geo-matched US partner or free pick everywhere else. */
 export function TradeActions({ gameId, live = false, hasMarket }: { gameId: string; live?: boolean; hasMarket: boolean }) {
   const region = useTradeRegion();
+  const { offers } = useVisitorAffiliateOffers();
   if (region === "eligible" && hasMarket) {
     return (
       <div className="grid grid-cols-2 gap-2">
@@ -47,17 +50,32 @@ export function TradeActions({ gameId, live = false, hasMarket }: { gameId: stri
       </div>
     );
   }
+  const topOffer = region === "blocked" ? offers[0] : undefined;
   return (
     <div className="grid grid-cols-2 gap-2">
       <Link href={`/games/${gameId}#make-pick`} onClick={() => trackEvent("cta_free_pick", { gameId, region })} className="btn-primary inline-flex min-h-11 items-center justify-center text-sm">Pick free</Link>
-      <Link href="/auth/sign-up?next=%2Fpredict" onClick={() => trackEvent("cta_join", { gameId, region })} className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Trophy className="h-4 w-4" />Win prizes</Link>
+      {topOffer ? (
+        <a
+          href={buildAffiliateGoHref(topOffer.slug, { placement: "game_card", gameId })}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          onClick={() => trackEvent("cta_affiliate", { offerSlug: topOffer.slug, partner: topOffer.partner.slug, placement: "game_card", gameId })}
+          className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 truncate px-2 text-sm"
+        >
+          <span className="truncate">{topOffer.partner.name}</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </a>
+      ) : (
+        <Link href="/auth/sign-up?next=%2Fpredict" onClick={() => trackEvent("cta_join", { gameId, region })} className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Trophy className="h-4 w-4" />Win prizes</Link>
+      )}
     </div>
   );
 }
 
-/** Page-level intro: crypto trading where allowed, free pick'em contest everywhere else. */
+/** Page-level intro: crypto trading where allowed, US partner offers + free pick'em elsewhere. */
 export function RegionStrip() {
   const region = useTradeRegion();
+  const { offers } = useVisitorAffiliateOffers();
   if (region === "eligible") {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -66,6 +84,32 @@ export function RegionStrip() {
           <p className="text-sm text-brand-muted">Sign in with email or Google, get a free wallet and fund it with USDC, USDT, ETH, SOL or BTC. Polymarket prices update live. 21+.</p>
         </div>
         <Link href="/funds" onClick={() => trackEvent("cta_open_account", { from: "strip" })} className="btn-primary inline-flex min-h-11 shrink-0 items-center justify-center px-4 text-sm">Open account in 1 minute</Link>
+      </div>
+    );
+  }
+  if (region === "blocked" && offers.length > 0) {
+    return (
+      <div className="flex flex-col gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/5 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <p className="font-semibold text-brand-text">Play NFL picks &amp; odds with our US partners — or play free Pick&apos;em</p>
+          <p className="text-sm text-brand-muted">Compare eligible US sportsbooks, pick&apos;em apps and prediction markets available in your state (21+ where applicable · Sponsored).</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {offers.slice(0, 3).map((offer) => (
+            <a
+              key={offer.id}
+              href={buildAffiliateGoHref(offer.slug, { placement: "region_strip" })}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              onClick={() => trackEvent("cta_affiliate", { offerSlug: offer.slug, partner: offer.partner.slug, placement: "region_strip" })}
+              className="btn-primary inline-flex min-h-11 items-center gap-1.5 px-3.5 text-sm"
+            >
+              <span>{offer.partner.name}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ))}
+          <Link href="/predict" onClick={() => trackEvent("cta_free_pick", { from: "strip", region })} className="btn-secondary inline-flex min-h-11 items-center px-3.5 text-sm">Free Pick&apos;em</Link>
+        </div>
       </div>
     );
   }
@@ -78,6 +122,13 @@ export function RegionStrip() {
       <Link href="/auth/sign-up?next=%2Fpredict" onClick={() => trackEvent("cta_join", { from: "strip", region })} className="btn-primary inline-flex min-h-11 shrink-0 items-center justify-center px-4 text-sm">Join free & make picks</Link>
     </div>
   );
+}
+
+/** Region-aware partner showcase: renders multi-provider US affiliate cards only when Polymarket in-app trading is blocked. */
+export function RegionPartnerOffers({ placement, gameId, heading, max }: { placement: string; gameId?: string; heading?: string; max?: number }) {
+  const region = useTradeRegion();
+  if (region !== "blocked") return null;
+  return <UsPartnerOffers placement={placement} gameId={gameId} heading={heading} max={max} polymarketEligible={false} />;
 }
 
 /** "Trade" where in-app trading is offered, otherwise a neutral label for the market price link. */

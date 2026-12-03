@@ -15,6 +15,13 @@ import {
   shuffleDigits,
   SUPER_BOWL_PARTY_PROPS,
 } from "@/lib/super-bowl-tools";
+import {
+  buildAffiliateGoHref,
+  filterOffersForVisitor,
+  US_AFFILIATE_PRESETS,
+  type AffiliateOfferRecord,
+} from "@/lib/affiliate-offers";
+import { parseGeoRestrictions } from "@sbgg/affiliate";
 
 describe("NFL odds & prediction-market math", () => {
   it("converts between American, decimal, fractional and prediction-market cents", () => {
@@ -105,6 +112,59 @@ describe("Super Bowl Squares & Prop Sheet helpers", () => {
     expect(ids.size).toBe(20);
     for (const item of SUPER_BOWL_PARTY_PROPS) {
       expect(item.options.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});
+
+describe("US affiliate geo-filtering and presets", () => {
+  const sampleOffers: AffiliateOfferRecord[] = [
+    {
+      id: "1",
+      slug: "underdog-nfl",
+      title: "Play NFL Pick'em",
+      description: "Legal in CA and TX",
+      promoCode: "SBGG",
+      category: "SPORTSBOOK",
+      minimumAge: 21,
+      geoRestrictions: JSON.stringify({ allowedCountries: ["US"], blockedRegions: ["US-CT", "US-NV"] }),
+      partner: { name: "Underdog Fantasy", slug: "underdog-fantasy", website: "https://underdogfantasy.com" },
+    },
+    {
+      id: "2",
+      slug: "seatgeek-nfl",
+      title: "NFL Tickets",
+      description: "All 50 US states",
+      promoCode: null,
+      category: "PARTNER_DEAL",
+      minimumAge: 18,
+      geoRestrictions: JSON.stringify({ allowedCountries: ["US"] }),
+      partner: { name: "SeatGeek", slug: "seatgeek", website: "https://seatgeek.com" },
+    },
+  ];
+
+  it("matches US visitors by country and excludes state-blocked offers", () => {
+    expect(filterOffersForVisitor(sampleOffers, { country: "US", region: "TX" }).map((o) => o.slug)).toEqual([
+      "underdog-nfl",
+      "seatgeek-nfl",
+    ]);
+    expect(filterOffersForVisitor(sampleOffers, { country: "US", region: "NV" }).map((o) => o.slug)).toEqual([
+      "seatgeek-nfl",
+    ]);
+    expect(filterOffersForVisitor(sampleOffers, { country: "DE", region: "BY" })).toEqual([]);
+    expect(filterOffersForVisitor(sampleOffers, { country: null, region: null })).toEqual([]);
+  });
+
+  it("builds safe attributed /go URLs and ships valid compliance presets", () => {
+    expect(buildAffiliateGoHref("underdog-nfl", { placement: "game_center", gameId: "g123" })).toBe(
+      "/go/underdog-nfl?p=game_center&utm_source=superbowl.gg&utm_medium=affiliate&utm_campaign=game_g123",
+    );
+    expect(US_AFFILIATE_PRESETS.length).toBeGreaterThanOrEqual(6);
+    for (const preset of US_AFFILIATE_PRESETS) {
+      expect(parseGeoRestrictions(JSON.stringify(preset.geoRestrictions))?.invalid).toBeUndefined();
+      if (preset.category === "SPORTSBOOK") {
+        expect(preset.minimumAge).toBeGreaterThanOrEqual(21);
+        expect(preset.geoRestrictions.allowedCountries).toContain("US");
+      }
     }
   });
 });

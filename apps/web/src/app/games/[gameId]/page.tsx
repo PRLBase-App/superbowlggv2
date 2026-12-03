@@ -15,6 +15,7 @@ import { gameWeekHref, gameWeekTitle } from "@/lib/season";
 import { observedStat } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
+import { RegionPartnerOffers } from "@/components/trade-actions";
 import { Breadcrumbs } from "@/components/seo-shell";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
@@ -174,7 +175,14 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
           <p className="text-sm"><Link href={`/nfl/matchups/${matchupSlug(game.awayTeam, game.homeTeam)}`} className="font-semibold text-brand-primary hover:underline">{game.awayTeam.shortName} vs {game.homeTeam.shortName}: head-to-head history since 1999 →</Link></p>
           {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
           {game.status !== "FINAL" ? <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
-          <div id="markets" className="scroll-mt-40"><ExternalMarkets gameId={game.id} /></div>
+          <div id="markets" className="scroll-mt-40 space-y-6">
+            <ExternalMarkets gameId={game.id} />
+            <RegionPartnerOffers
+              placement="game_center"
+              gameId={game.id}
+              heading={`Play ${game.awayTeam.shortName} vs ${game.homeTeam.shortName} picks & odds`}
+            />
+          </div>
           {/* predictions tab */}
           <section>
             <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>

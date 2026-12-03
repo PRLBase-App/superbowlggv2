@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { faqJsonLd } from "@/lib/answers";
 import { SuperBowlFavorites } from "@/components/futures-markets";
+import { RegionPartnerOffers } from "@/components/trade-actions";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
@@ -71,6 +72,7 @@ export default async function SuperBowlHubPage() {
       >
         <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Play free NFL Pick&apos;em on the road to {name}</Link>.</p>
         <SuperBowlFavorites />
+        <RegionPartnerOffers placement="super_bowl_hub" heading="Super Bowl LXI partners available in your region" max={4} />
         <section className="grid gap-4 md:grid-cols-3" aria-label="Free Super Bowl LXI tools">
           <Link href="/super-bowl/squares" className="card card-hover block">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-primary">Free Party Tool</p>

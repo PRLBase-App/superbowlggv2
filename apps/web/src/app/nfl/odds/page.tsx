@@ -5,7 +5,7 @@ import { OddsCell, TeamBadge, EmptyState } from "@/components/ui";
 import { getGames } from "@/lib/data";
 import { sideMarketsFor } from "@/lib/ticker";
 import { CryptoTradingStrip } from "@/components/game-odds-card";
-import { TradeActions } from "@/components/trade-actions";
+import { RegionPartnerOffers, TradeActions } from "@/components/trade-actions";
 import { prisma } from "@sbgg/db";
 
 export const metadata: Metadata = {
@@ -53,6 +53,7 @@ export default async function NflOddsPage() {
           <>
             <p className="mb-4 text-sm text-brand-muted">Compare these lines with <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community NFL predictions</Link> and see which contenders moved in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">power rankings</Link>.</p>
           <div className="mb-4"><CryptoTradingStrip /></div>
+          <div className="mb-6"><RegionPartnerOffers placement="nfl_odds" heading="Available NFL prediction & pick'em partners" max={6} /></div>
           <div className="space-y-4">
             {games.map((game) => {
               const gameMarkets = marketsByGame.get(game.id) ?? [];

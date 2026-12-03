@@ -9,6 +9,7 @@ import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 import { ExternalMarkets } from "@/components/external-markets";
 import { NextGameCta } from "@/components/next-game-cta";
 import { TeamFuturesCard } from "@/components/futures-markets";
+import { RegionPartnerOffers } from "@/components/trade-actions";
 import { getMatchupTeams, matchupSlug } from "@/lib/matchups";
 import { cache } from "react";
 import { prisma } from "@sbgg/db";
@@ -140,6 +141,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         ) : <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}</p>}
         <NextGameCta teamId={team.id} sticky />
         <TeamFuturesCard teamId={team.id} teamName={team.name} />
+        <div className="mb-6"><RegionPartnerOffers placement="team_page" heading={`Play ${team.shortName} picks & odds`} max={2} /></div>
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <section id="team-stats" className="card mb-6 scroll-mt-20 space-y-2">
