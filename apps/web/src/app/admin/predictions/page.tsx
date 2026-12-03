@@ -2,38 +2,55 @@ import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { Badge } from "@/components/ui";
 import { AdminTableActions } from "@/components/admin-table-actions";
+import { AdminPageHeader, AdminStatCard, AdminTableWrap } from "@/components/admin-ui";
 
 export const metadata: Metadata = { title: "Admin · Predictions" };
 
 export const revalidate = 15;
 
 export default async function AdminPredictionsPage() {
-  const preds = await prisma.prediction.findMany({
-    include: { user: { include: { profile: true } }, game: { include: { homeTeam: true, awayTeam: true } } },
-    orderBy: { publishedAt: "desc" },
-    take: 80,
-  });
+  const [preds, pendingCount, settledCount, voidedCount] = await Promise.all([
+    prisma.prediction.findMany({
+      include: { user: { include: { profile: true } }, game: { include: { homeTeam: true, awayTeam: true } } },
+      orderBy: { publishedAt: "desc" },
+      take: 80,
+    }),
+    prisma.prediction.count({ where: { status: { in: ["PENDING", "LOCKED"] } } }),
+    prisma.prediction.count({ where: { status: "SETTLED" } }),
+    prisma.prediction.count({ where: { status: "VOIDED" } }),
+  ]);
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-brand-text">Predictions</h1>
-      <div className="overflow-x-auto rounded-xl border border-brand-border">
-        <table className="w-full text-sm">
-          <thead className="bg-brand-surface">
+      <AdminPageHeader
+        eyebrow="Community Picks"
+        title="Predictions"
+        description="Inspect recent community picks, settlement statuses and void picks when provider data is invalid."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <AdminStatCard label="Pending / Locked" value={pendingCount} tone="primary" />
+        <AdminStatCard label="Settled" value={settledCount} tone="success" />
+        <AdminStatCard label="Voided" value={voidedCount} />
+      </div>
+
+      <AdminTableWrap label="Recent predictions">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead className="bg-brand-surface2">
             <tr>
-              <th className="table-head px-4 py-2.5">User</th>
-              <th className="table-head px-4 py-2.5">Pick</th>
-              <th className="table-head px-4 py-2.5">Status</th>
-              <th className="table-head px-4 py-2.5 text-right">Odds</th>
-              <th className="table-head px-4 py-2.5">Actions</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">User</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Pick</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Status</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-right">Odds</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-brand-border">
             {preds.map((p) => (
-              <tr key={p.id} className="hover:bg-brand-surface">
-                <td className="px-4 py-2.5 font-medium text-brand-text">@{p.user.profile?.username ?? p.user.email}</td>
+              <tr key={p.id} className="hover:bg-brand-surface2/60">
+                <td className="px-4 py-2.5 font-semibold text-brand-text">@{p.user.profile?.username ?? p.user.email}</td>
                 <td className="px-4 py-2.5 text-brand-muted">
-                  {p.game.awayTeam.abbreviation} @ {p.game.homeTeam.abbreviation} · {p.marketType}: {p.selection}
+                  <span className="font-medium text-brand-text">{p.game.awayTeam.abbreviation} @ {p.game.homeTeam.abbreviation}</span> · {p.marketType}: {p.selection}
                 </td>
                 <td className="px-4 py-2.5">
                   <Badge tone={p.status === "SETTLED" ? (p.result === "WIN" ? "green" : p.result === "LOSS" ? "red" : "slate") : p.status === "VOIDED" ? "slate" : "blue"}>
@@ -52,7 +69,7 @@ export default async function AdminPredictionsPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </AdminTableWrap>
     </div>
   );
 }

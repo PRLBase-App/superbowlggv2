@@ -1,12 +1,52 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, PlusCircle } from "lucide-react";
+import { ExternalLink, Pencil, PlusCircle } from "lucide-react";
 import { US_AFFILIATE_PRESETS, type UsAffiliatePreset } from "@/lib/affiliate-offers";
 
-export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean }) {
+export interface EditableAffiliateOffer {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  destinationUrl: string;
+  promoCode: string | null;
+  category: "SPORTSBOOK" | "PARTNER_DEAL" | "PROMO_CODE" | "DIGITAL_REWARD" | "MERCHANDISE";
+  minimumAge: number | null;
+  geoRestrictions: string | null;
+  status: string;
+  partner: {
+    name: string;
+    slug: string;
+    website: string | null;
+    clickIdParam: string | null;
+  };
+}
+
+function parseGeoLists(raw: string | null): { countries: string; blocked: string } {
+  if (!raw) return { countries: "US", blocked: "" };
+  try {
+    const parsed = JSON.parse(raw) as { allowedCountries?: string[]; blockedRegions?: string[] };
+    return {
+      countries: Array.isArray(parsed.allowedCountries) ? parsed.allowedCountries.join(", ") : "",
+      blocked: Array.isArray(parsed.blockedRegions) ? parsed.blockedRegions.join(", ") : "",
+    };
+  } catch {
+    return { countries: "", blocked: "" };
+  }
+}
+
+export function AdminAffiliateManager({
+  isSuperAdmin,
+  existingOffers = [],
+}: {
+  isSuperAdmin: boolean;
+  existingOffers?: EditableAffiliateOffer[];
+}) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+
   const partnerNameId = useId();
   const partnerSlugId = useId();
   const partnerWebsiteId = useId();
@@ -21,7 +61,10 @@ export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean 
   const countriesId = useId();
   const blockedId = useId();
 
+  const [presetFilter, setPresetFilter] = useState<"all" | "legal" | "crypto">("legal");
   const [selectedPreset, setSelectedPreset] = useState<UsAffiliatePreset | null>(null);
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
+
   const [partnerName, setPartnerName] = useState("");
   const [partnerSlug, setPartnerSlug] = useState("");
   const [partnerWebsite, setPartnerWebsite] = useState("");
@@ -40,8 +83,15 @@ export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean 
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const visiblePresets = useMemo(() => {
+    if (presetFilter === "all") return US_AFFILIATE_PRESETS;
+    if (presetFilter === "crypto") return US_AFFILIATE_PRESETS.filter((p) => p.id.includes("crypto"));
+    return US_AFFILIATE_PRESETS.filter((p) => !p.id.includes("crypto"));
+  }, [presetFilter]);
+
   function loadPreset(preset: UsAffiliatePreset) {
     setSelectedPreset(preset);
+    setEditingSlug(null);
     setPartnerName(preset.partnerName);
     setPartnerSlug(preset.partnerSlug);
     setPartnerWebsite(preset.partnerWebsite);
@@ -53,8 +103,31 @@ export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean 
     setMinimumAge(String(preset.minimumAge));
     setAllowedCountries(preset.geoRestrictions.allowedCountries.join(", "));
     setBlockedRegions((preset.geoRestrictions.blockedRegions ?? []).join(", "));
-    setMessage(`Loaded ${preset.partnerName} preset — paste your real affiliate tracking URL below and save.`);
+    setMessage(`Loaded ${preset.partnerName} preset — paste your affiliate tracking URL below and save.`);
     setError(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function loadExisting(offer: EditableAffiliateOffer) {
+    const geo = parseGeoLists(offer.geoRestrictions);
+    setSelectedPreset(null);
+    setEditingSlug(offer.slug);
+    setPartnerName(offer.partner.name);
+    setPartnerSlug(offer.partner.slug);
+    setPartnerWebsite(offer.partner.website ?? "");
+    setClickIdParam(offer.partner.clickIdParam ?? "");
+    setOfferSlug(offer.slug);
+    setTitle(offer.title);
+    setDescription(offer.description ?? "");
+    setDestinationUrl(offer.destinationUrl);
+    setPromoCode(offer.promoCode ?? "");
+    setCategory(offer.category);
+    setMinimumAge(offer.minimumAge != null ? String(offer.minimumAge) : "");
+    setAllowedCountries(geo.countries);
+    setBlockedRegions(geo.blocked);
+    setMessage(`Editing /go/${offer.slug} — update fields and click Save.`);
+    setError(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   async function submit(e: React.FormEvent) {
@@ -95,9 +168,8 @@ export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean 
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; slug?: string; status?: string };
       if (!res.ok) throw new Error(body.error ?? "Save failed");
-      setMessage(`Saved /go/${body.slug} (${body.status}). Changes appear immediately for matching visitors.`);
-      setDestinationUrl("");
-      setPromoCode("");
+      setMessage(`Saved /go/${body.slug} (${body.status}). Live immediately for eligible visitors.`);
+      setEditingSlug(null);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save affiliate offer.");
@@ -108,56 +180,151 @@ export function AdminAffiliateManager({ isSuperAdmin }: { isSuperAdmin: boolean 
 
   return (
     <section className="space-y-5" aria-labelledby="us-presets-heading">
-      <div className="space-y-2">
-        <h2 id="us-presets-heading" className="font-display text-lg font-semibold text-brand-text">
-          Quick-add US Affiliate Partner (1-Click Presets)
-        </h2>
-        <p className="text-sm text-brand-muted">
-          Pick a provider below to pre-fill compliance rules and US state exclusions, register via the signup link to get your tracking URL, paste it into the form and activate. Active offers appear automatically on all NFL game pages, `/nfl/odds`, `/super-bowl/odds` and team pages for eligible US visitors.
-        </p>
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {US_AFFILIATE_PRESETS.map((preset) => (
-            <div
-              key={preset.id}
-              className={`card flex flex-col justify-between gap-2 !p-3.5 ${
-                selectedPreset?.id === preset.id ? "ring-2 ring-brand-primary" : ""
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold text-brand-text">{preset.partnerName}</p>
-                  <span className="rounded bg-brand-surface2 px-1.5 py-0.5 text-[11px] font-semibold text-brand-muted">
-                    {preset.minimumAge}+
-                  </span>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="us-presets-heading" className="font-display text-lg font-semibold text-brand-text">
+              Quick-add US Affiliate Partner
+            </h2>
+            <p className="text-sm text-brand-muted">
+              Choose a preset to pre-fill US state compliance &amp; 21+ rules, register via the portal link, paste your tracking URL and activate.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5" role="group" aria-label="Filter partner presets">
+            {[
+              { id: "legal", label: "US Legal" },
+              { id: "crypto", label: "Crypto Payout (Offshore)" },
+              { id: "all", label: "All (9)" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={presetFilter === tab.id}
+                onClick={() => setPresetFilter(tab.id as typeof presetFilter)}
+                className={`min-h-9 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  presetFilter === tab.id
+                    ? "bg-brand-primary text-brand-on-primary"
+                    : "border border-brand-border bg-brand-surface text-brand-muted hover:text-brand-text"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {visiblePresets.map((preset) => {
+            const configured = existingOffers.find((o) => o.slug === preset.offerSlug);
+            return (
+              <div
+                key={preset.id}
+                className={`card flex flex-col justify-between gap-2.5 !p-4 ${
+                  selectedPreset?.id === preset.id ? "ring-2 ring-brand-primary" : ""
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-brand-text">{preset.partnerName}</p>
+                    <div className="flex items-center gap-1.5">
+                      {configured ? (
+                        <span className="rounded-full bg-brand-success/15 px-2 py-0.5 text-[10px] font-bold uppercase text-brand-success">
+                          {configured.status}
+                        </span>
+                      ) : null}
+                      <span className="rounded-full bg-brand-surface2 px-2 py-0.5 text-[10px] font-bold text-brand-muted ring-1 ring-brand-border">
+                        {preset.minimumAge}+
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-brand-primary">{preset.payoutNote}</p>
+                  <p className="mt-1 text-xs text-brand-muted">{preset.networkNote}</p>
+                  <p className="mt-1 text-[11px] leading-4 text-brand-muted">{preset.complianceNote}</p>
                 </div>
-                <p className="mt-1 text-xs font-medium text-brand-primary">{preset.payoutNote}</p>
-                <p className="mt-1 text-xs text-brand-muted">{preset.networkNote}</p>
-                <p className="mt-1 text-[11px] text-brand-muted">{preset.complianceNote}</p>
+                <div className="flex items-center justify-between gap-2 border-t border-brand-border pt-2.5">
+                  {configured ? (
+                    <button
+                      type="button"
+                      onClick={() => loadExisting(configured)}
+                      className="btn-secondary min-h-9 inline-flex items-center gap-1 px-3 py-1 text-xs"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Edit live
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => loadPreset(preset)}
+                      className="btn-secondary min-h-9 inline-flex items-center gap-1 px-3 py-1 text-xs"
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Use preset
+                    </button>
+                  )}
+                  <a
+                    href={preset.signupUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
+                  >
+                    Register <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => loadPreset(preset)}
-                  className="btn-secondary min-h-10 inline-flex items-center gap-1 px-3 py-1.5 text-xs"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  Use preset
-                </button>
-                <a
-                  href={preset.signupUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline"
-                >
-                  Sign up <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      <form onSubmit={submit} className="card grid gap-4 sm:grid-cols-2" aria-label="Create or update US affiliate offer">
+      {existingOffers.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-brand-muted">
+          <span className="font-semibold text-brand-text">Quick-edit configured offers:</span>
+          {existingOffers.map((offer) => (
+            <button
+              key={offer.id}
+              type="button"
+              onClick={() => loadExisting(offer)}
+              className={`inline-flex min-h-8 items-center gap-1 rounded-lg border px-2.5 py-1 font-medium transition ${
+                editingSlug === offer.slug
+                  ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
+                  : "border-brand-border bg-brand-surface text-brand-text hover:border-brand-primary/50"
+              }`}
+            >
+              <Pencil className="h-3 w-3" aria-hidden="true" />
+              {offer.partner.name} (/go/{offer.slug})
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <form ref={formRef} onSubmit={submit} className="card grid gap-4 sm:grid-cols-2" aria-label="Create or update US affiliate offer">
+        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-b border-brand-border pb-3">
+          <h3 className="font-display text-base font-bold text-brand-text">
+            {editingSlug ? `Editing /go/${editingSlug}` : selectedPreset ? `Configure ${selectedPreset.partnerName}` : "Create or update affiliate offer"}
+          </h3>
+          {editingSlug || selectedPreset ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPreset(null);
+                setEditingSlug(null);
+                setPartnerName("");
+                setPartnerSlug("");
+                setOfferSlug("");
+                setTitle("");
+                setDescription("");
+                setDestinationUrl("");
+                setPromoCode("");
+                setMessage(null);
+                setError(null);
+              }}
+              className="text-xs font-semibold text-brand-muted hover:text-brand-text"
+            >
+              Reset form
+            </button>
+          ) : null}
+        </div>
+
         <div className="flex flex-col gap-1">
           <label htmlFor={partnerNameId} className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
             Partner name *

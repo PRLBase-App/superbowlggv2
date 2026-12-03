@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { RefreshCw } from "lucide-react";
 import { prisma } from "@sbgg/db";
 import { Badge, TeamBadge } from "@/components/ui";
 import { AdminTableActions } from "@/components/admin-table-actions";
+import { AdminPageHeader, AdminStatCard, AdminTableWrap } from "@/components/admin-ui";
 import { gameStatusLabel } from "@sbgg/core";
 import { gameWeekLabel } from "@/lib/season";
 
@@ -10,20 +13,35 @@ export const metadata: Metadata = { title: "Admin · Games" };
 export const revalidate = 15;
 
 export default async function AdminGamesPage() {
-  const [games, syncLogs] = await Promise.all([
+  const [games, syncLogs, liveCount, scheduledCount, finalCount] = await Promise.all([
     prisma.game.findMany({ include: { homeTeam: true, awayTeam: true }, orderBy: { scheduledAt: "desc" }, take: 80 }),
     prisma.integrationSyncLog.findMany({ orderBy: { startedAt: "desc" }, take: 40 }),
+    prisma.game.count({ where: { status: "LIVE" } }),
+    prisma.game.count({ where: { status: "SCHEDULED" } }),
+    prisma.game.count({ where: { status: "FINAL" } }),
   ]);
   const latestSync = [...new Map(syncLogs.map((log) => [log.jobType, log])).values()];
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-brand-text">Games</h1>
-      <section className="card space-y-4">
-        <div>
+      <AdminPageHeader
+        eyebrow="Sports Data & Worker"
+        title="Games & Sync"
+        description="Trigger provider synchronization jobs, monitor worker health and override game statuses."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <AdminStatCard label="Live Now" value={liveCount} tone={liveCount > 0 ? "danger" : "default"} />
+        <AdminStatCard label="Scheduled" value={scheduledCount} tone="primary" />
+        <AdminStatCard label="Finalized" value={finalCount} tone="success" />
+      </div>
+
+      <section className="card space-y-4 !p-5">
+        <div className="flex items-center gap-2">
+          <RefreshCw className="h-4 w-4 text-brand-primary" aria-hidden="true" />
           <h2 className="font-display text-lg font-semibold text-brand-text">Provider synchronization</h2>
-          <p className="text-sm text-brand-muted">Queue an idempotent worker job. The Railway worker claims requests and records the real provider result.</p>
         </div>
+        <p className="text-sm text-brand-muted">Queue an idempotent background worker job. The production worker claims pending requests and logs the live provider outcome.</p>
         <AdminTableActions actions={[
           { label: "Sync schedule", action: "sync.request", payload: { jobType: "SYNC_SCHEDULE" } },
           { label: "Sync teams", action: "sync.request", payload: { jobType: "SYNC_TEAMS" } },
@@ -36,34 +54,38 @@ export default async function AdminGamesPage() {
         ]} />
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {latestSync.map((log) => (
-            <div key={log.id} className="rounded-lg border border-brand-border bg-brand-surface2 p-3 text-xs">
-              <div className="flex items-center justify-between gap-2"><span className="font-medium text-brand-text">{log.jobType.replaceAll("_", " ")}</span><Badge tone={log.status === "SUCCESS" ? "green" : log.status === "FAILED" ? "red" : "gold"}>{log.status}</Badge></div>
-              <p className="mt-1 text-brand-muted">{log.itemsProcessed} items · {log.startedAt.toLocaleString()}</p>
+            <div key={log.id} className="rounded-xl border border-brand-border bg-brand-surface2 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate font-semibold text-brand-text">{log.jobType.replaceAll("_", " ")}</span>
+                <Badge tone={log.status === "SUCCESS" ? "green" : log.status === "FAILED" ? "red" : "gold"}>{log.status}</Badge>
+              </div>
+              <p className="mt-1 text-brand-muted">{log.itemsProcessed} items · {log.startedAt.toLocaleString("en-US")}</p>
               {log.error ? <p className="mt-1 line-clamp-2 text-brand-danger">{log.error}</p> : null}
             </div>
           ))}
         </div>
       </section>
-      <div className="overflow-x-auto rounded-xl border border-brand-border">
-        <table className="w-full text-sm">
-          <thead className="bg-brand-surface">
+
+      <AdminTableWrap label="NFL games">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead className="bg-brand-surface2">
             <tr>
-              <th className="table-head px-4 py-2.5">Matchup</th>
-              <th className="table-head px-4 py-2.5">Week</th>
-              <th className="table-head px-4 py-2.5">Status</th>
-              <th className="table-head px-4 py-2.5 text-right">Score</th>
-              <th className="table-head px-4 py-2.5">Actions</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Matchup</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Week</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Status</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-right">Score</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-brand-border">
             {games.map((g) => (
-              <tr key={g.id} className="hover:bg-brand-surface">
+              <tr key={g.id} className="hover:bg-brand-surface2/60">
                 <td className="px-4 py-2.5">
-                  <span className="flex items-center gap-2">
+                  <Link href={`/games/${g.id}`} className="flex items-center gap-2 hover:text-brand-primary">
                     <TeamBadge abbr={g.awayTeam.abbreviation} color={g.awayTeam.primaryColor} logoUrl={g.awayTeam.logoUrl} size="sm" />
                     <span className="text-brand-muted">@</span>
                     <TeamBadge abbr={g.homeTeam.abbreviation} color={g.homeTeam.primaryColor} logoUrl={g.homeTeam.logoUrl} size="sm" />
-                  </span>
+                  </Link>
                 </td>
                 <td className="px-4 py-2.5 text-brand-muted">{gameWeekLabel(g.seasonType, g.week)}</td>
                 <td className="px-4 py-2.5"><Badge tone={g.status === "LIVE" ? "red" : g.status === "FINAL" ? "slate" : "blue"}>{gameStatusLabel(g.status)}</Badge></td>
@@ -72,7 +94,7 @@ export default async function AdminGamesPage() {
                   <AdminTableActions
                     actions={[
                       ...(g.status !== "FINAL" ? [{ label: "Mark final", action: "game.setStatus", payload: { gameId: g.id, status: "FINAL" } }] : [{ label: "Reopen", action: "game.setStatus", payload: { gameId: g.id, status: "SCHEDULED" } }]),
-                      { label: "Cancel", action: "game.setStatus", payload: { gameId: g.id, status: "CANCELLED" } },
+                      { label: "Cancel", action: "game.setStatus", payload: { gameId: g.id, status: "CANCELLED" }, confirm: `Mark ${g.awayTeam.abbreviation} @ ${g.homeTeam.abbreviation} as CANCELLED?` },
                     ]}
                   />
                 </td>
@@ -80,7 +102,7 @@ export default async function AdminGamesPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </AdminTableWrap>
     </div>
   );
 }

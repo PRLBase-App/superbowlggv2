@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { Badge } from "@/components/ui";
+import { AdminPageHeader, AdminStatCard, AdminTableWrap } from "@/components/admin-ui";
 
 export const metadata: Metadata = { title: "Admin · Ads" };
 
@@ -12,30 +13,44 @@ export default async function AdminAdsPage() {
     prisma.adImpression.count(),
     prisma.adClick.count(),
   ]);
+  const ctr = impressions > 0 ? `${((clicks / impressions) * 100).toFixed(2)}%` : "—";
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-brand-text">Advertising</h1>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="card"><p className="text-xs uppercase tracking-wide text-brand-muted">Campaigns</p><p className="scoreboard-num mt-1 text-2xl font-bold text-brand-text">{campaigns.length}</p></div>
-        <div className="card"><p className="text-xs uppercase tracking-wide text-brand-muted">Impressions / Clicks</p><p className="scoreboard-num mt-1 text-2xl font-bold text-brand-text">{impressions} / {clicks}</p></div>
+      <AdminPageHeader
+        eyebrow="Monetization"
+        title="Advertising"
+        description="Direct sponsorship campaigns and ad placements across HOME, GAME_PAGE, PREDICTION_FEED, LEADERBOARD and MARKETPLACE."
+      />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <AdminStatCard label="Campaigns" value={campaigns.length} />
+        <AdminStatCard label="Impressions" value={impressions} tone="primary" />
+        <AdminStatCard label="Clicks (CTR)" value={clicks} sub={`CTR: ${ctr}`} tone="success" />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-brand-border">
-        <table className="w-full text-sm">
-          <thead className="bg-brand-surface"><tr><th className="table-head px-4 py-2.5">Campaign</th><th className="table-head px-4 py-2.5">Advertiser</th><th className="table-head px-4 py-2.5">Creatives</th><th className="table-head px-4 py-2.5">Status</th></tr></thead>
+      <AdminTableWrap label="Advertising campaigns">
+        <table className="w-full min-w-[500px] text-sm">
+          <thead className="bg-brand-surface2">
+            <tr>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Campaign</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Advertiser</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-right">Creatives</th>
+              <th scope="col" className="table-head px-4 py-2.5 text-left">Status</th>
+            </tr>
+          </thead>
           <tbody className="divide-y divide-brand-border">
-            {campaigns.map((c) => (
-              <tr key={c.id} className="hover:bg-brand-surface">
-                <td className="px-4 py-2.5 font-medium text-brand-text">{c.name}</td>
+            {campaigns.length ? campaigns.map((c) => (
+              <tr key={c.id} className="hover:bg-brand-surface2/60">
+                <td className="px-4 py-2.5 font-semibold text-brand-text">{c.name}</td>
                 <td className="px-4 py-2.5 text-brand-muted">{c.advertiser}</td>
-                <td className="px-4 py-2.5 text-brand-muted">{c.creatives.length}</td>
+                <td className="scoreboard-num px-4 py-2.5 text-right text-brand-muted">{c.creatives.length}</td>
                 <td className="px-4 py-2.5"><Badge tone={c.status === "ACTIVE" ? "green" : "slate"}>{c.status}</Badge></td>
               </tr>
-            ))}
+            )) : (
+              <tr><td colSpan={4} className="px-4 py-6 text-center text-brand-muted">No direct ad campaigns configured yet.</td></tr>
+            )}
           </tbody>
         </table>
-      </div>
-      <p className="text-sm text-brand-muted">Ad placements render from active campaigns on HOME, GAME_PAGE, PREDICTION_FEED, LEADERBOARD and MARKETPLACE.</p>
+      </AdminTableWrap>
     </div>
   );
 }

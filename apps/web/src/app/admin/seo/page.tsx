@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { Badge } from "@/components/ui";
+import { AdminPageHeader, AdminStatCard, AdminTableWrap } from "@/components/admin-ui";
 
 export const metadata: Metadata = { title: "Admin · SEO" };
 
@@ -25,38 +26,47 @@ export default async function AdminSeoPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-display text-2xl font-bold text-brand-text">SEO</h1>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[
-          { label: "Keywords in research DB", value: keywords.length },
-          { label: "Localized rankings (SEMrush)", value: ranking.length },
-          { label: "P0 (protect) / P1 (immediate)", value: `${p0.length} / ${p1.length}` },
-          { label: "Tracked pages", value: pages },
-          { label: "Open opportunities", value: opportunities.length },
-          { label: "Avg opportunity score", value: avgScore.toFixed(1) },
-        ].map((c) => (
-          <div key={c.label} className="card">
-            <p className="text-xs uppercase tracking-wide text-brand-muted">{c.label}</p>
-            <p className="scoreboard-num mt-1 text-2xl font-bold text-brand-text">{c.value}</p>
-          </div>
-        ))}
+      <AdminPageHeader
+        eyebrow="Organic Growth"
+        title="SEO Research & Rankings"
+        description="Tracked organic rankings, prioritized keyword opportunities and research run logs."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <AdminStatCard label="Keywords in Research DB" value={keywords.length} />
+        <AdminStatCard label="Localized Rankings" value={ranking.length} tone="success" />
+        <AdminStatCard label="P0 / P1 Priority" value={`${p0.length} / ${p1.length}`} tone="primary" />
+        <AdminStatCard label="Tracked Pages" value={pages} />
+        <AdminStatCard label="Open Opportunities" value={opportunities.length} tone="gold" />
+        <AdminStatCard label="Avg Opportunity Score" value={avgScore.toFixed(1)} />
       </div>
 
-      <section>
-        <h2 className="font-display mb-3 text-lg font-semibold">Current organic rankings</h2>
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-brand-text">Current organic rankings ({ranking.length})</h2>
         {ranking.length === 0 ? (
           <p className="text-sm text-brand-muted">No measured organic rankings have been imported yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-brand-border">
-            <table className="w-full text-sm">
-              <thead className="bg-brand-surface"><tr><th className="table-head px-4 py-2.5">Database</th><th className="table-head px-4 py-2.5">Keyword</th><th className="table-head px-4 py-2.5">Intent</th><th className="table-head px-4 py-2.5 text-right">Position</th><th className="table-head px-4 py-2.5 text-right">Volume</th><th className="table-head px-4 py-2.5 text-right">KD</th><th className="table-head px-4 py-2.5 text-right">Traffic</th><th className="table-head px-4 py-2.5">Ranking URL</th></tr></thead>
+          <AdminTableWrap label="Current organic rankings">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-brand-surface2">
+                <tr>
+                  <th scope="col" className="table-head px-4 py-2.5 text-left">DB</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-left">Keyword</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-left">Intent</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-right">Pos</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-right">Vol</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-right">KD</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-right">Traffic</th>
+                  <th scope="col" className="table-head px-4 py-2.5 text-left">Ranking URL</th>
+                </tr>
+              </thead>
               <tbody className="divide-y divide-brand-border">
                 {ranking.map((keyword) => {
                   const snapshot = keyword.snapshots[0];
                   return (
-                    <tr key={keyword.id} className="hover:bg-brand-surface">
+                    <tr key={keyword.id} className="hover:bg-brand-surface2/60">
                       <td className="px-4 py-2.5 uppercase text-brand-muted">{keyword.database}</td>
-                      <td className="px-4 py-2.5 font-medium text-brand-text">{keyword.keyword}</td>
+                      <td className="px-4 py-2.5 font-semibold text-brand-text">{keyword.keyword}</td>
                       <td className="px-4 py-2.5 text-brand-muted">{keyword.semrushIntents.join(", ") || "—"}</td>
                       <td className="scoreboard-num px-4 py-2.5 text-right">{keyword.currentPosition ?? "—"}</td>
                       <td className="scoreboard-num px-4 py-2.5 text-right">{keyword.searchVolume ?? "—"}</td>
@@ -68,19 +78,30 @@ export default async function AdminSeoPage() {
                 })}
               </tbody>
             </table>
-          </div>
+          </AdminTableWrap>
         )}
       </section>
 
-      <section>
-        <h2 className="font-display mb-3 text-lg font-semibold">Top opportunities</h2>
-        <div className="overflow-x-auto rounded-xl border border-brand-border">
-          <table className="w-full text-sm">
-            <thead className="bg-brand-surface"><tr><th className="table-head px-4 py-2.5">Keyword</th><th className="table-head px-4 py-2.5">Cluster</th><th className="table-head px-4 py-2.5">Intent</th><th className="table-head px-4 py-2.5 text-right">Vol</th><th className="table-head px-4 py-2.5 text-right">Diff</th><th className="table-head px-4 py-2.5 text-right">Score</th><th className="table-head px-4 py-2.5">Bucket</th><th className="table-head px-4 py-2.5">Target URL</th></tr></thead>
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-brand-text">Top opportunities ({opportunities.length})</h2>
+        <AdminTableWrap label="Top SEO keyword opportunities">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="bg-brand-surface2">
+              <tr>
+                <th scope="col" className="table-head px-4 py-2.5 text-left">Keyword</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-left">Cluster</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-left">Intent</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-right">Vol</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-right">Diff</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-right">Score</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-left">Bucket</th>
+                <th scope="col" className="table-head px-4 py-2.5 text-left">Target URL</th>
+              </tr>
+            </thead>
             <tbody className="divide-y divide-brand-border">
               {opportunities.slice(0, 40).map((o) => (
-                <tr key={o.id} className="hover:bg-brand-surface">
-                  <td className="px-4 py-2.5 font-medium text-brand-text">{o.keyword.keyword}</td>
+                <tr key={o.id} className="hover:bg-brand-surface2/60">
+                  <td className="px-4 py-2.5 font-semibold text-brand-text">{o.keyword.keyword}</td>
                   <td className="px-4 py-2.5 text-brand-muted">{o.keyword.cluster}</td>
                   <td className="px-4 py-2.5 text-brand-muted">{o.keyword.intent}</td>
                   <td className="scoreboard-num px-4 py-2.5 text-right">{o.keyword.searchVolume ?? "—"}</td>
@@ -92,19 +113,19 @@ export default async function AdminSeoPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </AdminTableWrap>
       </section>
 
-      <section>
-        <h2 className="font-display mb-3 text-lg font-semibold">Research runs</h2>
+      <section className="card space-y-3 !p-5">
+        <h2 className="font-display text-lg font-semibold text-brand-text">Research runs</h2>
         {runs.length === 0 ? (
           <p className="text-sm text-brand-muted">No research runs yet — run <code className="rounded bg-brand-surface2 px-1.5 py-0.5">pnpm seo:research</code>.</p>
         ) : (
-          <div className="space-y-1.5">
+          <div className="divide-y divide-brand-border">
             {runs.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-lg border border-brand-border bg-brand-surface px-3 py-2 text-sm">
-                <span className="text-brand-text">{r.runType}</span>
-                <span className="text-brand-muted">{r.status} · {r.keywordsFound} keywords · {r.unitsUsed} units · {r.startedAt.toLocaleString()}</span>
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm first:pt-0 last:pb-0">
+                <span className="font-semibold text-brand-text">{r.runType}</span>
+                <span className="text-xs text-brand-muted">{r.status} · {r.keywordsFound} keywords · {r.unitsUsed} units · {r.startedAt.toLocaleString("en-US")}</span>
               </div>
             ))}
           </div>
