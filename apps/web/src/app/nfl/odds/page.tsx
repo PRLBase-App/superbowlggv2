@@ -34,7 +34,16 @@ export default async function NflOddsPage() {
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Odds" }]} />
-      <SeoHubShell title="NFL Odds" description="Compare real provider moneylines, spreads, totals and available player props. Superbowl.gg never accepts wagers.">
+      <SeoHubShell
+        title="NFL Odds"
+        description="Compare real provider moneylines, spreads, totals and available player props. Superbowl.gg never accepts wagers."
+        links={[
+          { href: "/nfl/odds-calculator", label: "Odds & Vig Calculator" },
+          { href: "/super-bowl/odds", label: "Super Bowl LXI Odds" },
+          { href: "/nfl/playoffs", label: "Playoff Odds" },
+          { href: "/predict", label: "Free NFL Pick'em" },
+        ]}
+      >
         {markets.length === 0 ? (
           <>
             <EmptyState title="No provider odds available right now" body="Odds appear only after a configured provider returns a current market for an upcoming NFL game." />

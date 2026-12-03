@@ -5,6 +5,7 @@ import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 export const metadata: Metadata = {
   title: "Super Bowl MVPs — Complete List",
   description: "Every Super Bowl MVP from Bart Starr (I) to the present.",
+  alternates: { canonical: "/super-bowl/mvp" },
 };
 
 export const revalidate = 3600;

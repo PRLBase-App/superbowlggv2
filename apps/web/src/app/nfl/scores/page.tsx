@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
-  if (historical) return { title: `${label} Scores — Final Results`, description: `Final scores from the archived ${season?.year} NFL provider dataset.` };
+  if (historical) return { title: `${label} Scores — Final Results`, description: `Final scores from the archived ${season?.year} NFL provider dataset.`, alternates: { canonical: "/nfl/scores" } };
   const latest = await latestFinalWeek();
   const recent = latest ? await getGames({ status: "FINAL", limit: 3, order: "desc", seasonType: latest.seasonType }) : [];
   const line = recent.map((g) => (g.homeScore >= g.awayScore ? `${g.homeTeam.shortName} ${g.homeScore}-${g.awayScore} ${g.awayTeam.shortName}` : `${g.awayTeam.shortName} ${g.awayScore}-${g.homeScore} ${g.homeTeam.shortName}`)).join(", ");
@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // Dated title: "today" queries reward visible freshness. Revalidates every 30 seconds.
     title: fitTitle([`NFL Scores Today (${easternDay()}): Live Scores`, latest ? ` & Week ${latest.week} Results` : null]),
     description: fitDescription(`Live NFL scores, every final and the next kickoffs with odds.${line ? ` Latest: ${line}.` : ""}`),
+    alternates: { canonical: "/nfl/scores" },
   };
 }
 

@@ -9,6 +9,7 @@ import type { PredictionMarket } from "@sbgg/db";
 export const metadata: Metadata = {
   title: "NFL Predictions & Community Picks",
   description: "Browse the latest NFL predictions from the Superbowl.gg community. Filter by market, game and confidence.",
+  alternates: { canonical: "/predictions" },
 };
 
 export const revalidate = 30;

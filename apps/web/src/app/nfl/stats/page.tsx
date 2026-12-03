@@ -10,7 +10,11 @@ import { prisma } from "@sbgg/db";
 import { sumObserved } from "@sbgg/core";
 
 export function generateMetadata(): Metadata {
-  return { title: `${currentNflSeasonYear()} NFL Stats & Player Leaders`, description: `Current ${currentNflSeasonYear()} NFL statistical leaders from available completed regular-season game records.` };
+  return {
+    title: `${currentNflSeasonYear()} NFL Stats & Player Leaders`,
+    description: `Current ${currentNflSeasonYear()} NFL statistical leaders from available completed regular-season game records.`,
+    alternates: { canonical: "/nfl/stats" },
+  };
 }
 
 export const revalidate = 600;

@@ -21,6 +21,7 @@ import { ExternalMarkets } from "@/components/external-markets";
 export const metadata: Metadata = {
   title: "Free NFL Pick'em, Predictions, Scores & Super Bowl Odds",
   description: "Pick every NFL game in one tap for free, then follow live scores, standings, odds and prediction markets on the road to Super Bowl LXI in February 2027.",
+  alternates: { canonical: "/" },
 };
 
 export const revalidate = 60;

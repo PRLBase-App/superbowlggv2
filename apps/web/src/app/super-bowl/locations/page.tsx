@@ -6,6 +6,7 @@ import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 export const metadata: Metadata = {
   title: "Super Bowl Locations & Host Cities",
   description: "Every city that has hosted the Super Bowl.",
+  alternates: { canonical: "/super-bowl/locations" },
 };
 
 export const revalidate = 3600;

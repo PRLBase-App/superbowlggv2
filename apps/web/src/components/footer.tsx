@@ -8,8 +8,12 @@ const NFL_LINKS = [
   { href: "/nfl/news", label: "Latest NFL reporting" },
   { href: "/blog", label: "Original NFL analysis" },
   { href: "/nfl/schedule", label: "Full season schedule" },
+  { href: "/nfl/tv-schedule", label: "NFL TV schedule" },
   { href: "/nfl/scores", label: "Game scores" },
   { href: "/nfl/standings", label: "AFC and NFC standings" },
+  { href: "/nfl/playoffs", label: "NFL playoff picture" },
+  { href: "/nfl/matchups", label: "All NFL matchups" },
+  { href: "/nfl/odds-calculator", label: "NFL odds calculator" },
   { href: "/nfl/stats", label: "Player stat leaders" },
   { href: "/nfl/teams", label: "All 32 team pages" },
 ];
@@ -21,6 +25,8 @@ const COMMUNITY_LINKS = [
   { href: "/leaderboard", label: "Predictor rankings" },
   { href: "/how-it-works", label: "Prediction guide" },
   { href: "/super-bowl", label: "Super Bowl LXI guide" },
+  { href: "/super-bowl/squares", label: "Free Super Bowl Squares" },
+  { href: "/super-bowl/prop-bets", label: "Printable Prop Bet Sheet" },
   { href: "/blog/feed.xml", label: "NFL analysis RSS feed" },
 ];
 

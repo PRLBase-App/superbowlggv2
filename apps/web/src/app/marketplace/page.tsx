@@ -8,6 +8,7 @@ import { prisma } from "@sbgg/db";
 export const metadata: Metadata = {
   title: "Rewards Store — Spend Coins on Rewards",
   description: "Exchange your Superbowl.gg coins for partner offers, promo codes and merchandise.",
+  alternates: { canonical: "/marketplace" },
 };
 
 export const revalidate = 60;

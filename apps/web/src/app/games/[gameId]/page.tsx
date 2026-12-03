@@ -15,6 +15,7 @@ import { gameWeekHref, gameWeekTitle } from "@/lib/season";
 import { observedStat } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
+import { Breadcrumbs } from "@/components/seo-shell";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
 import { matchupSlug } from "@/lib/matchups";
@@ -91,6 +92,12 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
   return (
     <div className="space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta) }} />
+      <Breadcrumbs items={[
+        { label: "Home", href: "/" },
+        { label: "NFL", href: "/nfl" },
+        { label: gameWeekTitle(game.seasonType, game.week), href: gameWeekHref(game.seasonType, game.week) },
+        { label: `${game.awayTeam.shortName} vs ${game.homeTeam.shortName}` },
+      ]} />
 
       <h1 className="font-display text-2xl font-bold tracking-tight text-brand-text sm:text-3xl">
         {game.awayTeam.name} vs {game.homeTeam.name}

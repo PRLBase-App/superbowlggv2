@@ -12,6 +12,7 @@ import { currentNflSeasonYear, nflSeasonLabel } from "@/lib/season";
 export const metadata: Metadata = {
   title: "NFL Today: Schedule, Scores, Standings & Odds This Week",
   description: "Complete NFL hub: schedule, scores, standings, odds, predictions, team pages, player stats and injury reports.",
+  alternates: { canonical: "/nfl" },
 };
 
 export const revalidate = 60;
@@ -32,6 +33,9 @@ export default async function NflHubPage() {
     { href: "/nfl/standings", label: "Standings" },
     { href: "/nfl/predictions", label: "Predictions" },
     { href: "/nfl/odds", label: "Odds" },
+    { href: "/nfl/odds-calculator", label: "Odds Calculator" },
+    { href: "/nfl/matchups", label: "Matchups" },
+    { href: "/nfl/tv-schedule", label: "TV Schedule" },
     { href: "/nfl/stats", label: "Stats" },
     { href: "/nfl/teams", label: "Teams" },
     { href: "/nfl/players", label: "Players" },

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fitDescription } from "@/lib/seo-titles";
+import { fitDescription, fitTitle } from "@/lib/seo-titles";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const series = leader ? `${leader.shortName} lead ${Math.max(summary.aWins, summary.bWins)}-${Math.min(summary.aWins, summary.bWins)}${summary.ties ? `-${summary.ties}` : ""}` : `series tied ${summary.aWins}-${summary.bWins}`;
   const nextText = next ? `, next game ${next.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ET })}` : "";
   return {
-    title: `${a.shortName} vs ${b.shortName}: Head-to-Head Record (${series}), Last Meeting${next ? " & Next Game" : ""}`,
+    title: fitTitle([`${a.shortName} vs ${b.shortName} Head-to-Head`, ` (${series})`, next ? " & Next Game" : " & History"]),
     description: fitDescription(`${a.name} vs ${b.name} all-time series since 1999: ${summary.meetings.length} meetings, ${series}${summary.last ? `; last meeting ${dateText(summary.last.gameday)}` : ""}${nextText}. Scores, playoff history, odds and a free pick.`),
     alternates: { canonical: `/nfl/matchups/${matchup.canonical}` },
   };

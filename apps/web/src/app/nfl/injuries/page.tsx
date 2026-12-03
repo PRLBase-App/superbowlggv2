@@ -12,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${label} Injuries — Injury Report`,
     description: historical ? `Archived injury observations for the ${season?.year} NFL provider season.` : "NFL injury report: who's out, questionable or doubtful for the upcoming slate.",
+    alternates: { canonical: "/nfl/injuries" },
   };
 }
 

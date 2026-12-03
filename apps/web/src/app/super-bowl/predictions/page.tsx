@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
+import { SuperBowlFavorites } from "@/components/futures-markets";
 import { getPredictionFeed } from "@/lib/data";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 import { prisma } from "@sbgg/db";
 
 export const metadata: Metadata = {
-  title: "Super Bowl Predictions & Picks",
-  description: "Community Super Bowl predictions and picks. When the matchup is set, the community weighs in.",
+  title: "Super Bowl LXI Predictions, Contenders & Picks (2027)",
+  description: "Super Bowl LXI market favorites, playoff contenders and community NFL picks on the road to SoFi Stadium in February 2027.",
+  alternates: { canonical: "/super-bowl/predictions" },
 };
 
 export const revalidate = 30;
@@ -27,7 +29,17 @@ export default async function SuperBowlPredictionsPage() {
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "Predictions" }]} />
-      <SeoHubShell title="Super Bowl Predictions" description={`Super Bowl ${latest.number} (${latest.year}) predictions from the Superbowl.gg community.`}>
+      <SeoHubShell
+        title="Super Bowl LXI Predictions"
+        description={`Super Bowl ${latest.number} (${latest.year}) market contenders and community picks from Superbowl.gg.`}
+        links={[
+          { href: "/super-bowl/odds", label: "Super Bowl odds" },
+          { href: "/nfl/playoffs", label: "Playoff picture" },
+          { href: "/super-bowl/squares", label: "Squares generator" },
+          { href: "/super-bowl/prop-bets", label: "Prop bet sheet" },
+        ]}
+      >
+        <SuperBowlFavorites limit={8} />
         <Card className="yardlines">
           <h2 className="font-display text-xl font-semibold text-brand-text">Super Bowl {latest.number} — {latest.year}</h2>
           <p className="mt-2 text-sm text-brand-muted">
@@ -36,11 +48,11 @@ export default async function SuperBowlPredictionsPage() {
               : "The matchup is decided in the playoffs. Until then, build your record on regular-season games."}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href={superBowlGame ? `/games/${superBowlGame.id}` : "/games"} className="btn-primary">{superBowlGame ? "Open Super Bowl game" : "Predict NFL games"}</Link>
+            <Link href={superBowlGame ? `/games/${superBowlGame.id}` : "/predict"} className="btn-primary">{superBowlGame ? "Open Super Bowl game" : "Play free weekly Pick'em"}</Link>
             <Link href="/leaderboard" className="btn-secondary">Top predictors</Link>
           </div>
         </Card>
-        <p className="text-sm text-brand-muted">Track the contenders in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">NFL power rankings</Link> and sharpen weekly form on <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">NFL predictions</Link> before the matchup is set.</p>
+        <p className="text-sm text-brand-muted">Track the contenders in the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">NFL power rankings</Link>, see the <Link href="/nfl/playoffs" className="font-semibold text-brand-primary hover:underline">playoff picture</Link> and sharpen weekly form on <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">NFL predictions</Link> before the matchup is set.</p>
         {preds.length ? (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {preds.map((p) => (
@@ -52,7 +64,7 @@ export default async function SuperBowlPredictionsPage() {
             ))}
           </div>
         ) : (
-          <EmptyState title="No predictions yet" body="The community publishes picks here once the slate is live." action={{ href: "/predict", label: "Open the pick board" }} />
+          <EmptyState title="No Super Bowl game picks yet" body="Community Super Bowl matchup picks open as soon as the AFC and NFC Champions are set. Play weekly NFL Pick'em in the meantime." action={{ href: "/predict", label: "Open the pick board" }} />
         )}
       </SeoHubShell>
     </>

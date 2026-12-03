@@ -5,7 +5,11 @@ import { prisma, type Prisma } from "@sbgg/db";
 import { getTeams } from "@/lib/data";
 import { currentNflSeasonYear } from "@/lib/season";
 
-export const metadata: Metadata = { title: "NFL Players — Search Stats & Game Logs", description: "Search NFL player profiles by name or team and explore season-specific statistics and game logs." };
+export const metadata: Metadata = {
+  title: "NFL Players — Search Stats & Game Logs",
+  description: "Search NFL player profiles by name or team and explore season-specific statistics and game logs.",
+  alternates: { canonical: "/nfl/players" },
+};
 export const revalidate = 600;
 
 export default async function NflPlayersPage({ searchParams }: { searchParams: Promise<{ team?: string; q?: string; page?: string }> }) {

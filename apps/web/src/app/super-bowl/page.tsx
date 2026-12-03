@@ -58,6 +58,8 @@ export default async function SuperBowlHubPage() {
         links={[
           { href: "/super-bowl/predictions", label: "Predictions" },
           { href: "/super-bowl/odds", label: "Odds" },
+          { href: "/super-bowl/squares", label: "Squares Generator" },
+          { href: "/super-bowl/prop-bets", label: "Prop Bet Sheet" },
           { href: "/super-bowl/schedule", label: "Schedule" },
           { href: "/super-bowl/history", label: "History" },
           { href: "/super-bowl/winners", label: "Winners" },
@@ -69,6 +71,23 @@ export default async function SuperBowlHubPage() {
       >
         <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">Play free NFL Pick&apos;em on the road to {name}</Link>.</p>
         <SuperBowlFavorites />
+        <section className="grid gap-4 md:grid-cols-3" aria-label="Free Super Bowl LXI tools">
+          <Link href="/super-bowl/squares" className="card card-hover block">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-primary">Free Party Tool</p>
+            <h2 className="mt-1 font-display text-lg font-semibold text-brand-text">Super Bowl LXI Squares Generator</h2>
+            <p className="mt-1 text-sm text-brand-muted">Interactive 10×10 grid, random 0–9 number drawer, shareable link and print-ready PDF template.</p>
+          </Link>
+          <Link href="/super-bowl/prop-bets" className="card card-hover block">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-primary">Printable Sheet</p>
+            <h2 className="mt-1 font-display text-lg font-semibold text-brand-text">Super Bowl LXI Prop Bet Sheet</h2>
+            <p className="mt-1 text-sm text-brand-muted">20 classic watch-party prop questions with live host answer-key grading and custom props.</p>
+          </Link>
+          <Link href="/nfl/odds-calculator" className="card card-hover block">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-primary">Odds Utility</p>
+            <h2 className="mt-1 font-display text-lg font-semibold text-brand-text">NFL Odds &amp; Market Calculator</h2>
+            <p className="mt-1 text-sm text-brand-muted">Convert American odds to Polymarket cents, remove sportsbook vig and compare implied edge.</p>
+          </Link>
+        </section>
         <section className="card yardlines relative overflow-hidden">
           <Badge_tone />
           <h2 className="font-display text-2xl font-semibold text-brand-text">{name} — {latest.year}</h2>

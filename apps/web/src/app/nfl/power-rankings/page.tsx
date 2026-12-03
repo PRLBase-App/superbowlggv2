@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `NFL Power Rankings${week && week.seasonType !== "POST" ? ` Week ${week.week}` : ""}: All 32 Teams Ranked`,
     description: "All 32 NFL teams ranked by record, point differential and recent form, updated after every game, with each team's next matchup and odds.",
+    alternates: { canonical: "/nfl/power-rankings" },
   };
 }
 

@@ -9,6 +9,7 @@ import { gameWeekLabel } from "@/lib/season";
 export const metadata: Metadata = {
   title: "NFL Predictions & Picks — Community Picks for Every Game",
   description: "Community NFL predictions and picks. Follow top predictors, see consensus and build your own record.",
+  alternates: { canonical: "/nfl/predictions" },
 };
 
 export const revalidate = 30;

@@ -10,6 +10,7 @@ import { getPlayer, resolveRenamedPlayerSlug } from "@/lib/data";
 import { playerStatColumns } from "@/lib/player-stats";
 import { observedProfileHeight, observedRosterStatus } from "@/lib/player-profile-facts";
 import { currentNflSeasonYear } from "@/lib/season";
+import { fitTitle } from "@/lib/seo-titles";
 import { observedStat } from "@sbgg/core";
 import { prisma, type PlayerGameStats } from "@sbgg/db";
 
@@ -17,9 +18,16 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const player = await prisma.player.findUnique({ where: { slug } });
+  const player = await prisma.player.findUnique({ where: { slug }, select: { id: true, name: true, slug: true, position: true } });
   if (!player) return { title: "Player not found" };
-  return { title: `${player.name} Stats ${currentNflSeasonYear()}: Game Log & Season Totals${player.position ? ` (${player.position})` : ""}`, description: `${player.name}: NFL profile, season statistics and game logs with source coverage explained.`, alternates: { canonical: `/nfl/players/${player.slug}` } };
+  const statsCount = await prisma.playerGameStats.count({ where: { playerId: player.id } });
+  const year = currentNflSeasonYear();
+  return {
+    title: fitTitle([`${player.name} Stats ${year}`, ": Game Log & Totals", player.position ? ` (${player.position})` : null]),
+    description: `${player.name}: NFL profile, ${year} season statistics and game logs with source coverage explained.`,
+    alternates: { canonical: `/nfl/players/${player.slug}` },
+    ...(statsCount === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 function ageOn(birthDate: Date, date: Date): number {

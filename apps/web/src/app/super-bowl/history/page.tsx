@@ -6,6 +6,7 @@ import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 export const metadata: Metadata = {
   title: "Super Bowl History — Every Game Since 1967",
   description: "Complete Super Bowl history: every game, score, MVP and venue from Super Bowl I to today.",
+  alternates: { canonical: "/super-bowl/history" },
 };
 
 export const revalidate = 3600;

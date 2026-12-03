@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "How it works", description: "How Superbowl.gg works: predict, earn, redeem." };
+export const metadata: Metadata = {
+  title: "How it works",
+  description: "How Superbowl.gg works: predict, earn, redeem.",
+  alternates: { canonical: "/how-it-works" },
+};
 
 export default function HowItWorksPage() {
   return (

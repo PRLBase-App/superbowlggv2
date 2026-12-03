@@ -6,6 +6,7 @@ import { SUPER_BOWLS, superBowlChampionships } from "@/lib/super-bowl-data";
 export const metadata: Metadata = {
   title: "Super Bowl Winners — Every Champion",
   description: "Every Super Bowl winner by year, plus the all-time championship count by team.",
+  alternates: { canonical: "/super-bowl/winners" },
 };
 
 export const revalidate = 3600;

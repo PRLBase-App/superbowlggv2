@@ -15,12 +15,17 @@ const body = `# Superbowl.gg
 - [Super Bowl MVPs](https://superbowl.gg/super-bowl/mvp)
 - [Super Bowl records](https://superbowl.gg/super-bowl/records)
 
-## Play and compare
+## Play, tools and compare
 
 - [Free weekly NFL Pick'em (one-tap picks for every game)](https://superbowl.gg/predict)
 - [Weekly predictor leaderboard](https://superbowl.gg/leaderboard/weekly)
 - [NFL odds and prediction-market prices](https://superbowl.gg/nfl/odds)
+- [NFL odds, vig and prediction-market edge calculator](https://superbowl.gg/nfl/odds-calculator)
+- [All-time NFL head-to-head matchups](https://superbowl.gg/nfl/matchups)
+- [NFL TV schedule this week](https://superbowl.gg/nfl/tv-schedule)
 - [Super Bowl LXI hub: date, stadium, odds and history](https://superbowl.gg/super-bowl)
+- [Free Super Bowl LXI Squares generator (printable 10x10 grid)](https://superbowl.gg/super-bowl/squares)
+- [Free printable Super Bowl LXI party prop bet sheet](https://superbowl.gg/super-bowl/prop-bets)
 
 ## Provenance and editorial pages
 

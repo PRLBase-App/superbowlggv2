@@ -7,6 +7,7 @@ import { getTeams } from "@/lib/data";
 export const metadata: Metadata = {
   title: "NFL Teams: All 32 Teams, Records & Division Standings",
   description: "All 32 NFL teams by division with current records, standings, schedules, rosters, playoff odds and the next game for every team.",
+  alternates: { canonical: "/nfl/teams" },
 };
 
 export const revalidate = 3600;

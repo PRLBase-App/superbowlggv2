@@ -11,7 +11,7 @@ import { currentNflSeasonYear, gameWeekTitle } from "@/lib/season";
 const ET = "America/New_York";
 
 const load = cache(async (slug: string) => {
-  const team = await prisma.team.findUnique({ where: { slug }, select: { id: true, name: true, shortName: true, slug: true, division: true } });
+  const team = await prisma.team.findUnique({ where: { slug }, select: { id: true, name: true, shortName: true, slug: true, division: true, conference: true } });
   if (!team) return null;
   const year = currentNflSeasonYear();
   const games = await prisma.game.findMany({
@@ -28,10 +28,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const data = await load(slug);
   if (!data) return { title: "Team not found" };
   const { team, year, standing } = data;
+  const isFranchise = team.conference === "AFC" || team.conference === "NFC";
   return {
     title: `${team.name} Schedule ${year}: Dates, Kickoff Times, TV Channels & Results`,
     description: `Full ${year} ${team.name} schedule${standing ? ` (${recordText(standing)})` : ""}: every game with date, kickoff time in ET, TV channel, opponent and final score.`,
     alternates: { canonical: `/nfl/teams/${team.slug}/schedule` },
+    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

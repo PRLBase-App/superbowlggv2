@@ -8,6 +8,7 @@ import { getNews, getNewsCount } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Latest NFL News & 2026 Season Updates",
   description: "Read current NFL headlines and reporting for the 2026 season, with clear source attribution and direct links to every original ESPN article.",
+  alternates: { canonical: "/nfl/news" },
 };
 
 export const revalidate = 300;

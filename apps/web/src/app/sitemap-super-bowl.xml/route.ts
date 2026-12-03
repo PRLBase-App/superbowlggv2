@@ -7,6 +7,8 @@ const paths = [
   "/super-bowl/predictions",
   "/super-bowl/odds",
   "/super-bowl/schedule",
+  "/super-bowl/squares",
+  "/super-bowl/prop-bets",
   "/super-bowl/history",
   "/super-bowl/winners",
   "/super-bowl/mvp",
@@ -16,5 +18,5 @@ const paths = [
 ];
 
 export function GET() {
-  return sitemapUrlSet(paths.map((path, index) => ({ loc: `${sitemapBaseUrl}${path}`, changefreq: index < 4 ? "daily" : "yearly", priority: index === 0 ? 0.9 : 0.7 })));
+  return sitemapUrlSet(paths.map((path, index) => ({ loc: `${sitemapBaseUrl}${path}`, changefreq: index < 6 ? "daily" : "yearly", priority: index === 0 ? 0.9 : index < 6 ? 0.8 : 0.7 })));
 }

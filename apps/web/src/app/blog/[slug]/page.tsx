@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui";
 import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, getPublishedArticle, getRelatedArticles, safeJsonLd } from "@/lib/articles";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
+import { matchupSlug } from "@/lib/matchups";
 
 export const revalidate = 300;
 
@@ -109,7 +110,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        {games.length ? <div className="mx-auto mt-5 grid max-w-6xl gap-3 sm:grid-cols-2">{games.map(({ game, role }) => <Link key={game.id} href={`/games/${game.id}`} className="card card-hover flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-brand-primary">{role === "RECAP" ? "Game recap" : role === "PREVIEW" ? "Game preview" : "Featured game"}</p><p className="mt-1 font-semibold">{game.awayTeam.name} at {game.homeTeam.name}</p><p className="text-xs text-brand-muted">Week {game.week} · {game.status === "FINAL" ? `Final ${game.awayScore}–${game.homeScore}` : game.scheduledAt.toLocaleString("en-US", { timeZone: "America/New_York" })}</p></div><span className="text-brand-primary">View game →</span></Link>)}</div> : null}
+        {games.length ? <div className="mx-auto mt-5 grid max-w-6xl gap-3 sm:grid-cols-2">{games.map(({ game, role }) => <div key={game.id} className="card flex flex-col justify-between gap-2"><Link href={`/games/${game.id}`} className="group flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wide text-brand-primary">{role === "RECAP" ? "Game recap" : role === "PREVIEW" ? "Game preview" : "Featured game"}</p><p className="mt-1 font-semibold group-hover:text-brand-primary">{game.awayTeam.name} at {game.homeTeam.name}</p><p className="text-xs text-brand-muted">Week {game.week} · {game.status === "FINAL" ? `Final ${game.awayScore}–${game.homeScore}` : game.scheduledAt.toLocaleString("en-US", { timeZone: "America/New_York" })}</p></div><span className="shrink-0 text-sm font-semibold text-brand-primary">Game Center →</span></Link><Link href={`/nfl/matchups/${matchupSlug(game.awayTeam, game.homeTeam)}`} className="text-xs font-semibold text-brand-muted hover:text-brand-primary hover:underline">{game.awayTeam.shortName} vs {game.homeTeam.shortName} all-time head-to-head history →</Link></div>)}</div> : null}
         {games.length ? <div className="mx-auto mt-5 max-w-6xl space-y-4">{games.map(({ game }) => <ExternalMarkets key={game.id} gameId={game.id} />)}</div> : null}
 
         <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,760px)_270px] lg:items-start">

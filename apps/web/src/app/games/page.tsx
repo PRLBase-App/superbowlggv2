@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: fitTitle([`NFL Games This Week${label ? ` (${label})` : ""}: Schedule, Odds & TV Channels`]),
     description: "Every NFL game this week: kickoff times (ET), TV channels, live scores, odds, prediction-market prices and a free one-tap pick for each matchup.",
+    alternates: { canonical: "/games" },
   };
 }
 

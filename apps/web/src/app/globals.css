@@ -362,3 +362,29 @@ body {
   .ticker-track { animation: none; }
   .ticker-viewport { overflow-x: auto; }
 }
+
+@media print {
+  header,
+  footer,
+  nav[aria-label="Breadcrumb"],
+  nav[aria-label="Mobile navigation"],
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border-color: #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border-color: #222222 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+}

@@ -5,8 +5,9 @@ import { Card } from "@/components/ui";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 
 export const metadata: Metadata = {
-  title: "Super Bowl Schedule — Date, Kickoff & Venue",
-  description: "When and where the next Super Bowl is played.",
+  title: "Super Bowl LXI Date, Time & Stadium (Feb 14, 2027)",
+  description: "Super Bowl LXI is scheduled for Sunday, February 14, 2027 at SoFi Stadium in Inglewood, California. Date, venue, kickoff details and party tools.",
+  alternates: { canonical: "/super-bowl/schedule" },
 };
 
 export const revalidate = 3600;

@@ -20,6 +20,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     description: season && isHistoricalNflSeason(season.year)
       ? `Archived ${season.year} NFL schedule from the configured sports provider: dates, matchups, results and broadcast info.`
       : `${preseason ? "Full preseason schedule" : `Full ${label.toLowerCase()} schedule`} by week${current ? `, starting with ${current}` : ""}: dates, kickoff times (ET), TV channels, odds and results.`,
+    alternates: { canonical: "/nfl/schedule" },
   };
 }
 

@@ -6,6 +6,7 @@ import { SUPER_BOWLS } from "@/lib/super-bowl-data";
 export const metadata: Metadata = {
   title: "Super Bowl Records — Points, Margins & History",
   description: "Super Bowl records: biggest blowouts, highest scores, most championships and MVP records.",
+  alternates: { canonical: "/super-bowl/records" },
 };
 
 export const revalidate = 3600;

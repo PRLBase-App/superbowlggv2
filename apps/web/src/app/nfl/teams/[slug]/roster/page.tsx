@@ -19,7 +19,7 @@ const GROUPS: Array<{ label: string; positions: string[] }> = [
 ];
 
 const load = cache(async (slug: string) => {
-  const team = await prisma.team.findUnique({ where: { slug }, select: { id: true, name: true, shortName: true, slug: true } });
+  const team = await prisma.team.findUnique({ where: { slug }, select: { id: true, name: true, shortName: true, slug: true, conference: true } });
   if (!team) return null;
   const year = currentNflSeasonYear();
   const seasonRoster = await prisma.player.count({ where: { teamId: team.id, rosterSeason: year } });
@@ -36,11 +36,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const data = await load(slug);
   if (!data) return { title: "Team not found" };
   const { team, players, year } = data;
+  const isFranchise = team.conference === "AFC" || team.conference === "NFC";
   const qbs = players.filter((player) => player.position === "QB").slice(0, 2).map((player) => player.name).join(", ");
   return {
     title: `${team.name} Roster ${year}: Depth by Position, Numbers & Status`,
     description: `${team.name} ${year} roster with ${players.length} players by position, jersey numbers, college and injury status${qbs ? ` (QBs: ${qbs})` : ""}.`,
     alternates: { canonical: `/nfl/teams/${team.slug}/roster` },
+    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

@@ -57,10 +57,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = snapshot.record
     ? `${team.name}: ${snapshot.record}${place}${gb}${asOf ? ` (updated ${asOfDate(asOf)})` : ""}. Full ${snapshot.division ?? "division"} table${odds != null ? `, ${odds}% playoff odds` : ", playoff race"}, next game & free picks.`
     : `${team.name} ${year} standings, schedule, scores and team stats, updated after every game.`;
+  const isFranchise = team.conference === "AFC" || team.conference === "NFC";
   return {
     title,
     description: description.length > 160 ? `${description.slice(0, 157).replace(/[ ,.;:]+\S*$/, "")}…` : description,
     alternates: { canonical: `/nfl/teams/${team.slug}` },
+    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
