@@ -1,4 +1,4 @@
-import { betterAuth } from "better-auth";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@sbgg/db";
 import { adminEmails, env } from "@sbgg/core";
@@ -49,23 +49,27 @@ async function sendTransactionalEmail(input: { to: string; subject: string; acti
  */
 const configuration = env();
 
-export const auth = betterAuth({
-  appName: "Superbowl",
-  baseURL: configuration.APP_URL,
-  trustedOrigins: [configuration.APP_URL],
-  secret: configuration.AUTH_BETTER_SECRET,
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
-  verification: {
-    modelName: "verificationToken",
-  },
-  socialProviders: configuration.AUTH_GOOGLE_ID && configuration.AUTH_GOOGLE_SECRET ? {
-    google: {
-      clientId: configuration.AUTH_GOOGLE_ID,
-      clientSecret: configuration.AUTH_GOOGLE_SECRET,
-      scope: ["openid", "email", "profile"],
+export function createAuth(extraPlugins: BetterAuthPlugin[] = []) {
+  return betterAuth({
+    appName: "Superbowl",
+    baseURL: configuration.APP_URL,
+    trustedOrigins: [configuration.APP_URL],
+    secret: configuration.AUTH_BETTER_SECRET,
+    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    verification: {
+      modelName: "verificationToken",
     },
-  } : {},
-  plugins: configuration.TELEGRAM_BOT_TOKEN ? [telegramLogin({ botToken: configuration.TELEGRAM_BOT_TOKEN })] : [],
+    socialProviders: configuration.AUTH_GOOGLE_ID && configuration.AUTH_GOOGLE_SECRET ? {
+      google: {
+        clientId: configuration.AUTH_GOOGLE_ID,
+        clientSecret: configuration.AUTH_GOOGLE_SECRET,
+        scope: ["openid", "email", "profile"],
+      },
+    } : {},
+    plugins: [
+      ...(configuration.TELEGRAM_BOT_TOKEN ? [telegramLogin({ botToken: configuration.TELEGRAM_BOT_TOKEN })] : []),
+      ...extraPlugins,
+    ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -142,6 +146,9 @@ export const auth = betterAuth({
       secure: configuration.NODE_ENV === "production",
     },
   },
-});
+  });
+}
+
+export const auth = createAuth();
 
 export type Session = typeof auth.$Infer.Session;

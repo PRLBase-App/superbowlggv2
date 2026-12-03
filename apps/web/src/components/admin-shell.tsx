@@ -7,6 +7,7 @@ import {
   Activity,
   BarChart3,
   BookOpenText,
+  CandlestickChart,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -43,12 +44,14 @@ export function AdminShell({
   operatorRole,
   activeOffersCount,
   enabledFlagsCount,
+  ordersCount = 0,
   children,
 }: {
   operatorEmail: string;
   operatorRole: string;
   activeOffersCount: number;
   enabledFlagsCount: number;
+  ordersCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -65,6 +68,12 @@ export function AdminShell({
     {
       heading: "Monetization",
       items: [
+        {
+          href: "/admin/trading",
+          label: "Trading & Bets",
+          icon: CandlestickChart,
+          badge: ordersCount > 0 ? String(ordersCount) : undefined,
+        },
         {
           href: "/admin/affiliate",
           label: "Affiliate & US Partners",

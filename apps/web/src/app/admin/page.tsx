@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Activity,
   BookOpenText,
+  CandlestickChart,
   FilePlus2,
   Gift,
   Handshake,
@@ -32,7 +33,7 @@ const CORE_FLAG_KEYS = [
 ];
 
 export default async function AdminDashboardPage() {
-  const [stats, flags, recentClicks, recentSyncs, recentAudits, activeOffersCount, publishedArticles] = await Promise.all([
+  const [stats, flags, recentClicks, recentSyncs, recentAudits, activeOffersCount, publishedArticles, realOrdersCount, verifiedWalletsCount] = await Promise.all([
     getAdminStats(),
     prisma.featureFlag.findMany({ where: { key: { in: CORE_FLAG_KEYS } }, orderBy: { key: "asc" } }),
     prisma.affiliateClick.findMany({ include: { offer: true, partner: true }, orderBy: { createdAt: "desc" }, take: 8 }),
@@ -40,6 +41,8 @@ export default async function AdminDashboardPage() {
     prisma.adminAuditLog.findMany({ include: { admin: true }, orderBy: { createdAt: "desc" }, take: 8 }),
     prisma.affiliateOffer.count({ where: { status: "ACTIVE", partner: { active: true, approvedAt: { not: null } } } }),
     prisma.article.count({ where: { status: "PUBLISHED" } }),
+    prisma.externalOrder.count(),
+    prisma.connectedWallet.count({ where: { revokedAt: null, verifiedAt: { not: null } } }),
   ]);
 
   const latestSyncByType = [...new Map(recentSyncs.map((log) => [log.jobType, log])).values()].slice(0, 6);
@@ -53,7 +56,11 @@ export default async function AdminDashboardPage() {
         description="Live database metrics, monetization status, worker health and quick controls for superbowl.gg."
         actions={
           <>
-            <Link href="/admin/affiliate" className="btn-primary min-h-10 inline-flex items-center gap-1.5 text-sm">
+            <Link href="/admin/trading" className="btn-primary min-h-10 inline-flex items-center gap-1.5 text-sm">
+              <CandlestickChart className="h-4 w-4" aria-hidden="true" />
+              Trading &amp; Bets
+            </Link>
+            <Link href="/admin/affiliate" className="btn-secondary min-h-10 inline-flex items-center gap-1.5 text-sm">
               <Handshake className="h-4 w-4" aria-hidden="true" />
               US Affiliates
             </Link>
@@ -150,7 +157,15 @@ export default async function AdminDashboardPage() {
       </section>
 
       {/* Secondary KPI Strip */}
-      <section aria-label="Secondary metrics" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Secondary metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          label="Real-Money Bets"
+          value={realOrdersCount}
+          sub={`${verifiedWalletsCount} verified wallet${verifiedWalletsCount === 1 ? "" : "s"}`}
+          href="/admin/trading"
+          tone="primary"
+          icon={<CandlestickChart className="h-4 w-4" aria-hidden="true" />}
+        />
         <AdminStatCard
           label="Rewards Redemptions"
           value={stats.redemptions}

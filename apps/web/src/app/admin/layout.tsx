@@ -7,9 +7,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireAdmin();
-  const [activeOffersCount, enabledFlagsCount] = await Promise.all([
+  const [activeOffersCount, enabledFlagsCount, ordersCount] = await Promise.all([
     prisma.affiliateOffer.count({ where: { status: "ACTIVE", partner: { active: true, approvedAt: { not: null } } } }),
     prisma.featureFlag.count({ where: { enabled: true } }),
+    prisma.externalOrder.count(),
   ]);
 
   return (
@@ -18,6 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       operatorRole={session.user.role}
       activeOffersCount={activeOffersCount}
       enabledFlagsCount={enabledFlagsCount}
+      ordersCount={ordersCount}
     >
       {children}
     </AdminShell>

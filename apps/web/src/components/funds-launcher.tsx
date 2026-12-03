@@ -10,6 +10,12 @@ const FundsWizard = dynamic(() => import("./funds-wizard").then((module) => modu
   loading: () => <p role="status" className="card text-sm text-brand-muted">Loading secure wallet tools…</p>,
 });
 
-export function FundsLauncher(props: { initialWallets: WalletRow[]; initialPolymarketStatuses: Record<string, string>; returnTo?: string | null }) {
+export function FundsLauncher(props: {
+  isAuthenticated: boolean;
+  googleEnabled?: boolean;
+  initialWallets: WalletRow[];
+  initialPolymarketStatuses: Record<string, string>;
+  returnTo?: string | null;
+}) {
   return <FundsWizard {...props} />;
 }

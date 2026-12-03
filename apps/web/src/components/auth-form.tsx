@@ -2,12 +2,18 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { createAuthClient } from "better-auth/react";
+import { Wallet } from "lucide-react";
 import { TelegramLoginButton } from "@/components/telegram-login-button";
 import { trackEvent } from "@/lib/pick-store";
 
 const authClient = createAuthClient();
+const WalletSignInButton = dynamic(
+  () => import("@/components/wallet-signin-button").then((mod) => mod.WalletSignInButton),
+  { ssr: false, loading: () => <div className="btn-secondary min-h-12 w-full justify-center text-sm opacity-75">Loading wallet sign-in…</div> },
+);
 
 function GoogleIcon() {
   return (
@@ -36,16 +42,19 @@ export function AuthForm({ mode, initialRef, returnTo, googleEnabled, telegramBo
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState(false);
+  const [walletReady, setWalletReady] = useState(false);
   const [resending, setResending] = useState(false);
   const callbackParams = new URLSearchParams({ next: returnTo });
   if (initialRef) callbackParams.set("ref", initialRef);
   const socialCallbackURL = `/auth/social-complete?${callbackParams.toString()}`;
   const verificationCallbackURL = `/auth/verify-email?${callbackParams.toString()}`;
-  const hasSocialProviders = googleEnabled || Boolean(telegramBotUsername);
+  const walletAvailable = Boolean(process.env.NEXT_PUBLIC_REOWN_PROJECT_ID);
+  const hasSocialProviders = googleEnabled || Boolean(telegramBotUsername) || walletAvailable;
+  const isTradingFlow = returnTo.startsWith("/funds") || returnTo.startsWith("/games/");
 
   const handleSocialError = useCallback((message: string) => {
     setSocialLoading(false);
-    setError(message);
+    setError(message || null);
   }, []);
 
   async function continueWithGoogle() {
@@ -119,9 +128,25 @@ export function AuthForm({ mode, initialRef, returnTo, googleEnabled, telegramBo
           {mode === "sign-in" ? "Welcome back. Your record is waiting." : "Create an account and get 1000 free coins."}
         </p>
         {returnTo.startsWith("/predict?") ? <p className="mt-4 rounded-xl border border-brand-primary/25 bg-brand-primary/10 px-3 py-2 text-sm text-brand-text">Your game and outcome are saved. You&apos;ll return to the pick after authentication.</p> : null}
+        {isTradingFlow ? <p className="mt-4 rounded-xl border border-brand-primary/25 bg-brand-primary/10 px-3 py-2 text-sm text-brand-text">Fastest way to trade Polymarket: sign in with your wallet (or Google) below — no password or email delay needed.</p> : null}
 
         {hasSocialProviders ? (
           <div className="mt-6 space-y-3">
+            {walletAvailable ? (
+              walletReady ? (
+                <WalletSignInButton returnTo={returnTo} referralCode={initialRef} onError={handleSocialError} />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setWalletReady(true)}
+                  disabled={socialLoading || loading}
+                  className={`${isTradingFlow ? "btn-primary" : "btn-secondary"} min-h-12 w-full justify-center gap-2`}
+                >
+                  <Wallet className="h-4 w-4" aria-hidden="true" />
+                  <span>Continue with Wallet (Polymarket ready)</span>
+                </button>
+              )
+            ) : null}
             {googleEnabled ? <button type="button" onClick={() => void continueWithGoogle()} disabled={socialLoading || loading} className="btn-secondary min-h-12 w-full"><GoogleIcon /> {socialLoading ? "Opening Google…" : "Continue with Google"}</button> : null}
             {telegramBotUsername ? <div className="rounded-xl border border-brand-border bg-brand-surface px-3 py-2"><TelegramLoginButton botUsername={telegramBotUsername} callbackURL={socialCallbackURL} onError={handleSocialError} /></div> : null}
             <div className="flex items-center gap-3 pt-1"><span className="h-px flex-1 bg-brand-border" /><span className="text-xs font-semibold uppercase tracking-wider text-brand-muted">or use email</span><span className="h-px flex-1 bg-brand-border" /></div>

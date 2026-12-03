@@ -46,7 +46,7 @@ export function TradeActions({ gameId, live = false, hasMarket }: { gameId: stri
     return (
       <div className="grid grid-cols-2 gap-2">
         <Link href={`/games/${gameId}#markets`} onClick={() => trackEvent("cta_trade", { gameId, live })} className="btn-primary inline-flex min-h-11 items-center justify-center gap-1 text-sm">{live ? "Trade live" : "Trade now"}<span className="hidden sm:inline"> with crypto</span></Link>
-        <Link href="/funds" onClick={() => trackEvent("cta_open_account", { gameId })} className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Bitcoin className="h-4 w-4" />Open account</Link>
+        <Link href={`/funds?from=${encodeURIComponent(`/games/${gameId}`)}`} onClick={() => trackEvent("cta_open_account", { gameId })} className="btn-secondary inline-flex min-h-11 items-center justify-center gap-1 text-sm"><Bitcoin className="h-4 w-4" />Open account</Link>
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { env } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 import Link from "next/link";
 import { cache } from "react";
@@ -35,6 +36,8 @@ export async function ExternalMarkets({ gameId }: { gameId: string }) {
   });
   const fresh = mappings.filter((mapping) => mapping.quotes[0] && managedMappingCurrent(mapping.evidence, mapping.game));
   if (!fresh.length) return null;
+  const configuration = env();
+  const googleEnabled = Boolean(configuration.AUTH_GOOGLE_ID && configuration.AUTH_GOOGLE_SECRET);
   return <section aria-label="External prediction markets" className="space-y-3">
     <h2 className="font-display text-xl font-semibold">Prediction markets</h2>
     <div className="grid gap-3 sm:grid-cols-2">{fresh.map((mapping) => {
@@ -47,7 +50,7 @@ export async function ExternalMarkets({ gameId }: { gameId: string }) {
         <p className="mt-1 text-xs text-brand-muted">{quote.source} · updated {quote.observedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET</p>
         <RegionGate fallback={<Link href={`/games/${gameId}#make-pick`} className="btn-secondary mt-3 inline-flex min-h-11 items-center">Pick this game free</Link>}>
           {mapping.provider === "POLYMARKET" || mapping.provider === "DFLOW" ? enabled("wallet.connect") && enabled(`trading.${mapping.provider.toLowerCase()}.quotes`) && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID
-            ? <MarketTradeLauncher mappingId={mapping.id} provider={mapping.provider} gameId={gameId} label={`Buy ${mapping.label.split("·").at(-1)?.trim() ?? mapping.label} · ${Math.round(quote.price * 100)}¢`} />
+            ? <MarketTradeLauncher mappingId={mapping.id} provider={mapping.provider} gameId={gameId} googleEnabled={googleEnabled} label={`Buy ${mapping.label.split("·").at(-1)?.trim() ?? mapping.label} · ${Math.round(quote.price * 100)}¢`} />
             : null : null}
           {destination ? <TrackedOutbound href={destination} provider={mapping.provider} gameId={gameId} className="mt-3 block text-xs font-semibold text-brand-muted hover:underline">Or trade on {mapping.provider === "DFLOW" ? "dFlow" : "Polymarket"} ↗</TrackedOutbound> : null}
         </RegionGate>
