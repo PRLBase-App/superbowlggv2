@@ -1,3 +1,5 @@
+import { expansionSeedArticles } from "./blog-seed-expansion";
+
 export interface EditorialSeedArticle {
   slug: string;
   title: string;
@@ -1504,4 +1506,5 @@ Suppose two fictional clubs are scheduled to meet on **October 25, 2026 at 17:00
 
 Use both prior games and the upcoming fixture in the calculation. Label whether you measure from kickoff or from the final whistle; do not mix the two conventions. A rest differential is a scheduling input, not a prediction of stamina, player availability or the result. For the broader analytical limits, use the linked rest explainer rather than treating this calendar as a betting model.`,
   },
+  ...expansionSeedArticles,
 ];

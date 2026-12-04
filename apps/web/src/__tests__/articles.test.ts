@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { editorialSeedArticles } from "../../../../packages/db/prisma/blog-seed";
+import { expansionSeedArticles } from "../../../../packages/db/prisma/blog-seed-expansion";
 import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, slugify } from "@/lib/article-utils";
 import { articleInputSchema } from "@/lib/article-validation";
 
@@ -58,14 +59,37 @@ describe("article publishing validation", () => {
 });
 
 describe("launch editorial library", () => {
-  it("contains at least ten unique, substantial, sourced articles", () => {
-    expect(editorialSeedArticles.length).toBeGreaterThanOrEqual(10);
+  it("contains at least twenty unique, substantial, sourced articles", () => {
+    expect(editorialSeedArticles.length).toBeGreaterThanOrEqual(20);
     expect(new Set(editorialSeedArticles.map((article) => article.slug)).size).toBe(editorialSeedArticles.length);
     for (const article of editorialSeedArticles) {
       expect(articleWordCount(article.body), article.slug).toBeGreaterThanOrEqual(700);
       expect(article.sourceLinks.length, article.slug).toBeGreaterThan(0);
       expect(article.sourceLinks.every((source) => /^https?:\/\//.test(source.url)), article.slug).toBe(true);
       expect(article.body.toLowerCase(), article.slug).not.toContain("lorem ipsum");
+    }
+  });
+
+  it("validates every expansion article strictly against the publishing schema", () => {
+    expect(expansionSeedArticles.length).toBe(10);
+    for (const article of expansionSeedArticles) {
+      const parsed = articleInputSchema.safeParse({
+        authorId: "editorial-author",
+        title: article.title,
+        slug: article.slug,
+        excerpt: article.excerpt,
+        body: article.body,
+        category: article.category,
+        tags: article.tags,
+        status: "PUBLISHED",
+        featured: article.featured,
+        heroImageUrl: "",
+        heroImageAlt: "",
+        seoTitle: article.seoTitle,
+        seoDescription: article.seoDescription,
+        sourceLinks: article.sourceLinks,
+      });
+      expect(parsed.success, `${article.slug}: ${parsed.success ? "" : parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`).toBe(true);
     }
   });
 });
