@@ -8,6 +8,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const nextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: repoRoot,
+  serverExternalPackages: ["undici"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "media.api-sports.io", port: "", pathname: "/american-football/players/*.png", search: "" },

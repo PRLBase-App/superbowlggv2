@@ -68,7 +68,7 @@ export async function requireTradeEligibility(request: Request, provider: Tradin
   if (order && (!enabled(`trading.${prefix}`) || !rolloutAllowsOrders(provider, wallet.address))) throw new TradingError("Provider orders are not enabled for this rollout", 503);
   if (provider === "POLYMARKET") {
     // This checks provider availability at our egress, NOT the user's country. User location comes only from the authenticated edge evidence above.
-    const response = await fetch("https://polymarket.com/api/geoblock", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(7_000) });
+    const response = await fetch("https://polymarket.com/api/geoblock", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10_000) });
     if (!response.ok || !providerGeoAllows(await response.json())) throw new TradingError("Polymarket currently restricts order preparation", 403);
   } else {
     await requireDflowProof(wallet.address);

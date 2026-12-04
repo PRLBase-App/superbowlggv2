@@ -46,8 +46,16 @@ export function installTradingEgress(env: NodeJS.ProcessEnv = process.env): bool
   const token = parsed.username ? `Basic ${Buffer.from(`${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}`).toString("base64")}` : undefined;
   parsed.username = "";
   parsed.password = "";
-  const proxy = new ProxyAgent({ uri: parsed.toString(), ...(token ? { token } : {}), connectTimeout: 7_000 });
+  const proxy = new ProxyAgent({
+    uri: parsed.toString(),
+    ...(token ? { token } : {}),
+    connectTimeout: 8_000,
+    keepAliveTimeout: 10_000,
+    keepAliveMaxTimeout: 30_000,
+    pipelining: 1,
+  });
   setGlobalDispatcher(new TradingEgressDispatcher(getGlobalDispatcher(), proxy));
   installed = true;
+  console.info("[trading] Polymarket egress dispatcher configured", { proxyHost: parsed.host });
   return true;
 }
