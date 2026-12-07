@@ -51,6 +51,20 @@ describe("search snippet fitting", () => {
     expect(meta.openGraph?.description).toBe(meta.description);
     expect(meta.twitter?.title).toBe(meta.title);
     expect(meta.twitter?.description).toBe(meta.description);
+
+    const standingsMeta = buildPageMetadata({
+      title: ["NFL Standings 2026 (Dec 7): AFC, NFC", " & Playoff Odds"],
+      description: "AFC & NFC standings.",
+      canonical: "/nfl/standings",
+    });
+    expect(standingsMeta.title).toBe("NFL Standings 2026 (Dec 7): AFC, NFC & Playoff Odds");
+
+    const widgetsMeta = buildPageMetadata({
+      title: ["Free NFL Live Score & Odds Widgets", " for Websites (Embed)"],
+      description: "Embed NFL live widgets.",
+      canonical: "/widgets",
+    });
+    expect(widgetsMeta.title).toBe("Free NFL Live Score & Odds Widgets for Websites (Embed)");
   });
 });
 

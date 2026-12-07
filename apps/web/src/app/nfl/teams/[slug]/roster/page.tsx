@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const qbs = players.filter((player) => player.position === "QB").slice(0, 2).map((player) => player.name).join(", ");
   const skill = players.filter((player) => ["RB", "WR", "TE"].includes((player.position ?? "").toUpperCase())).slice(0, 2).map((player) => player.name).join(", ");
   return buildPageMetadata({
-    title: [`${team.name} Roster & Players ${year}`, ": Depth & Numbers", ": Players"],
+    title: [`${team.name} Roster & Players ${year}`, ": Depth & Numbers"],
     description: `Complete ${year} ${team.name} roster (${players.length} players): ${qbs ? `QBs ${qbs}` : "all position groups"}${skill ? `, plus ${skill}` : ""} — jersey numbers, depth & status.`,
     canonical: `/nfl/teams/${team.slug}/roster`,
     robots: isFranchise ? undefined : { index: false, follow: true },

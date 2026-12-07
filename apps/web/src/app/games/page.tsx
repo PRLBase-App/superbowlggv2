@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const week = await getCurrentSlateWeek();
   const label = week ? (week.seasonType === "POST" ? "Playoffs" : `Week ${week.week}`) : null;
   return buildPageMetadata({
-    title: [`NFL Games This Week${label ? ` (${label})` : ""}`, ": Schedule, Odds & TV", ": Odds & TV"],
+    title: [`NFL Games This Week${label ? ` (${label})` : ""}`, ": Schedule, Odds & TV"],
     description: "Every NFL game this week: kickoff times (ET), TV channels, live scores, odds, prediction-market win probabilities and free one-tap picks.",
     canonical: "/games",
   });

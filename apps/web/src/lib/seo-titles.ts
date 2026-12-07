@@ -47,11 +47,8 @@ export interface PageMetadataOptions {
  */
 export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
   const rawTitle = Array.isArray(opts.title)
-    ? fitTitle(
-        opts.title.map((part) => (typeof part === "string" ? stripBrandSuffix(part) : part)),
-        62,
-      )
-    : trimTitle(stripBrandSuffix(opts.title), 62);
+    ? stripBrandSuffix(fitTitle(opts.title, 62))
+    : stripBrandSuffix(opts.title);
   const title = trimTitle(rawTitle, 62);
   const description = fitDescription(opts.description.trim(), 158);
   const alternates: Metadata["alternates"] | undefined =
