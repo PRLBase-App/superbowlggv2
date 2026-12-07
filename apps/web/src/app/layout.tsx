@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { headers } from "next/headers";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { AnalyticsLoader } from "@/components/analytics-loader";
 import "./globals.css";
 import { SiteHeader } from "@/components/header";
 import { SiteFooter } from "@/components/footer";
@@ -117,7 +117,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteFooter />
         <PendingPicksPublisher authenticated={Boolean(user)} />
       </body>
-      {googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}
+      {googleAnalyticsId ? <AnalyticsLoader gaId={googleAnalyticsId} /> : null}
     </html>
   );
 }
