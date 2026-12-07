@@ -17,6 +17,7 @@ import { asOfDate, faqJsonLd, ordinal, recordText, teamSnapshot } from "@/lib/an
 import { gamesBehind, sortStandings } from "@/lib/standings";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { getPlayoffOddsBoard, oddsPercent } from "@/lib/playoff-odds";
 
 const loadTeamPage = cache(async (slug: string) => {
   const team = await getTeam(slug);
@@ -31,18 +32,23 @@ const loadTeamPage = cache(async (slug: string) => {
     where: { kind: "POSTSEASON", active: true, teamId: { in: divisionRows.map((row) => row.teamId) }, observedAt: { gt: new Date(Date.now() - 2 * 86_400_000) } },
     select: { teamId: true, yesPrice: true },
   }) : [];
+  const board = await getPlayoffOddsBoard();
+  // Simulation covers all 32 teams every week; market prices fill in only if the simulation has not run.
+  const simulated = new Map((board?.teams ?? []).map((row) => [row.team.id, row]));
   const playoffPct = new Map(playoff.filter((row) => row.teamId).map((row) => [row.teamId!, Math.round(row.yesPrice * 100)]));
-  return { team, snapshot: teamSnapshot(team, divisionRows, games), divisionRows: sortStandings(divisionRows), playoffPct, asOf: team.standings[0]?.lastUpdated ?? null };
+  for (const [id, row] of simulated) playoffPct.set(id, Math.round(row.playoff * 100));
+  const oddsLabel = (id: string) => { const row = simulated.get(id); return row ? (row.clincher === "e" ? "out" : oddsPercent(row.playoff)) : playoffPct.has(id) ? `${playoffPct.get(id)}%` : "—"; };
+  return { oddsLabel, simulatedWeek: board?.week ?? null, ownSim: simulated.get(team.id) ?? null, team, snapshot: teamSnapshot(team, divisionRows, games), divisionRows: sortStandings(divisionRows), playoffPct, asOf: team.standings[0]?.lastUpdated ?? null };
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await loadTeamPage(slug);
   if (!data) return { title: "Team not found" };
-  const { team, snapshot, playoffPct, asOf } = data;
+  const { team, snapshot, playoffPct, asOf, ownSim } = data;
   const year = currentNflSeasonYear();
   const place = snapshot.divisionRank && snapshot.division ? `, ${ordinal(snapshot.divisionRank)} in ${snapshot.division}` : "";
-  const odds = playoffPct.get(team.id);
+  const odds = ownSim?.clincher === "e" ? undefined : playoffPct.get(team.id);
   const short = team.name.split(" ").at(-1) ?? team.name;
   const upcoming = [...team.homeGames, ...team.awayGames]
     .filter((g) => g.status === "SCHEDULED" || g.status === "LIVE")
@@ -75,7 +81,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const data = await loadTeamPage(slug);
   if (!data) notFound();
-  const { team, snapshot, divisionRows, playoffPct } = data;
+  const { team, snapshot, divisionRows, oddsLabel, simulatedWeek, ownSim } = data;
   const allTeams = await getMatchupTeams();
   const upcomingOpponents = [...team.homeGames, ...team.awayGames].filter((g) => g.status === "SCHEDULED").sort((x, y) => x.scheduledAt.getTime() - y.scheduledAt.getTime()).map((g) => (g.homeTeamId === team.id ? g.awayTeamId : g.homeTeamId));
   const rivals = [...new Map([...allTeams.filter((t) => t.id !== team.id && t.division && t.division === team.division), ...upcomingOpponents.slice(0, 3).map((id) => allTeams.find((t) => t.id === id)).filter((t): t is NonNullable<typeof t> => Boolean(t))].map((t) => [t.id, t])).values()];
@@ -123,7 +129,6 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
                     const leader = divisionRows[0]!;
                     const gb = gamesBehind(row.wins, row.losses, row.ties, leader.wins, leader.losses, leader.ties);
                     const own = row.teamId === team.id;
-                    const odds = playoffPct.get(row.teamId);
                     return (
                       <tr key={row.teamId} className={own ? "bg-brand-primary/5 font-semibold" : ""}>
                         <td className="py-2 pr-2"><Link href={`/nfl/teams/${row.team.slug}`} className="flex items-center gap-2 hover:text-brand-primary"><TeamBadge abbr={row.team.abbreviation} color={row.team.primaryColor} logoUrl={row.team.logoUrl} size="sm" /><span className="truncate">{row.team.name.split(" ").at(-1)}</span></Link></td>
@@ -131,14 +136,20 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
                         <td className="scoreboard-num py-2 pr-2 text-right">{gb ? gb : "—"}</td>
                         <td className="scoreboard-num hidden py-2 pr-2 text-right sm:table-cell">{row.pointsFor}</td>
                         <td className="scoreboard-num hidden py-2 pr-2 text-right sm:table-cell">{row.pointsAgainst}</td>
-                        <td className="scoreboard-num py-2 text-right">{odds != null ? `${odds}%` : "—"}</td>
+                        <td className="scoreboard-num py-2 text-right"><Link href={`/nfl/playoffs/scenarios/${row.team.slug}`} className="hover:text-brand-primary hover:underline">{oddsLabel(row.teamId)}</Link></td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[11px] text-brand-muted">Playoff chances are market-implied from Polymarket prices. <Link href={`/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`} className="underline">Full {team.conference ?? "NFL"} standings</Link></p>
+            {ownSim ? (
+              <Link href={`/nfl/playoffs/scenarios/${team.slug}`} className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-brand-primary/30 bg-brand-primary/5 px-3 py-2.5 text-sm font-semibold text-brand-text hover:border-brand-primary">
+                <span>{ownSim.clincher === "e" ? `${team.shortName} playoff status: eliminated` : `What the ${team.shortName} need in Week ${simulatedWeek}: ${oddsPercent(ownSim.playoff)} playoff chance`}</span>
+                <span className="shrink-0 text-brand-primary">Scenarios →</span>
+              </Link>
+            ) : null}
+            <p className="mt-2 text-[11px] text-brand-muted">{ownSim ? "Playoff chances come from 5,000 simulations of the remaining schedule with NFL tiebreakers." : "Playoff chances are market-implied from Polymarket prices."} <Link href={`/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`} className="underline">Full {team.conference ?? "NFL"} standings</Link> · <Link href="/nfl/playoff-predictor" className="underline">Playoff predictor</Link></p>
           </section>
         ) : <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}</p>}
         <NextGameCta teamId={team.id} sticky />

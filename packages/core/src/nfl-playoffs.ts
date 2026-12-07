@@ -135,6 +135,27 @@ export function ratingWinProbability(homeRating: number, awayRating: number, hom
   return Math.min(0.97, Math.max(0.03, p));
 }
 
+/**
+ * Per-game point differential shrunk toward the league mean: games / (games + priorGames), so three early
+ * blowouts count for less than twelve games of evidence. Capped at ±10 points per game.
+ */
+export function teamRatings(teams: Array<{ id: string }>, finals: PlayoffGame[], priorGames = 5): Map<string, number> {
+  const totals = new Map(teams.map((t) => [t.id, { diff: 0, games: 0 }]));
+  for (const game of finals) {
+    const home = totals.get(game.homeTeamId);
+    const away = totals.get(game.awayTeamId);
+    // One-score margins beyond 24 points add little signal; cap blowouts.
+    const margin = Math.max(-24, Math.min(24, game.homeScore - game.awayScore));
+    if (home) { home.diff += margin; home.games += 1; }
+    if (away) { away.diff -= margin; away.games += 1; }
+  }
+  return new Map([...totals].map(([id, t]) => {
+    if (!t.games) return [id, 0];
+    const rating = (t.diff / t.games) * (t.games / (t.games + priorGames));
+    return [id, Math.max(-10, Math.min(10, rating))];
+  }));
+}
+
 /** Seeded PRNG so a run is reproducible for a given state. */
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -201,6 +222,7 @@ export function simulatePlayoffOdds(input: { teams: SimTeam[]; played: PlayoffGa
   const result = new Map<string, TeamOdds>();
   for (const [id, entry] of odds) result.set(id, { playoff: share(entry.playoff), division: share(entry.division), seed1: share(entry.seed1), seeds: entry.seeds.map(share) });
   const rooting = new Map<string, RootingImpact[]>();
+  const teamConference = new Map(input.teams.map((t) => [t.id, t.conference]));
   for (const [teamId, byGame] of conditional) {
     const impacts: RootingImpact[] = [];
     for (const game of rootingGames) {
@@ -208,6 +230,15 @@ export function simulatePlayoffOdds(input: { teams: SimTeam[]; played: PlayoffGa
       if (!c.home || !c.away) continue;
       const homeRate = c.homeMade / c.home;
       const awayRate = c.awayMade / c.away;
+      const own = game.homeTeamId === teamId || game.awayTeamId === teamId;
+      if (!own) {
+        // Other games only count when they can matter (a team from the same conference plays) and the swing is
+        // larger than simulation noise (two standard errors); otherwise the list fills with random cross-conference games.
+        const conference = teamConference.get(teamId);
+        if (teamConference.get(game.homeTeamId) !== conference && teamConference.get(game.awayTeamId) !== conference) continue;
+        const se = Math.sqrt((homeRate * (1 - homeRate)) / c.home + (awayRate * (1 - awayRate)) / c.away);
+        if (Math.abs(homeRate - awayRate) < 2 * se) continue;
+      }
       const homeBetter = homeRate >= awayRate;
       impacts.push({
         gameId: game.id,

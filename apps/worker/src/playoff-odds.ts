@@ -1,5 +1,7 @@
 import { prisma, type Prisma } from "@sbgg/db";
-import { ratingWinProbability, simulatePlayoffOdds, type PlayoffGame, type RemainingGame, type SimTeam } from "@sbgg/core";
+import { ratingWinProbability, simulatePlayoffOdds, teamRatings, type PlayoffGame, type RemainingGame, type SimTeam } from "@sbgg/core";
+
+export { teamRatings };
 
 /** ESPN's public standings (same host family as the scoreboard feed): official clinch markers and current seeds. */
 export const ESPN_STANDINGS_URL = (season: number) => `https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=${season}&seasontype=2`;
@@ -23,24 +25,14 @@ export function parseEspnStandings(body: unknown): EspnStandingRow[] {
 }
 
 /**
- * Per-game point differential shrunk toward the league mean: games / (games + priorGames), so three early
- * blowouts count for less than twelve games of evidence. Capped at ±10 points per game.
+ * The week the board is labeled with. Once only a few games of the earliest open week are left (Monday night),
+ * the board moves on to the next full slate so every team has an upcoming game to analyze.
  */
-export function teamRatings(teams: Array<{ id: string }>, finals: PlayoffGame[], priorGames = 5): Map<string, number> {
-  const totals = new Map(teams.map((t) => [t.id, { diff: 0, games: 0 }]));
-  for (const game of finals) {
-    const home = totals.get(game.homeTeamId);
-    const away = totals.get(game.awayTeamId);
-    // One-score margins beyond 24 points add little signal; cap blowouts.
-    const margin = Math.max(-24, Math.min(24, game.homeScore - game.awayScore));
-    if (home) { home.diff += margin; home.games += 1; }
-    if (away) { away.diff -= margin; away.games += 1; }
-  }
-  return new Map([...totals].map(([id, t]) => {
-    if (!t.games) return [id, 0];
-    const rating = (t.diff / t.games) * (t.games / (t.games + priorGames));
-    return [id, Math.max(-10, Math.min(10, rating))];
-  }));
+export function boardWeek(open: Array<{ week: number }>, stragglers = 3): number {
+  const first = Math.min(...open.map((g) => g.week));
+  const later = open.filter((g) => g.week > first).map((g) => g.week);
+  const leftInFirst = open.filter((g) => g.week === first).length;
+  return leftInFirst <= stragglers && later.length ? Math.min(...later) : first;
 }
 
 export async function syncPlayoffOdds(runs = Number(process.env.PLAYOFF_SIM_RUNS ?? 5000)): Promise<{ processed: number; week?: number; error?: string }> {
@@ -69,8 +61,9 @@ export async function syncPlayoffOdds(runs = Number(process.env.PLAYOFF_SIM_RUNS
   const simTeams: SimTeam[] = teams.map((t) => ({ id: t.id, conference: t.conference!, division: t.division!, ...records.get(t.id)! }));
   const ratings = teamRatings(teams, played);
   const remaining: RemainingGame[] = open.map((g) => ({ id: g.id, homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, homeWinProbability: ratingWinProbability(ratings.get(g.homeTeamId) ?? 0, ratings.get(g.awayTeamId) ?? 0) }));
-  const week = Math.min(...open.map((g) => g.week));
-  const rootingGames = open.filter((g) => g.week === week).map((g) => g.id);
+  const week = boardWeek(open);
+  // "Root for" covers the board week plus any stragglers (Monday night) from the week before.
+  const rootingGames = open.filter((g) => g.week <= week).map((g) => g.id);
 
   const result = simulatePlayoffOdds({ teams: simTeams, played, remaining, runs, seed: season.year * 100 + week, rootingGames });
 

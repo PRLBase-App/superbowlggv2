@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@sbgg/db", () => ({ prisma: {} }));
-const { parseEspnStandings, teamRatings } = await import("./playoff-odds");
+const { boardWeek, parseEspnStandings, teamRatings } = await import("./playoff-odds");
 
 describe("playoff odds inputs", () => {
   it("reads ESPN clinch markers and seeds", () => {
@@ -29,5 +29,17 @@ describe("playoff odds inputs", () => {
     expect(ratings.get("A")).toBeCloseTo(13.5 * (2 / 7), 5);
     expect(ratings.get("B")).toBeCloseTo(-13.5 * (2 / 7), 5);
     expect(ratings.get("C")).toBe(0);
+  });
+});
+
+describe("boardWeek", () => {
+  it("stays on the current week while most of its games are open", () => {
+    expect(boardWeek([...Array(10).fill({ week: 14 }), ...Array(16).fill({ week: 15 })])).toBe(14);
+  });
+  it("moves to the next slate when only Monday night is left", () => {
+    expect(boardWeek([{ week: 14 }, ...Array(16).fill({ week: 15 })])).toBe(15);
+  });
+  it("keeps the last week when nothing follows", () => {
+    expect(boardWeek([{ week: 18 }, { week: 18 }])).toBe(18);
   });
 });

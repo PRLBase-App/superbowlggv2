@@ -5,7 +5,10 @@ const body = `# Superbowl.gg
 ## Canonical data pages
 
 - [NFC, AFC and division standings](https://superbowl.gg/nfl/standings)
-- [NFL playoff picture](https://superbowl.gg/nfl/playoffs)
+- [NFL playoff picture and simulated playoff chances](https://superbowl.gg/nfl/playoffs)
+- [NFL playoff predictor (pick remaining games, see seeds)](https://superbowl.gg/nfl/playoff-predictor)
+- [Clinched and eliminated NFL teams](https://superbowl.gg/nfl/playoffs/eliminated)
+- [Projected NFL draft order](https://superbowl.gg/nfl/draft-order)
 - [NFL schedule](https://superbowl.gg/nfl/schedule)
 - [NFL scores, newest week first](https://superbowl.gg/nfl/scores)
 - [NFL player statistical leaders](https://superbowl.gg/nfl/stats)

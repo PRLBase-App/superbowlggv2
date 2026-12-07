@@ -66,3 +66,15 @@ describe("NFL season simulation", () => {
     expect(slots[0]!.candidates.length).toBeGreaterThan(1);
   });
 });
+
+describe("rooting filter", () => {
+  it("drops games between two teams of the other conference", () => {
+    const teams = league();
+    const remaining = divisionRoundRobin(teams, () => 0.5);
+    const afcOnly = remaining.find((g) => g.homeTeamId.startsWith("AFC"))!;
+    const result = simulatePlayoffOdds({ teams, played: [], remaining, runs: 400, rootingGames: [afcOnly.id] });
+    expect(result.rooting.get("NFC-East-1")).toEqual([]);
+    // The teams playing always see their own game.
+    expect(result.rooting.get(afcOnly.homeTeamId)).toHaveLength(1);
+  });
+});

@@ -14,5 +14,6 @@ export async function GET() {
     { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}`, lastmod: team.updatedAt, changefreq: "daily", priority: 0.7 },
     { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}/schedule`, lastmod: team.updatedAt, changefreq: "daily", priority: 0.6 },
     { loc: `${sitemapBaseUrl}/nfl/teams/${team.slug}/roster`, lastmod: team.updatedAt, changefreq: "weekly", priority: 0.5 },
+    { loc: `${sitemapBaseUrl}/nfl/playoffs/scenarios/${team.slug}`, changefreq: "daily", priority: 0.7 },
   ]));
 }

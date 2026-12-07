@@ -124,6 +124,21 @@ const HUB_CATALOG: Record<string, HubLink> = {
     label: "NFL Injury Report Designations Guide",
     hint: "DNP, Limited, Questionable & Doubtful rules",
   },
+  predictor: {
+    href: "/nfl/playoff-predictor",
+    label: "NFL Playoff Predictor",
+    hint: "Pick every game, see seeds 1–7",
+  },
+  eliminated: {
+    href: "/nfl/playoffs/eliminated",
+    label: "Clinched & Eliminated Tracker",
+    hint: "Who is in, who is out, who is alive",
+  },
+  draftOrder: {
+    href: "/nfl/draft-order",
+    label: "NFL Draft Order",
+    hint: "Projected first round & tiebreaks",
+  },
   guidePlayoffs: {
     href: "/blog/nfl-playoff-picture-how-wild-card-clinching-magic-numbers-work",
     label: "NFL Playoff Clinching & Seeds Guide",
@@ -132,18 +147,18 @@ const HUB_CATALOG: Record<string, HubLink> = {
 };
 
 const CONTEXT_KEYS: Record<NflHubContext, Array<keyof typeof HUB_CATALOG>> = {
-  standings: ["playoffs", "scores", "tvSchedule", "teams", "powerRankings", "superBowlOdds", "widgets", "predict"],
+  standings: ["playoffs", "predictor", "eliminated", "scores", "tvSchedule", "teams", "powerRankings", "superBowlOdds", "widgets", "predict"],
   scores: ["tvSchedule", "schedule", "standings", "odds", "injuries", "playoffs", "widgets", "predict"],
   "tv-schedule": ["scores", "schedule", "odds", "standings", "injuries", "teams", "predict", "guideScheduleFormula"],
   schedule: ["tvSchedule", "scores", "standings", "playoffs", "teams", "odds", "guideScheduleFormula", "predict"],
-  team: ["standings", "playoffs", "scores", "tvSchedule", "injuries", "stats", "matchups", "superBowlOdds"],
+  team: ["standings", "playoffs", "predictor", "scores", "tvSchedule", "injuries", "stats", "matchups", "superBowlOdds"],
   roster: ["injuries", "stats", "standings", "tvSchedule", "scores", "teams", "guideInjuryReport", "predict"],
   matchup: ["odds", "scores", "standings", "injuries", "playoffs", "matchups", "oddsCalculator", "predict"],
   stats: ["teams", "standings", "injuries", "scores", "powerRankings", "playoffs", "predict", "superBowl"],
-  playoffs: ["standings", "superBowlOdds", "powerRankings", "scores", "schedule", "guidePlayoffs", "widgets", "predict"],
+  playoffs: ["predictor", "eliminated", "draftOrder", "playoffs", "standings", "superBowlOdds", "powerRankings", "scores", "schedule", "guidePlayoffs", "widgets", "predict"],
   odds: ["oddsCalculator", "scores", "tvSchedule", "superBowlOdds", "playoffs", "injuries", "standings", "predict"],
   injuries: ["guideInjuryReport", "tvSchedule", "scores", "odds", "stats", "teams", "standings", "predict"],
-  "power-rankings": ["standings", "playoffs", "superBowlOdds", "scores", "stats", "teams", "matchups", "predict"],
+  "power-rankings": ["standings", "playoffs", "draftOrder", "superBowlOdds", "scores", "stats", "teams", "matchups", "predict"],
   "super-bowl": ["superBowlOdds", "squares", "propBets", "playoffs", "standings", "scores", "widgets", "predict"],
   blog: ["standings", "scores", "tvSchedule", "playoffs", "odds", "stats", "widgets", "squares"],
 };
