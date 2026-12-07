@@ -4,16 +4,20 @@ import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { getInjuries, getGames, getSeason } from "@/lib/data";
 import { isHistoricalNflSeason, nflSeasonLabel } from "@/lib/season";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
-  return {
-    title: `${label} Injuries — Injury Report`,
-    description: historical ? `Archived injury observations for the ${season?.year} NFL provider season.` : "NFL injury report: who's out, questionable or doubtful for the upcoming slate.",
-    alternates: { canonical: "/nfl/injuries" },
-  };
+  return buildPageMetadata({
+    title: historical ? `${label} Injury Report Archive` : [`NFL Injury Report Today (${easternDay()})`, ": Out & Questionable"],
+    description: historical
+      ? `Complete ${season?.year ?? ""} NFL injury report archive with player game designations.`
+      : "Updated NFL injury report for this week's slate: every player listed Out, Doubtful or Questionable with team status and matchup impact.",
+    canonical: "/nfl/injuries",
+  });
 }
 
 export const revalidate = 120;
@@ -27,7 +31,7 @@ export default async function NflInjuriesPage() {
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Injuries" }]} />
-      <SeoHubShell title={`${label} Injury Report`} description={historical ? "Archived injury observations returned for the configured provider season." : "NFL injury reporting and provider coverage for the selected season."}>
+      <SeoHubShell title={`${label} Injury Report`} description={historical ? "Season injury observations and player game designations." : "Updated NFL injury report: players listed Out, Doubtful or Questionable for the upcoming slate."}>
         {!covered || !injuries.length ? <EmptyState title="Injury coverage is unavailable" body="Our current dataset does not provide a complete injury report. An empty report does not mean every player is healthy. Check official team reports before relying on a player's status." /> : null}
         <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
           {(covered ? injuries : []).map((i) => (
@@ -53,6 +57,7 @@ export default async function NflInjuriesPage() {
             ))}
           </p>
         ) : null}
+        <RelatedNflHubs context="injuries" excludeHref="/nfl/injuries" />
       </SeoHubShell>
     </>
   );

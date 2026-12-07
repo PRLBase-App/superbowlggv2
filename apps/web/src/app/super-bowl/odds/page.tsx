@@ -6,13 +6,17 @@ import { SuperBowlFavorites } from "@/components/futures-markets";
 import { RegionPartnerOffers } from "@/components/trade-actions";
 import { faqJsonLd } from "@/lib/answers";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 
-export const metadata: Metadata = {
-  title: "Super Bowl LXI Odds (2027): Favorites, Futures & Lines",
-  description: "Live 2027 Super Bowl LXI championship odds and market-implied probabilities, plus official moneyline, spread and total lines once the matchup is set.",
-  alternates: { canonical: "/super-bowl/odds" },
-};
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: [`Super Bowl LXI Odds (${easternDay()}): 2027`, " Favorites & Futures"],
+    description: "Live 2027 Super Bowl LXI championship odds and market-implied probabilities, plus moneyline, spread & over/under lines once the matchup is set.",
+    canonical: "/super-bowl/odds",
+  });
+}
 
 export const revalidate = 60;
 
@@ -59,6 +63,7 @@ export default async function SuperBowlOddsPage() {
           { href: "/super-bowl/predictions", label: "Predictions" },
           { href: "/super-bowl/squares", label: "Free Squares grid" },
           { href: "/super-bowl/prop-bets", label: "Prop bet sheet" },
+          { href: "/widgets?widget=super-bowl-odds", label: "Embed live widget" },
         ]}
       >
         <SuperBowlFavorites limit={16} />
@@ -103,6 +108,7 @@ export default async function SuperBowlOddsPage() {
         <p className="text-sm text-brand-muted">
           Compare weekly lines on <Link href="/nfl/odds" className="text-brand-primary hover:underline">NFL odds</Link>, convert prices with the <Link href="/nfl/odds-calculator" className="text-brand-primary hover:underline">NFL odds &amp; prediction-market calculator</Link>, or track contenders in the <Link href="/nfl/playoffs" className="text-brand-primary hover:underline">NFL playoff picture</Link> · <Link href="/responsible-gaming" className="text-brand-primary hover:underline">responsible gaming</Link>.
         </p>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/odds" />
       </SeoHubShell>
     </>
   );

@@ -4,12 +4,13 @@ import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { NflOddsCalculator } from "@/components/odds-calculator";
 import { faqJsonLd } from "@/lib/answers";
 import { formatAmerican, fromCents } from "@/lib/odds-math";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Odds Calculator: Implied Probability, Vig & Market Converter",
-  description: "Convert American NFL odds, Decimal odds, Fractional odds and Polymarket cent prices instantly. Calculate payouts, remove sportsbook vig and compare prediction-market edge.",
-  alternates: { canonical: "/nfl/odds-calculator" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Odds Calculator: Implied Probability", ", Vig & Converter"],
+  description: "Convert American NFL odds (-110, +150), Decimal, Fractional & Polymarket cent prices instantly. Calculate payouts and remove sportsbook vig.",
+  canonical: "/nfl/odds-calculator",
+});
 
 export const revalidate = 86_400;
 

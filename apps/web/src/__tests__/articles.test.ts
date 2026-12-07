@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { editorialSeedArticles } from "../../../../packages/db/prisma/blog-seed";
 import { expansionSeedArticles } from "../../../../packages/db/prisma/blog-seed-expansion";
+import { expansionSeedArticlesV2 } from "../../../../packages/db/prisma/blog-seed-expansion-2";
 import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, slugify } from "@/lib/article-utils";
 import { articleInputSchema } from "@/lib/article-validation";
 
@@ -73,6 +74,30 @@ describe("launch editorial library", () => {
   it("validates every expansion article strictly against the publishing schema", () => {
     expect(expansionSeedArticles.length).toBe(10);
     for (const article of expansionSeedArticles) {
+      const parsed = articleInputSchema.safeParse({
+        authorId: "editorial-author",
+        title: article.title,
+        slug: article.slug,
+        excerpt: article.excerpt,
+        body: article.body,
+        category: article.category,
+        tags: article.tags,
+        status: "PUBLISHED",
+        featured: article.featured,
+        heroImageUrl: "",
+        heroImageAlt: "",
+        seoTitle: article.seoTitle,
+        seoDescription: article.seoDescription,
+        sourceLinks: article.sourceLinks,
+      });
+      expect(parsed.success, `${article.slug}: ${parsed.success ? "" : parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`).toBe(true);
+    }
+  });
+
+  it("validates every v2 expansion article strictly against the publishing schema and word floor", () => {
+    expect(expansionSeedArticlesV2.length).toBe(10);
+    for (const article of expansionSeedArticlesV2) {
+      expect(articleWordCount(article.body), article.slug).toBeGreaterThanOrEqual(750);
       const parsed = articleInputSchema.safeParse({
         authorId: "editorial-author",
         title: article.title,

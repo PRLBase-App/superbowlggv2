@@ -20,7 +20,7 @@ const HUB_CANONICAL_PATHS = new Set([
   "/nfl/news", "/nfl/tv-schedule", "/nfl/teams", "/nfl/players", "/nfl/injuries", "/nfl/playoffs", "/nfl/power-rankings",
   "/super-bowl", "/super-bowl/predictions", "/super-bowl/odds", "/super-bowl/schedule",
   "/super-bowl/history", "/super-bowl/winners", "/super-bowl/mvp", "/super-bowl/records",
-  "/super-bowl/locations", "/super-bowl/stadiums", "/affiliate-disclosure", "/responsible-gaming",
+  "/super-bowl/locations", "/super-bowl/stadiums", "/widgets", "/affiliate-disclosure", "/responsible-gaming",
   "/privacy", "/terms", "/authors/superbowl-gg-editorial",
 ]);
 
@@ -69,9 +69,18 @@ export const viewport: Viewport = {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [user, requestHeaders] = await Promise.all([getSessionUser(), headers()]);
-  const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
+  const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-sbgg-pathname") ?? "";
+  const isEmbed = pathname === "/embed" || pathname.startsWith("/embed/");
+  if (isEmbed) {
+    return (
+      <html lang="en" className={`${inter.variable} ${oswald.variable}`} suppressHydrationWarning>
+        <body className="min-h-screen bg-transparent text-brand-text antialiased">{children}</body>
+      </html>
+    );
+  }
+  const user = await getSessionUser();
+  const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
   const canonical = HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
   const organizationJsonLd = {
     "@context": "https://schema.org",

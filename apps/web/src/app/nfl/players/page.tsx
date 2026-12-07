@@ -4,12 +4,13 @@ import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { prisma, type Prisma } from "@sbgg/db";
 import { getTeams } from "@/lib/data";
 import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Players — Search Stats & Game Logs",
-  description: "Search NFL player profiles by name or team and explore season-specific statistics and game logs.",
-  alternates: { canonical: "/nfl/players" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Players: Search Stats, Rosters", " & Game Logs"],
+  description: "Search NFL player profiles by name or team for live season stats, game logs, jersey numbers, depth charts and injury status.",
+  canonical: "/nfl/players",
+});
 export const revalidate = 600;
 
 export default async function NflPlayersPage({ searchParams }: { searchParams: Promise<{ team?: string; q?: string; page?: string }> }) {
@@ -30,7 +31,7 @@ export default async function NflPlayersPage({ searchParams }: { searchParams: P
   const players = await prisma.player.findMany({ where, include: { team: true }, orderBy: [{ name: "asc" }, { id: "asc" }], skip: (page - 1) * 48, take: 48 });
   const pageUrl = (next: number) => `/nfl/players?${new URLSearchParams({ ...(sp.team ? { team: sp.team } : {}), ...(q ? { q } : {}), page: String(next) })}`;
   return <><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Players" }]} />
-    <SeoHubShell title="NFL Players" description="Search player profiles, season statistics and game logs. Current roster listings require a season-specific provider observation.">
+    <SeoHubShell title="NFL Players" description="Search NFL player profiles, season statistics, game logs and current team rosters.">
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="text-sm">Player name<input name="q" defaultValue={q} maxLength={100} placeholder="Search players" className="ml-2 rounded border border-brand-border bg-brand-surface p-2" /></label>
         <label className="text-sm">Team<select name="team" defaultValue={sp.team ?? ""} className="ml-2 rounded border border-brand-border bg-brand-surface p-2"><option value="">All teams</option>{teams.map(t => <option value={t.id} key={t.id}>{t.name}</option>)}</select></label>

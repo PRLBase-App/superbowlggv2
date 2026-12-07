@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { faqJsonLd } from "@/lib/answers";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl Records — Points, Margins & History",
-  description: "Super Bowl records: biggest blowouts, highest scores, most championships and MVP records.",
-  alternates: { canonical: "/super-bowl/records" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl Records: Biggest Blowouts", ", Scores & History"],
+  description: "All-time Super Bowl records from 1967 to 2026: biggest margin of victory (45 pts), highest-scoring game (75 pts), lowest-scoring Super Bowl & team titles.",
+  canonical: "/super-bowl/records",
+});
 
 export const revalidate = 3600;
 
@@ -22,9 +25,20 @@ export default async function SuperBowlRecordsPage() {
   const biggestMargin = [...parsed].sort((a, b) => (a.winScore - a.lossScore) - (b.winScore - b.lossScore)).at(-1);
   const highestTotal = [...parsed].sort((a, b) => (a.winScore + a.lossScore) - (b.winScore + b.lossScore)).at(-1);
   const lowestTotal = [...parsed].sort((a, b) => (a.winScore + a.lossScore) - (b.winScore + b.lossScore))[0];
+  const faq = [
+    ...(biggestMargin ? [{
+      question: "What is the biggest blowout in Super Bowl history?",
+      answer: `In Super Bowl ${biggestMargin.number} (${biggestMargin.year}), the ${biggestMargin.winner} won ${biggestMargin.score} — a ${biggestMargin.winScore - biggestMargin.lossScore}-point margin.`,
+    }] : []),
+    ...(highestTotal ? [{
+      question: "What was the highest-scoring Super Bowl ever?",
+      answer: `Super Bowl ${highestTotal.number} (${highestTotal.year}) produced ${highestTotal.winScore + highestTotal.lossScore} combined points (${highestTotal.score}).`,
+    }] : []),
+  ];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "Records" }]} />
       <SeoHubShell title="Super Bowl Records" description="The biggest wins, highest-scoring games and other Super Bowl superlatives.">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -53,6 +67,7 @@ export default async function SuperBowlRecordsPage() {
         <p className="text-sm text-brand-muted">
           Full game-by-game data on the <a className="text-brand-primary hover:underline" href="/super-bowl/history">history page</a>. Records are computed from the factual game results above.
         </p>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/records" />
       </SeoHubShell>
     </>
   );

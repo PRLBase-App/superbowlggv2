@@ -15,6 +15,8 @@ import { cache } from "react";
 import { prisma } from "@sbgg/db";
 import { asOfDate, faqJsonLd, ordinal, recordText, teamSnapshot } from "@/lib/answers";
 import { gamesBehind, sortStandings } from "@/lib/standings";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
 const loadTeamPage = cache(async (slug: string) => {
   const team = await getTeam(slug);
@@ -33,13 +35,6 @@ const loadTeamPage = cache(async (slug: string) => {
   return { team, snapshot: teamSnapshot(team, divisionRows, games), divisionRows: sortStandings(divisionRows), playoffPct, asOf: team.standings[0]?.lastUpdated ?? null };
 });
 
-/** Fit a search title into ~62 characters by dropping the least important parts first. */
-function fitTitle(parts: string[], max = 62): string {
-  const kept = [...parts];
-  while (kept.join("").length > max && kept.length > 1) kept.pop();
-  return kept.join("");
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const data = await loadTeamPage(slug);
@@ -49,22 +44,29 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const place = snapshot.divisionRank && snapshot.division ? `, ${ordinal(snapshot.divisionRank)} in ${snapshot.division}` : "";
   const odds = playoffPct.get(team.id);
   const short = team.name.split(" ").at(-1) ?? team.name;
-  // Keyword first ("<Team> standings" matches both "cowboys standings" and "dallas cowboys standings"),
-  // then the live answer: record, place and the market's playoff chance, which no standings widget shows.
-  const title = snapshot.record
-    ? fitTitle([`${short} Standings ${year}: ${snapshot.record}`, place, odds != null ? ` · ${odds}% Playoff Odds` : ""])
-    : `${team.name} Standings, Schedule & Stats ${year}`;
-  const gb = snapshot.gamesBack && snapshot.divisionRank && snapshot.divisionRank > 1 && snapshot.leaderName ? `, ${snapshot.gamesBack} GB of the ${snapshot.leaderName.split(" ").at(-1)}` : "";
-  const description = snapshot.record
-    ? `${team.name}: ${snapshot.record}${place}${gb}${asOf ? ` (updated ${asOfDate(asOf)})` : ""}. Full ${snapshot.division ?? "division"} table${odds != null ? `, ${odds}% playoff odds` : ", playoff race"}, next game & free picks.`
-    : `${team.name} ${year} standings, schedule, scores and team stats, updated after every game.`;
+  const upcoming = [...team.homeGames, ...team.awayGames]
+    .filter((g) => g.status === "SCHEDULED" || g.status === "LIVE")
+    .sort((x, y) => x.scheduledAt.getTime() - y.scheduledAt.getTime())[0];
+  const opp = upcoming ? (upcoming.homeTeamId === team.id ? upcoming.awayTeam.shortName : upcoming.homeTeam.shortName) : null;
   const isFranchise = team.conference === "AFC" || team.conference === "NFC";
-  return {
+
+  // Keep Team + Standings + Record + Year + W-L + Playoff Odds within 60 chars across all 32 teams.
+  const title = snapshot.record
+    ? odds != null
+      ? [`${short} Standings & Record ${year} (${snapshot.record})`, `: ${odds}% Playoff Odds`, place]
+      : [`${short} Standings & Record ${year} (${snapshot.record})`, place, " · Schedule"]
+    : `${team.name} Standings, Record & Schedule ${year}`;
+  const gb = snapshot.gamesBack && snapshot.divisionRank && snapshot.divisionRank > 1 && snapshot.leaderName ? `, ${snapshot.gamesBack} GB of ${snapshot.leaderName.split(" ").at(-1)}` : "";
+  const description = snapshot.record
+    ? `${team.name}: ${snapshot.record}${place}${gb}${asOf ? ` (updated ${asOfDate(asOf)})` : ""}.${odds != null ? ` ${odds}% playoff odds.` : ""} ${snapshot.division ?? "Division"} table, schedule${opp ? `, next vs ${opp}` : ""}, roster & odds.`
+    : `${team.name} ${year} standings, record, schedule, roster, player stats and live odds.`;
+
+  return buildPageMetadata({
     title,
-    description: description.length > 160 ? `${description.slice(0, 157).replace(/[ ,.;:]+\S*$/, "")}…` : description,
-    alternates: { canonical: `/nfl/teams/${team.slug}` },
-    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
-  };
+    description,
+    canonical: `/nfl/teams/${team.slug}`,
+    robots: isFranchise ? undefined : { index: false, follow: true },
+  });
 }
 
 export const revalidate = 300;
@@ -218,6 +220,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             <div className="space-y-2">{snapshot.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}</div>
           </section>
         ) : null}
+        <RelatedNflHubs context="team" excludeHref={`/nfl/teams/${team.slug}`} />
       </SeoHubShell>
     </>
   );

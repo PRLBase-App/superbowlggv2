@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui";
 import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, getPublishedArticle, getRelatedArticles, safeJsonLd } from "@/lib/articles";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { matchupSlug } from "@/lib/matchups";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
 export const revalidate = 300;
 
@@ -18,28 +20,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) return { title: "Article not found" };
-  const title = article.seoTitle || article.title;
-  const description = article.seoDescription || article.excerpt;
   const url = `https://superbowl.gg/blog/${article.slug}`;
-  return {
-    title,
-    description,
+  return buildPageMetadata({
+    title: article.seoTitle || article.title,
+    description: article.seoDescription || article.excerpt,
+    canonical: url,
     keywords: article.tags,
     authors: [{ name: article.author.name, url: `https://superbowl.gg/authors/${article.author.slug}` }],
-    alternates: { canonical: url },
+    openGraphType: "article",
     openGraph: {
       type: "article",
       url,
-      title,
-      description,
       publishedTime: article.publishedAt?.toISOString(),
       modifiedTime: article.updatedAt.toISOString(),
       authors: [`https://superbowl.gg/authors/${article.author.slug}`],
       tags: article.tags,
       ...(article.heroImageUrl ? { images: [{ url: article.heroImageUrl, alt: article.heroImageAlt || article.title }] } : {}),
     },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  });
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -145,6 +143,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       </article>
 
       {related.length ? <section className="mt-12"><div className="mb-5 flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-primary">Continue reading</p><h2 className="mt-2 font-display text-3xl font-bold text-brand-text">Related NFL analysis</h2></div><Link href="/blog" className="hidden text-sm font-bold text-brand-primary hover:underline sm:block">View all articles</Link></div><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{related.map((item) => <ArticleCard key={item.id} article={item} />)}</div></section> : null}
+      <RelatedNflHubs context="blog" excludeHref={`/blog/${article.slug}`} />
     </div>
   );
 }

@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { prisma } from "@sbgg/db";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { faqJsonLd } from "@/lib/answers";
 import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
 const GROUPS: Array<{ label: string; positions: string[] }> = [
   { label: "Quarterbacks", positions: ["QB"] },
@@ -38,12 +41,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { team, players, year } = data;
   const isFranchise = team.conference === "AFC" || team.conference === "NFC";
   const qbs = players.filter((player) => player.position === "QB").slice(0, 2).map((player) => player.name).join(", ");
-  return {
-    title: `${team.name} Roster ${year}: Depth by Position, Numbers & Status`,
-    description: `${team.name} ${year} roster with ${players.length} players by position, jersey numbers, college and injury status${qbs ? ` (QBs: ${qbs})` : ""}.`,
-    alternates: { canonical: `/nfl/teams/${team.slug}/roster` },
-    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
-  };
+  const skill = players.filter((player) => ["RB", "WR", "TE"].includes((player.position ?? "").toUpperCase())).slice(0, 2).map((player) => player.name).join(", ");
+  return buildPageMetadata({
+    title: [`${team.name} Roster & Players ${year}`, ": Depth & Numbers", ": Players"],
+    description: `Complete ${year} ${team.name} roster (${players.length} players): ${qbs ? `QBs ${qbs}` : "all position groups"}${skill ? `, plus ${skill}` : ""} — jersey numbers, depth & status.`,
+    canonical: `/nfl/teams/${team.slug}/roster`,
+    robots: isFranchise ? undefined : { index: false, follow: true },
+  });
 }
 
 export const revalidate = 3600;
@@ -55,8 +59,33 @@ export default async function TeamRosterPage({ params }: { params: Promise<{ slu
   const { team, players, year } = data;
   const grouped = GROUPS.map((group) => ({ ...group, players: players.filter((player) => player.position && group.positions.includes(player.position.toUpperCase())) }));
   const other = players.filter((player) => !player.position || !GROUPS.some((group) => group.positions.includes(player.position!.toUpperCase())));
+  const qbs = players.filter((player) => player.position === "QB").map((player) => player.name);
+  const rosterFaq = [
+    {
+      question: `How many players are on the ${team.name} ${year} roster?`,
+      answer: `There are ${players.length} players listed on the ${year} ${team.name} roster across offense, defense and special teams.`,
+    },
+    ...(qbs.length ? [{
+      question: `Who are the quarterbacks on the ${team.name} ${year} roster?`,
+      answer: `The ${year} ${team.name} quarterbacks listed are ${qbs.join(", ")}.`,
+    }] : []),
+  ];
+  const teamRosterSchema = {
+    "@context": "https://schema.org",
+    "@type": "SportsTeam",
+    name: team.name,
+    url: `https://superbowl.gg/nfl/teams/${team.slug}`,
+    sport: "American football",
+    athlete: players.slice(0, 25).map((player) => ({
+      "@type": "Person",
+      name: player.name,
+      url: `https://superbowl.gg/nfl/players/${player.slug}`,
+    })),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(teamRosterSchema).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(rosterFaq)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Teams", href: "/nfl/teams" }, { label: team.name, href: `/nfl/teams/${team.slug}` }, { label: "Roster" }]} />
       <SeoHubShell title={`${team.name} roster ${year}`} description={`${players.length} players by position group.`} links={[{ href: `/nfl/teams/${team.slug}`, label: "Standings & stats" }, { href: `/nfl/teams/${team.slug}/schedule`, label: "Schedule" }, { href: "/nfl/injuries", label: "Injury report" }]}>
         <div className="grid gap-4 md:grid-cols-2">
@@ -74,6 +103,11 @@ export default async function TeamRosterPage({ params }: { params: Promise<{ slu
             </section>
           ))}
         </div>
+        <section className="mt-8 space-y-2">
+          <h2 className="font-display text-xl font-semibold text-brand-text">{team.shortName} roster FAQ</h2>
+          {rosterFaq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
+        </section>
+        <RelatedNflHubs context="roster" excludeHref={`/nfl/teams/${team.slug}/roster`} />
       </SeoHubShell>
     </>
   );

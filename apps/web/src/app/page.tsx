@@ -17,12 +17,13 @@ import { currentNflSeasonYear, gameWeekLabel } from "@/lib/season";
 import { getPublishedArticles } from "@/lib/articles";
 import { ArticleCard } from "@/components/article-card";
 import { ExternalMarkets } from "@/components/external-markets";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "Free NFL Pick'em, Predictions, Scores & Super Bowl Odds",
-  description: "Pick every NFL game in one tap for free, then follow live scores, standings, odds and prediction markets on the road to Super Bowl LXI in February 2027.",
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Free NFL Pick'em, Scores, Standings", " & Super Bowl Odds"],
+  description: "Pick every NFL game in one tap for free, then follow live scores, AFC & NFC standings, odds and prediction markets on the road to Super Bowl LXI.",
+  canonical: "/",
+});
 
 export const revalidate = 60;
 

@@ -5,10 +5,12 @@ import { ArrowRight, BookOpenCheck, Database, FileCheck2, Rss } from "lucide-rea
 import { ArticleCard } from "@/components/article-card";
 import { EmptyState } from "@/components/ui";
 import { getArticleCategories, getPublishedArticles, safeJsonLd } from "@/lib/articles";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Analysis, Guides and Super Bowl Research",
-  description: "Original, source-backed NFL analysis from Superbowl.gg: 2026 season guides, matchup context, stats education, playoff rules and Super Bowl history.",
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Analysis, Guides & Super Bowl Research", ": 2026"],
+  description: "Source-backed NFL guides & analysis: 2026 schedule formulas, injury designations, playoff tiebreakers, odds math, key numbers & Super Bowl history.",
+  canonical: "https://superbowl.gg/blog",
   alternates: {
     canonical: "https://superbowl.gg/blog",
     types: { "application/rss+xml": "https://superbowl.gg/blog/feed.xml" },
@@ -16,10 +18,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://superbowl.gg/blog",
-    title: "NFL Analysis, Guides and Super Bowl Research",
-    description: "Original NFL research with named sources, transparent methodology and useful season context.",
   },
-};
+});
 
 export const revalidate = 300;
 

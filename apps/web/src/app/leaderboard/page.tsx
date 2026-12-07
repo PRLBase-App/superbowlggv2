@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { LeaderboardBoard } from "@/components/leaderboard-board";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Prediction Leaderboard",
-  description: "Top NFL predictors by points, accuracy, ROI and units across weekly, monthly, season and all-time rankings.",
-  alternates: { canonical: "/leaderboard/all-time" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Prediction Leaderboard", ": Top Pickers & ROI"],
+  description: "Top NFL predictors ranked by settled pick accuracy, ROI, points and units across weekly, monthly, season and all-time leaderboards.",
+  canonical: "/leaderboard/all-time",
+});
 
 export const revalidate = 60;
 

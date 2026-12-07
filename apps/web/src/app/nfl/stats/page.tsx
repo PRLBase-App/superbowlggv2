@@ -6,15 +6,40 @@ import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";
 import { getSeason } from "@/lib/data";
 import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 import { sumObserved } from "@sbgg/core";
 
-export function generateMetadata(): Metadata {
-  return {
-    title: `${currentNflSeasonYear()} NFL Stats & Player Leaders`,
-    description: `Current ${currentNflSeasonYear()} NFL statistical leaders from available completed regular-season game records.`,
-    alternates: { canonical: "/nfl/stats" },
-  };
+export async function generateMetadata(): Promise<Metadata> {
+  const year = currentNflSeasonYear();
+  const season = await getSeason();
+  let leaderNote = "";
+  if (season) {
+    const rows = await prisma.playerGameStats.findMany({
+      where: { game: { seasonId: season.id, seasonType: "REGULAR", status: "FINAL" } },
+      select: { passingYards: true, rushingYards: true, receivingYards: true, player: { select: { name: true } } },
+    });
+    const byPlayer = new Map<string, { name: string; pass: number; rush: number; rec: number }>();
+    for (const r of rows) {
+      const cur = byPlayer.get(r.player.name) ?? { name: r.player.name, pass: 0, rush: 0, rec: 0 };
+      cur.pass += r.passingYards ?? 0;
+      cur.rush += r.rushingYards ?? 0;
+      cur.rec += r.receivingYards ?? 0;
+      byPlayer.set(r.player.name, cur);
+    }
+    const list = [...byPlayer.values()];
+    const topPass = [...list].sort((a, b) => b.pass - a.pass)[0];
+    const topRush = [...list].sort((a, b) => b.rush - a.rush)[0];
+    if (topPass && topPass.pass > 0) {
+      leaderNote = ` Current leaders: ${topPass.name} (${topPass.pass.toLocaleString()} pass yds)${topRush && topRush.rush > 0 ? `, ${topRush.name} (${topRush.rush.toLocaleString()} rush yds)` : ""}.`;
+    }
+  }
+  return buildPageMetadata({
+    title: [`${year} NFL Stat Leaders`, ": Passing, Rushing & Receiving"],
+    description: `Live ${year} NFL stat leaders updated after every game: passing, rushing, receiving yards & fantasy leaders, plus player game logs.${leaderNote}`,
+    canonical: "/nfl/stats",
+  });
 }
 
 export const revalidate = 600;
@@ -83,9 +108,21 @@ export default async function NflStatsPage() {
   }
   const all = [...totals.values()];
   const top = (key: keyof Pick<LeaderRow, "passingYards" | "rushingYards" | "receivingYards" | "fantasyPoints">) => [...all].filter((row) => row[key] != null && row[key]! > 0).sort((left, right) => right[key]! - left[key]!).slice(0, 10);
+  const topPassers = top("passingYards").slice(0, 5);
+  const statsSchema = topPassers.length ? {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${currentYear} NFL Passing Yard Leaders`,
+    itemListElement: topPassers.map((row, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: { "@type": "Person", name: row.name, url: `https://superbowl.gg/nfl/players/${row.slug}` },
+    })),
+  } : null;
 
   return (
     <>
+      {statsSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(statsSchema).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: `${currentYear} stats` }]} />
       <SeoHubShell title={`${currentYear} NFL Stats`} description="Season totals calculated from genuine completed regular-season games. Historical game rows are excluded from every current leaderboard.">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -104,6 +141,7 @@ export default async function NflStatsPage() {
         </div>
 
         <section className="rounded-2xl border border-brand-border bg-brand-surface p-6"><h2 className="font-display text-2xl font-semibold normal-case text-brand-text">How these 2026 leaderboards are calculated</h2><p className="mt-3 max-w-4xl text-sm leading-7 text-brand-muted">Each player&apos;s passing, rushing, receiving and fantasy totals are summed across completed 2026 regular-season games. The table does not rank single-game performances, mix preseason production into regular-season totals or pull rows from a historical archive. Corrections from the upstream dataset are reflected after the next synchronization.</p><p className="mt-3 text-sm text-brand-muted">Explore <Link href="/nfl/standings" className="font-semibold text-brand-primary hover:underline">current team records</Link>, see how production shapes the <Link href="/nfl/power-rankings" className="font-semibold text-brand-primary hover:underline">NFL power rankings</Link>, or visit the <Link href="/nfl/players" className="font-semibold text-brand-primary hover:underline">NFL player directory</Link> for individual profiles.</p></section>
+        <RelatedNflHubs context="stats" excludeHref="/nfl/stats" />
       </SeoHubShell>
     </>
   );

@@ -2,18 +2,33 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { faqJsonLd } from "@/lib/answers";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl History — Every Game Since 1967",
-  description: "Complete Super Bowl history: every game, score, MVP and venue from Super Bowl I to today.",
-  alternates: { canonical: "/super-bowl/history" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl History: Every Game, Score", " & MVP Since 1967"],
+  description: "Complete Super Bowl history from Super Bowl I (1967) to Super Bowl LX (2026) and LXI (2027): every winner, final score, losing team, MVP & host stadium.",
+  canonical: "/super-bowl/history",
+});
+
+const HISTORY_FAQ = [
+  {
+    question: "When was the first Super Bowl played?",
+    answer: "Super Bowl I was played on January 15, 1967 at the Los Angeles Memorial Coliseum, where the Green Bay Packers defeated the Kansas City Chiefs 35–10.",
+  },
+  {
+    question: "Who won the most recent Super Bowl?",
+    answer: "Super Bowl LX (2026) is the most recently completed championship, with Super Bowl LXI scheduled for February 14, 2027 at SoFi Stadium in Inglewood, CA.",
+  },
+];
 
 export const revalidate = 3600;
 
 export default async function SuperBowlHistoryPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(HISTORY_FAQ)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "History" }]} />
       <SeoHubShell title="Super Bowl History" description="Every Super Bowl from I (1967) to the present: winners, scores, MVPs and venues.">
         <p className="mb-4 text-sm text-brand-muted">Browse the <Link href="/super-bowl/winners" className="font-semibold text-brand-primary hover:underline">complete winners list</Link>, explore <Link href="/super-bowl/records" className="font-semibold text-brand-primary hover:underline">championship records</Link>, or check the <Link href="/super-bowl/schedule" className="font-semibold text-brand-primary hover:underline">next Super Bowl schedule</Link>.</p>
@@ -45,6 +60,7 @@ export default async function SuperBowlHistoryPage() {
             </tbody>
           </table>
         </div>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/history" />
       </SeoHubShell>
     </>
   );

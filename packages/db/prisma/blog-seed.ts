@@ -1,4 +1,5 @@
 import { expansionSeedArticles } from "./blog-seed-expansion";
+import { expansionSeedArticlesV2 } from "./blog-seed-expansion-2";
 
 export interface EditorialSeedArticle {
   slug: string;
@@ -32,7 +33,7 @@ export const editorialSeedArticles: EditorialSeedArticle[] = [
     tags: ["Polymarket", "Kalshi", "DraftKings", "NFL prediction markets", "NFL betting"],
     featured: true,
     seoTitle: "Polymarket vs Kalshi vs DraftKings for NFL Betting",
-    seoDescription: "Compare NFL markets, pricing, fees, wallet requirements, geographic availability and settlement across Polymarket, Kalshi and DraftKings.",
+    seoDescription: "Compare NFL markets, odds pricing, fees, wallet setup, state availability and payout rules across Polymarket, Kalshi and DraftKings.",
     publishedAt: "2026-09-28T10:00:00.000Z",
     sourceLinks: [
       { title: "Polymarket — trading fees", url: "https://docs.polymarket.com/trading/fees" },
@@ -88,7 +89,7 @@ An NFL opinion is not a guaranteed return. Only risk funds you can afford to los
     tags: ["2026 NFL season", "NFL schedule", "Super Bowl LXI", "NFL playoffs"],
     featured: true,
     seoTitle: "2026 NFL Season Guide: Schedule, Playoffs & Super Bowl LXI",
-    seoDescription: "A source-backed guide to the 2026 NFL schedule, key dates, playoff rounds and Super Bowl LXI at SoFi Stadium on February 14, 2027.",
+    seoDescription: "Complete 2026 NFL season calendar: regular-season dates, playoff schedule, seeding rules and Super Bowl LXI on Feb 14, 2027 at SoFi Stadium.",
     publishedAt: "2026-08-11T12:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — 2026–2027 important dates", url: "https://operations.nfl.com/calendar-events/nfl-important-dates" },
@@ -157,8 +158,8 @@ The central principle is simple: schedule facts come from the league and synchro
     category: "Odds Education",
     tags: ["NFL spread", "moneyline", "NFL odds", "point spread"],
     featured: true,
-    seoTitle: "NFL Spread vs Moneyline: Point Spreads and Odds Explained",
-    seoDescription: "Learn the difference between NFL moneylines, point spreads and totals, including prices, pushes and timestamped odds snapshots.",
+    seoTitle: "NFL Spread vs Moneyline: Point Spreads & Odds Explained",
+    seoDescription: "Learn the exact difference between NFL moneylines, point spreads and over/under totals, including payouts, key numbers and pushes.",
     publishedAt: "2026-08-11T12:05:00.000Z",
     sourceLinks: [
       { title: "The Odds API — market and odds documentation", url: "https://the-odds-api.com/liveapi/guides/v4/" },
@@ -224,8 +225,8 @@ That is why responsible analysis should show its assumptions, source and time. T
     category: "Odds Education",
     tags: ["Super Bowl odds", "line movement", "NFL betting lines", "odds history"],
     featured: false,
-    seoTitle: "Why NFL Odds Move: Super Bowl Lines and Market Movement",
-    seoDescription: "Understand why NFL spreads, totals and moneylines change—and why source, bookmaker and timestamp matter when analyzing line movement.",
+    seoTitle: "Why NFL Odds Move: Line Movement & Super Bowl Markets",
+    seoDescription: "See why NFL spreads, totals and Super Bowl odds shift — from injury reports and sharp action to weather and public betting splits.",
     publishedAt: "2026-08-11T12:10:00.000Z",
     sourceLinks: [
       { title: "The Odds API — historical odds snapshots", url: "https://the-odds-api.com/liveapi/guides/v4/" },
@@ -383,8 +384,8 @@ None of this determines who will win. Seeding describes qualification, home fiel
     category: "Matchup Guide",
     tags: ["NFL Week 1", "2026 NFL schedule", "NFL matchups", "NFL predictions"],
     featured: true,
-    seoTitle: "2026 NFL Week 1 Matchup Guide and Key Games",
-    seoDescription: "Preview the key games on the official 2026 NFL Week 1 schedule and learn which verified factors matter before kickoff.",
+    seoTitle: "2026 NFL Week 1 Matchup Guide & Key Opening Games",
+    seoDescription: "Key matchups from the 2026 NFL Week 1 schedule plus the verified stats, injury news and schedule spots that matter before kickoff.",
     publishedAt: "2026-08-11T12:20:00.000Z",
     sourceLinks: [
       { title: "NFL.com — complete 2026 Week 1 schedule", url: "https://www.nfl.com/news/2026-nfl-schedule-release-complete-slate-of-week-1-games" },
@@ -537,8 +538,8 @@ That approach does not produce a guaranteed pick. It produces an analysis anothe
     category: "Injuries",
     tags: ["NFL injury report", "questionable", "practice report", "NFL injuries"],
     featured: false,
-    seoTitle: "NFL Injury Report Statuses Explained: DNP, Limited, Questionable",
-    seoDescription: "Understand NFL practice participation, game-status labels, reporting deadlines and why limited practice does not automatically mean a player is out.",
+    seoTitle: "NFL Injury Report Statuses: DNP, Limited & Questionable",
+    seoDescription: "What NFL practice participation (DNP, Limited, Full) and game-status tags mean, reporting deadlines & when players still suit up.",
     publishedAt: "2026-08-11T12:30:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — 2026–2027 reporting calendar", url: "https://operations.nfl.com/calendar-events/nfl-important-dates" },
@@ -626,8 +627,8 @@ Injury reports reduce uncertainty; they do not remove it. Keeping each stage and
     category: "Super Bowl History",
     tags: ["Super Bowl spread", "Super Bowl results", "Super Bowl line", "Super Bowl history"],
     featured: false,
-    seoTitle: "Super Bowl Point Spread History and Recent Results",
-    seoDescription: "Review recent Super Bowl results and archived point spreads, including Super Bowl LX, with source and timestamp caveats explained.",
+    seoTitle: "Super Bowl Point Spread History & Recent Results (1967–2026)",
+    seoDescription: "Review recent Super Bowl final scores, point spreads and underdogs who covered — including Super Bowl LX — with full historical context.",
     publishedAt: "2026-08-11T12:35:00.000Z",
     sourceLinks: [
       { title: "Covers — Super Bowl point spread archive", url: "https://www.covers.com/sportsoddshistory/nfl-super-bowl/" },
@@ -701,8 +702,8 @@ They cannot remove uncertainty from a future game. Read them alongside the offic
     category: "Stats Lab",
     tags: ["NFL bye week", "rest advantage", "NFL travel", "schedule analysis"],
     featured: false,
-    seoTitle: "NFL Byes, Rest and Travel Advantage: Measured Honestly",
-    seoDescription: "How analysts measure bye-week and rest edges in the NFL, what the research actually shows, and why travel claims need context.",
+    seoTitle: "NFL Bye Week, Rest & Travel Advantage: What Data Shows",
+    seoDescription: "How bye weeks, short-week Thursday games and cross-country travel affect NFL team performance and win rates according to historical data.",
     publishedAt: "2026-08-21T12:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — how the NFL schedule is made", url: "https://operations.nfl.com/calendar-events/nfl-schedule/making-the-schedule" },
@@ -744,8 +745,8 @@ None of this makes byes, rest and travel irrelevant. It makes them context — i
     category: "Injuries",
     tags: ["NFL injury report", "questionable designation", "DNP", "injury analysis"],
     featured: false,
-    seoTitle: "NFL Injury Report Designations: DNP, Limited, Questionable, Doubtful",
-    seoDescription: "What NFL injury report practice designations and game statuses mean, when they are published, and how to interpret them responsibly.",
+    seoTitle: "NFL Injury Designations: Questionable vs Doubtful vs Out",
+    seoDescription: "What Questionable, Doubtful, Out, DNP and Limited practice designations mean on the NFL injury report and when final inactives drop.",
     publishedAt: "2026-08-21T12:30:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — injury report procedures", url: "https://operations.nfl.com/for-fans/football-safety/injury-report-policy" },
@@ -791,8 +792,8 @@ Official regular-season injury-report procedures begin with Kickoff Weekend on S
     category: "Playoffs",
     tags: ["Super Bowl LXI", "2026 NFL season", "SoFi Stadium", "NFL playoffs", "Super Bowl host city"],
     featured: false,
-    seoTitle: "Super Bowl LXI at SoFi Stadium: Date, Host City & Playoff Path | Superbowl.gg",
-    seoDescription: "Source-backed guide to Super Bowl LXI on Feb 14, 2027 at SoFi Stadium: venue features, the historic ABC/ESPN broadcast and the full 2026–27 postseason calendar.",
+    seoTitle: "Super Bowl LXI at SoFi Stadium: Date, TV & Playoff Path",
+    seoDescription: "Guide to Super Bowl LXI on Feb 14, 2027 at SoFi Stadium: venue details, historic ABC/ESPN broadcast and the full 2026–27 NFL playoff calendar.",
     publishedAt: "2026-09-15T10:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — 2026–2027 important dates", url: "https://operations.nfl.com/calendar-events/nfl-important-dates" },
@@ -876,8 +877,8 @@ The road to Super Bowl LXI at SoFi Stadium will unfold across 284 total games. B
       "interconference matchups",
     ],
     featured: false,
-    seoTitle: "AFC vs NFC Schedule Formula: How the 17-Game Rotation Works | Superbowl.gg",
-    seoDescription: "The complete guide to the NFL schedule formula: how the 17-game calendar is built, 4-year AFC vs. NFC rotations, 17th game rules, and home-field balance.",
+    seoTitle: "AFC vs NFC Schedule Formula: 17-Game Rotation Explained",
+    seoDescription: "How the NFL builds every team's 17-game schedule: 4-year AFC vs. NFC rotations, division pairings, 17th-game rules and home-field balance.",
     publishedAt: "2026-09-18T10:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — how the NFL schedule is made", url: "https://operations.nfl.com/calendar-events/nfl-schedule/making-the-schedule" },
@@ -1006,8 +1007,8 @@ The 272 games of the 2026 regular season are governed by mathematics, not guessw
       "Super Bowl LXI",
     ],
     featured: false,
-    seoTitle: "Super Bowl Winners by Team: Most Championships | Superbowl.gg",
-    seoDescription: "Complete list of Super Bowl winners by team, all-time Lombardi Trophy standings, repeat champions, and dynasty records through Super Bowl LX.",
+    seoTitle: "Super Bowl Winners by Team: Most Championships (1967–2026)",
+    seoDescription: "Complete list of Super Bowl winners by team, all-time Lombardi Trophy standings, repeat champions and dynasty records through Super Bowl LX.",
     publishedAt: "2026-09-22T10:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — Super Bowl history and records", url: "https://operations.nfl.com/gameday/super-bowl/" },
@@ -1174,8 +1175,8 @@ Every Lombardi Trophy tells a story of tactical execution, roster construction, 
       "Super Bowl LXI",
     ],
     featured: false,
-    seoTitle: "Super Bowl MVP Winners: Complete History & Leaders | Superbowl.gg",
-    seoDescription: "Complete list of Super Bowl MVP winners, all-time award leaders, positional breakdown, and voting procedures from Super Bowl I through Super Bowl LX.",
+    seoTitle: "Super Bowl MVP Winners: Complete List & Leaders (1967–2026)",
+    seoDescription: "Every Super Bowl MVP winner from Super Bowl I to LX, plus all-time multi-time MVP leaders, position breakdown and how the award is voted.",
     publishedAt: "2026-09-25T10:00:00.000Z",
     sourceLinks: [
       { title: "NFL Football Operations — Super Bowl history and records", url: "https://operations.nfl.com/gameday/super-bowl/" },
@@ -1400,8 +1401,8 @@ As 32 franchises contest the 2026 regular season for the opportunity to lift the
     category: "Season Guide",
     tags: ["NFL bye weeks", "2026 NFL schedule", "bye week schedule", "schedule analysis"],
     featured: false,
-    seoTitle: "2026 NFL Bye Week Schedule: All 32 Teams | Superbowl.gg",
-    seoDescription: "Find every team's 2026 NFL bye week, check the official weekly sources, and use a clear checklist for fantasy roster planning and schedule analysis.",
+    seoTitle: "2026 NFL Bye Week Schedule: All 32 Teams & Weekly Lookup",
+    seoDescription: "Find every NFL team's 2026 bye week (Weeks 5–14) in one fast lookup table — plus how to plan fantasy rosters and schedule spots.",
     // Use the actual first seed/publication time, not the local draft time.
     publishedAt: null,
     sourceLinks: [
@@ -1507,4 +1508,5 @@ Suppose two fictional clubs are scheduled to meet on **October 25, 2026 at 17:00
 Use both prior games and the upcoming fixture in the calculation. Label whether you measure from kickoff or from the final whistle; do not mix the two conventions. A rest differential is a scheduling input, not a prediction of stamina, player availability or the result. For the broader analytical limits, use the linked rest explainer rather than treating this calendar as a betting model.`,
   },
   ...expansionSeedArticles,
+  ...expansionSeedArticlesV2,
 ];

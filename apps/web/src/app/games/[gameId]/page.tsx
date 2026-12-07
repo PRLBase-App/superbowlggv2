@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
-import { fitDescription, fitTitle } from "@/lib/seo-titles";
+import { buildPageMetadata } from "@/lib/seo-titles";
 import { marketsFor } from "@/lib/ticker";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,20 +33,19 @@ export async function generateMetadata({ params }: { params: Promise<{ gameId: s
   // Search-intent titles that fit Google's display: before kickoff odds, prediction and TV channel (plus the
   // market favourite's chance, which no other result shows); during and after the game, the score first.
   const market = g.status === "FINAL" ? undefined : (await marketsFor([g.id], new Date())).get(g.id);
-  const title = g.status === "FINAL"
-    ? fitTitle([`${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore}`, " Recap & Box Score", " Recap"])
+  const titleParts = g.status === "FINAL"
+    ? [`${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore}`, " Recap & Box Score", " Recap"]
     : g.status === "LIVE"
-      ? fitTitle([`${away} vs ${home} Live Score: ${g.awayScore}-${g.homeScore}`, " · Live Odds & Stats"])
-      : fitTitle([`${away} vs ${home} (${day}): Odds, Prediction`, " & TV Channel", market ? ` · ${market.team} ${market.cents}%` : null]);
-  const description = fitDescription(g.status === "FINAL"
+      ? [`${away} vs ${home} Live Score: ${g.awayScore}-${g.homeScore}`, " · Live Odds & Stats"]
+      : [`${away} vs ${home} (${day}): Odds, Prediction`, " & TV Channel", market ? ` · ${market.team} ${market.cents}%` : null];
+  const description = g.status === "FINAL"
     ? `${g.awayTeam.name} ${g.awayScore}, ${g.homeTeam.name} ${g.homeScore} (${weekTitle}). Final score, scoring plays, win probability, box score and player stats.`
-    : `${g.awayTeam.name} at ${g.homeTeam.name}, ${kickoff} ET${g.broadcast ? ` on ${g.broadcast}` : ""}.${market ? ` Polymarket: ${market.team} ${market.cents}% to win.` : ""} Live odds, free one-tap pick and live game center.`);
-  return {
-    title,
+    : `${g.awayTeam.name} at ${g.homeTeam.name}, ${kickoff} ET${g.broadcast ? ` on ${g.broadcast}` : ""}.${market ? ` Polymarket: ${market.team} ${market.cents}% to win.` : ""} Live odds, free one-tap pick and live game center.`;
+  return buildPageMetadata({
+    title: titleParts,
     description,
-    alternates: { canonical: `/games/${g.id}` },
-    openGraph: { title: `${g.awayTeam.abbreviation} @ ${g.homeTeam.abbreviation} — Game Center`, description: `${weekTitle} matchup, odds and community picks on Superbowl.gg` },
-  };
+    canonical: `/games/${g.id}`,
+  });
 }
 
 export const revalidate = 30;
@@ -168,6 +167,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
 
       <nav aria-label="Game center sections" className="sticky top-16 z-30 -mx-3 flex gap-1 overflow-x-auto border-y border-brand-border bg-brand-surface px-3 py-2 text-xs font-semibold md:top-24 md:mx-0 md:rounded-xl md:border" >
         {["Live", "Plays", "Stats", "Players", "Markets", "Analysis"].map((tab) => <a key={tab} href={`#${tab.toLowerCase()}`} className="whitespace-nowrap rounded-lg px-3 py-2 text-brand-primary hover:bg-brand-surface2">{tab}</a>)}
+        <Link href={`/widgets?widget=game&gameId=${game.id}`} className="ml-auto whitespace-nowrap rounded-lg px-3 py-2 text-brand-muted hover:bg-brand-surface2 hover:text-brand-primary">Embed live widget</Link>
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-3">

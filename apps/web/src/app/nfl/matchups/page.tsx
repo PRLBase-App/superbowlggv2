@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { getMatchupTeams, matchupSlug } from "@/lib/matchups";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Rivalries & Head-to-Head Records: Every Matchup Since 1999",
-  description: "Head-to-head records, last meetings and next games for every NFL matchup, starting with all 48 division rivalries.",
-  alternates: { canonical: "/nfl/matchups" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Rivalries & Head-to-Head Records", ": All Matchups"],
+  description: "All-time NFL head-to-head series records, last meetings, playoff history and next game odds for every matchup and division rivalry since 1999.",
+  canonical: "/nfl/matchups",
+});
 
 export const revalidate = 86400;
 

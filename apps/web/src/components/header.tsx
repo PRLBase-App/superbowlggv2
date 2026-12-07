@@ -12,12 +12,12 @@ import { LiveTicker } from "@/components/live-ticker";
 const NAV = [
   { href: "/nfl/scores", label: "Scores" },
   { href: "/nfl/schedule", label: "Schedule" },
+  { href: "/nfl/tv-schedule", label: "TV Schedule" },
   { href: "/nfl/standings", label: "Standings" },
+  { href: "/nfl/playoffs", label: "Playoffs" },
   { href: "/nfl/teams", label: "Teams" },
   { href: "/predict", label: "Pick'em", highlight: true },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/nfl/odds", label: "Odds & Markets" },
-  { href: "/nfl/news", label: "News" },
+  { href: "/nfl/odds", label: "Odds" },
   { href: "/super-bowl", label: "Super Bowl LXI" },
 ];
 

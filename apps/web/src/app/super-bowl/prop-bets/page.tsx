@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { SuperBowlPropSheet } from "@/components/super-bowl-prop-sheet";
 import { faqJsonLd } from "@/lib/answers";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Free Printable Super Bowl LXI Prop Bet Sheet (2027 Party Game)",
-  description: "Play or print a free 20-question Super Bowl LXI (2027) prop bet sheet with coin toss, national anthem, halftime show, Gatorade color and MVP props plus automatic scoring.",
-  alternates: { canonical: "/super-bowl/prop-bets" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Free Printable Super Bowl LXI Prop Bet Sheet", " (2027)"],
+  description: "Play or print a free 20-question Super Bowl LXI (2027) prop bet sheet with coin toss, anthem, halftime, Gatorade & MVP props plus live host scoring.",
+  canonical: "/super-bowl/prop-bets",
+});
 
 export const revalidate = 86_400;
 
@@ -72,6 +74,9 @@ export default function SuperBowlPropBetsPage() {
             </details>
           ))}
         </section>
+        <div className="no-print">
+          <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/prop-bets" />
+        </div>
       </SeoHubShell>
     </>
   );

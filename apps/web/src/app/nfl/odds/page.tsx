@@ -7,12 +7,35 @@ import { sideMarketsFor } from "@/lib/ticker";
 import { CryptoTradingStrip } from "@/components/game-odds-card";
 import { RegionPartnerOffers, TradeActions } from "@/components/trade-actions";
 import { prisma } from "@sbgg/db";
+import { faqJsonLd } from "@/lib/answers";
+import { getCurrentSlateWeek } from "@/lib/prediction-data";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "NFL Odds This Week: Moneylines, Spreads, Totals & Prediction Markets",
-  description: "Compare current NFL moneylines, point spreads, totals and available player props from configured sportsbook data providers.",
-  alternates: { canonical: "/nfl/odds" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const slate = await getCurrentSlateWeek();
+  const weekLabel = slate ? (slate.seasonType === "POST" ? "Playoffs" : `Week ${slate.week}`) : "This Week";
+  return buildPageMetadata({
+    title: [`NFL Odds ${weekLabel} (${easternDay()})`, ": Spreads, Lines & Markets"],
+    description: `Live NFL ${weekLabel} spreads, moneylines, over/under totals and Polymarket win probabilities — compare sportsbook lines vs prediction market odds.`,
+    canonical: "/nfl/odds",
+  });
+}
+
+const ODDS_FAQ = [
+  {
+    question: "How do NFL prediction market odds compare to sportsbook moneylines?",
+    answer: "Prediction market prices trade in cents (e.g. 60¢ = 60% implied probability) without traditional sportsbook vig, while sportsbooks quote American odds such as -150. Use our NFL Odds Calculator to convert between formats and spot edge.",
+  },
+  {
+    question: "What do NFL point spreads, moneylines and totals mean?",
+    answer: "The moneyline picks the straight-up winner, the point spread handicaps the favorite by a margin of points (e.g. -3.5), and the total (over/under) is the combined points scored by both teams.",
+  },
+  {
+    question: "Does Superbowl.gg accept real-money sportsbook wagers?",
+    answer: "No. Superbowl.gg displays live odds and market probabilities for comparison and free Pick'em contests; it never accepts sportsbook wagers.",
+  },
+];
 
 export const revalidate = 60;
 
@@ -33,10 +56,11 @@ export default async function NflOddsPage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(ODDS_FAQ)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Odds" }]} />
       <SeoHubShell
         title="NFL Odds"
-        description="Compare real provider moneylines, spreads, totals and available player props. Superbowl.gg never accepts wagers."
+        description="Compare live NFL spreads, moneylines, totals and prediction-market probabilities for every matchup. Superbowl.gg never accepts wagers."
         links={[
           { href: "/nfl/odds-calculator", label: "Odds & Vig Calculator" },
           { href: "/super-bowl/odds", label: "Super Bowl LXI Odds" },
@@ -140,6 +164,11 @@ export default async function NflOddsPage() {
           </>
         )}
         <p className="text-xs text-brand-muted">Odds are informational and may change. Every movement is retained as a timestamped snapshot. Review our <Link href="/affiliate-disclosure" className="text-brand-primary hover:underline">affiliate disclosure</Link> and <Link href="/responsible-gaming" className="text-brand-primary hover:underline">responsible gaming guidance</Link>.</p>
+        <section className="space-y-2">
+          <h2 className="font-display text-xl font-semibold text-brand-text">NFL Odds FAQ</h2>
+          {ODDS_FAQ.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
+        </section>
+        <RelatedNflHubs context="odds" excludeHref="/nfl/odds" />
       </SeoHubShell>
     </>
   );

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl LXI Date, Time & Stadium (Feb 14, 2027)",
-  description: "Super Bowl LXI is scheduled for Sunday, February 14, 2027 at SoFi Stadium in Inglewood, California. Date, venue, kickoff details and party tools.",
-  alternates: { canonical: "/super-bowl/schedule" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl LXI Date, Time & Stadium", " (Feb 14, 2027)"],
+  description: "Super Bowl LXI is Sunday, February 14, 2027 at SoFi Stadium in Inglewood, CA. Confirmed date, kickoff details, TV broadcast & party game tools.",
+  canonical: "/super-bowl/schedule",
+});
 
 export const revalidate = 3600;
 
@@ -30,6 +32,7 @@ export default async function SuperBowlSchedulePage() {
             <Link href="/leaderboard" className="text-brand-primary hover:underline">leaderboard</Link>.
           </p>
         </Card>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/schedule" />
       </SeoHubShell>
     </>
   );

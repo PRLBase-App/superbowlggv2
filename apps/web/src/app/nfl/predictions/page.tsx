@@ -5,12 +5,13 @@ import { EmptyState } from "@/components/ui";
 import { getPredictionFeed } from "@/lib/data";
 import { timeAgo } from "@sbgg/core";
 import { gameWeekLabel } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Predictions & Picks — Community Picks for Every Game",
-  description: "Community NFL predictions and picks. Follow top predictors, see consensus and build your own record.",
-  alternates: { canonical: "/nfl/predictions" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Predictions & Picks: Free Consensus", " for Every Game"],
+  description: "See community NFL predictions, consensus picks and tracked predictor records for every matchup — lock in your own free picks before kickoff.",
+  canonical: "/nfl/predictions",
+});
 
 export const revalidate = 30;
 

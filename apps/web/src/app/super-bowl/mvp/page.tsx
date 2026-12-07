@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { faqJsonLd } from "@/lib/answers";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl MVPs — Complete List",
-  description: "Every Super Bowl MVP from Bart Starr (I) to the present.",
-  alternates: { canonical: "/super-bowl/mvp" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl MVPs: Complete Winners List", " (1967–2026)"],
+  description: "Every Super Bowl MVP winner from Bart Starr (Super Bowl I) through Super Bowl LX, plus all-time multi-time MVP leaders Tom Brady, Joe Montana & Patrick Mahomes.",
+  canonical: "/super-bowl/mvp",
+});
 
 export const revalidate = 3600;
 
@@ -17,9 +20,20 @@ export default async function SuperBowlMvpPage() {
     for (const name of sb.mvp.split(" / ")) mvpCounts.set(name, (mvpCounts.get(name) ?? 0) + 1);
   }
   const top = [...mvpCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const faq = [
+    {
+      question: "Who has won the most Super Bowl MVP awards?",
+      answer: `${top[0]?.[0] ?? "Tom Brady"} holds the all-time record with ${top[0]?.[1] ?? 5} Super Bowl MVP awards.`,
+    },
+    {
+      question: "Has a defensive player or losing-team player ever won Super Bowl MVP?",
+      answer: "Yes. Chuck Howley (Super Bowl V, Dallas Cowboys) is the only player from a losing team to win Super Bowl MVP, and several defensive stars including Harvey Martin, Randy White, Richard Dent, Ray Lewis, Malcolm Smith and Von Miller have won the award.",
+    },
+  ];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "MVP" }]} />
       <SeoHubShell title="Super Bowl MVPs" description="Every Super Bowl MVP, with the all-time leaders.">
         <div className="grid gap-6 lg:grid-cols-3">
@@ -46,6 +60,7 @@ export default async function SuperBowlMvpPage() {
             </div>
           </aside>
         </div>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/mvp" />
       </SeoHubShell>
     </>
   );

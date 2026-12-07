@@ -10,7 +10,7 @@ import { getPlayer, resolveRenamedPlayerSlug } from "@/lib/data";
 import { playerStatColumns } from "@/lib/player-stats";
 import { observedProfileHeight, observedRosterStatus } from "@/lib/player-profile-facts";
 import { currentNflSeasonYear } from "@/lib/season";
-import { fitTitle } from "@/lib/seo-titles";
+import { buildPageMetadata } from "@/lib/seo-titles";
 import { observedStat } from "@sbgg/core";
 import { prisma, type PlayerGameStats } from "@sbgg/db";
 
@@ -18,16 +18,54 @@ export const revalidate = 600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const player = await prisma.player.findUnique({ where: { slug }, select: { id: true, name: true, slug: true, position: true } });
+  const player = await prisma.player.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      position: true,
+      jerseyNumber: true,
+      team: { select: { name: true, abbreviation: true } },
+    },
+  });
   if (!player) return { title: "Player not found" };
-  const statsCount = await prisma.playerGameStats.count({ where: { playerId: player.id } });
   const year = currentNflSeasonYear();
-  return {
-    title: fitTitle([`${player.name} Stats ${year}`, ": Game Log & Totals", player.position ? ` (${player.position})` : null]),
-    description: `${player.name}: NFL profile, ${year} season statistics and game logs with source coverage explained.`,
-    alternates: { canonical: `/nfl/players/${player.slug}` },
-    ...(statsCount === 0 ? { robots: { index: false, follow: true } } : {}),
-  };
+  const [statsCount, seasonRows] = await Promise.all([
+    prisma.playerGameStats.count({ where: { playerId: player.id } }),
+    prisma.playerGameStats.findMany({
+      where: { playerId: player.id, game: { season: { year }, seasonType: "REGULAR", status: "FINAL" } },
+      select: { passingYards: true, passingTds: true, rushingYards: true, rushingTds: true, receivingYards: true, receivingTds: true },
+    }),
+  ]);
+  const totals = seasonRows.reduce(
+    (acc, row) => ({
+      passYds: acc.passYds + (row.passingYards ?? 0),
+      passTd: acc.passTd + (row.passingTds ?? 0),
+      rushYds: acc.rushYds + (row.rushingYards ?? 0),
+      rushTd: acc.rushTd + (row.rushingTds ?? 0),
+      recYds: acc.recYds + (row.receivingYards ?? 0),
+      recTd: acc.recTd + (row.receivingTds ?? 0),
+    }),
+    { passYds: 0, passTd: 0, rushYds: 0, rushTd: 0, recYds: 0, recTd: 0 },
+  );
+  const statBits: string[] = [];
+  if (totals.passYds > 0) statBits.push(`${totals.passYds.toLocaleString()} pass yds, ${totals.passTd} TD`);
+  if (totals.rushYds > 0) statBits.push(`${totals.rushYds.toLocaleString()} rush yds${totals.rushTd ? `, ${totals.rushTd} TD` : ""}`);
+  if (totals.recYds > 0) statBits.push(`${totals.recYds.toLocaleString()} rec yds${totals.recTd ? `, ${totals.recTd} TD` : ""}`);
+  const teamTag = player.team?.abbreviation
+    ? ` (${player.team.abbreviation}${player.position ? ` ${player.position}` : ""})`
+    : player.position
+      ? ` (${player.position})`
+      : null;
+  const roleLabel = [player.team?.name, player.position, player.jerseyNumber != null ? `#${player.jerseyNumber}` : null].filter(Boolean).join(" · ");
+  const description = `${player.name}${roleLabel ? ` (${roleLabel})` : ""}: ${year} NFL stats${seasonRows.length ? ` across ${seasonRows.length} games` : ""}${statBits.length ? ` — ${statBits.slice(0, 2).join("; ")}` : ""}, game logs & career totals.`;
+  return buildPageMetadata({
+    title: [`${player.name} Stats ${year}`, teamTag, ": Game Log & Career"],
+    description,
+    canonical: `/nfl/players/${player.slug}`,
+    robots: statsCount === 0 ? { index: false, follow: true } : undefined,
+  });
 }
 
 function ageOn(birthDate: Date, date: Date): number {

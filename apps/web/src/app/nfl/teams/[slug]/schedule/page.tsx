@@ -7,6 +7,8 @@ import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { NextGameCta } from "@/components/next-game-cta";
 import { faqJsonLd, recordText } from "@/lib/answers";
 import { currentNflSeasonYear, gameWeekTitle } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
 const ET = "America/New_York";
 
@@ -27,14 +29,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const data = await load(slug);
   if (!data) return { title: "Team not found" };
-  const { team, year, standing } = data;
+  const { team, games, year, standing } = data;
   const isFranchise = team.conference === "AFC" || team.conference === "NFC";
-  return {
-    title: `${team.name} Schedule ${year}: Dates, Kickoff Times, TV Channels & Results`,
-    description: `Full ${year} ${team.name} schedule${standing ? ` (${recordText(standing)})` : ""}: every game with date, kickoff time in ET, TV channel, opponent and final score.`,
-    alternates: { canonical: `/nfl/teams/${team.slug}/schedule` },
-    ...(isFranchise ? {} : { robots: { index: false, follow: true } }),
-  };
+  const next = games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE");
+  const opp = next ? (next.homeTeamId === team.id ? next.awayTeam : next.homeTeam) : null;
+  const nextWhen = next
+    ? `${next.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ET })} ${next.scheduledAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ET })} ET`
+    : null;
+  return buildPageMetadata({
+    title: [`${team.shortName} Schedule ${year}`, standing ? ` (${recordText(standing)})` : null, ": Next Game, TV & Results"],
+    description: `${year} ${team.name} schedule${standing ? ` (${recordText(standing)})` : ""}${opp && nextWhen ? `: next ${next?.homeTeamId === team.id ? "vs" : "at"} ${opp.shortName} (${nextWhen}${next?.broadcast ? `, ${next.broadcast}` : ""})` : ""}. Every date, TV channel & score.`,
+    canonical: `/nfl/teams/${team.slug}/schedule`,
+    robots: isFranchise ? undefined : { index: false, follow: true },
+  });
 }
 
 export const revalidate = 600;
@@ -89,6 +96,7 @@ export default async function TeamSchedulePage({ params }: { params: Promise<{ s
           <h2 className="font-display text-xl font-semibold text-brand-text">{team.shortName} schedule FAQ</h2>
           {faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
         </section>
+        <RelatedNflHubs context="schedule" excludeHref={`/nfl/teams/${team.slug}/schedule`} />
       </SeoHubShell>
     </>
   );

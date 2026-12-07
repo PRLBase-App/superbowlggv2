@@ -27,6 +27,7 @@ const COMMUNITY_LINKS = [
   { href: "/super-bowl", label: "Super Bowl LXI guide" },
   { href: "/super-bowl/squares", label: "Free Super Bowl Squares" },
   { href: "/super-bowl/prop-bets", label: "Printable Prop Bet Sheet" },
+  { href: "/widgets", label: "Free embeddable NFL widgets" },
   { href: "/blog/feed.xml", label: "NFL analysis RSS feed" },
 ];
 

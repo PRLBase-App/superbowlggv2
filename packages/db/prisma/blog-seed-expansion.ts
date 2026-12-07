@@ -145,8 +145,8 @@ Always check official live game states on our [NFL scoreboard](/nfl/scores), tra
     category: "Odds Education",
     tags: ["NFL odds", "American odds", "implied probability", "odds calculator", "sportsbook vig"],
     featured: true,
-    seoTitle: "How to Read NFL Odds: American, Decimal & Implied Probability",
-    seoDescription: "Understand NFL American odds (-110, +150), decimal odds, implied probability formulas, vig/overround and how Polymarket cent prices compare.",
+    seoTitle: "How to Read NFL Odds: American, Decimal & Implied Odds",
+    seoDescription: "Convert American NFL odds (-110, +150) and decimal odds into implied probability, remove sportsbook vig and compare Polymarket cent prices.",
     publishedAt: "2026-12-04T02:35:00.000Z",
     sourceLinks: [
       { title: "The Odds API — Odds Formats & Documentation", url: "https://the-odds-api.com/liveapi/guides/v4/" },
@@ -427,8 +427,8 @@ Assign 1 point per standard question and 2 points for harder milestones, collect
     category: "Odds Education",
     tags: ["NFL prediction markets", "Polymarket", "event contracts", "order books", "crypto trading"],
     featured: true,
-    seoTitle: "NFL Prediction Markets Explained: Shares, Order Books & Rules",
-    seoDescription: "Learn how NFL prediction markets price games from 1¢ to 99¢, how order books and slippage work, early position exits and geographic compliance rules.",
+    seoTitle: "NFL Prediction Markets: Order Books, Shares & Rules",
+    seoDescription: "How NFL prediction markets price games from 1¢ to 99¢, how order books and slippage work, early exits and US vs global availability.",
     publishedAt: "2026-12-04T02:15:00.000Z",
     sourceLinks: [
       { title: "Polymarket — Documentation & Order Book Mechanics", url: "https://docs.polymarket.com/" },

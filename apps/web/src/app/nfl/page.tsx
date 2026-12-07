@@ -8,12 +8,15 @@ import { GameOddsCard } from "@/components/game-odds-card";
 import { getSlateGames } from "@/lib/prediction-data";
 import { sideMarketsFor } from "@/lib/ticker";
 import { currentNflSeasonYear, nflSeasonLabel } from "@/lib/season";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Today: Schedule, Scores, Standings & Odds This Week",
-  description: "Complete NFL hub: schedule, scores, standings, odds, predictions, team pages, player stats and injury reports.",
-  alternates: { canonical: "/nfl" },
-};
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: [`NFL Today (${easternDay()}): Scores, Schedule`, ", Standings & Odds"],
+    description: "Complete 2026 NFL hub: live scores, TV schedule, AFC & NFC standings, playoff picture, odds, player stat leaders, rosters and injury reports.",
+    canonical: "/nfl",
+  });
+}
 
 export const revalidate = 60;
 

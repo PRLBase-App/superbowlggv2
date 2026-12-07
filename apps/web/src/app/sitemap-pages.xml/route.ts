@@ -24,6 +24,7 @@ const publicPages: { path: string; frequency: SitemapEntry["changefreq"]; priori
   { path: "/nfl/predictions", frequency: "hourly", priority: 0.9 },
   { path: "/nfl/odds", frequency: "hourly", priority: 0.8 },
   { path: "/nfl/odds-calculator", frequency: "monthly", priority: 0.8 },
+  { path: "/widgets", frequency: "weekly", priority: 0.8 },
   { path: "/nfl/stats", frequency: "daily", priority: 0.7 },
   { path: "/nfl/teams", frequency: "weekly", priority: 0.7 },
   { path: "/nfl/players", frequency: "weekly", priority: 0.6 },

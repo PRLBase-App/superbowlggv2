@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { SuperBowlSquaresBoard } from "@/components/super-bowl-squares";
 import { faqJsonLd } from "@/lib/answers";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Free Super Bowl LXI Squares Generator (Printable 10×10 Grid)",
-  description: "Create a free, printable 10×10 Super Bowl LXI (2027) Squares grid with random 0–9 number generator, quarter payout calculator and shareable link — no login needed.",
-  alternates: { canonical: "/super-bowl/squares" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Free Super Bowl LXI Squares Generator", " (Printable 10×10)"],
+  description: "Create a free, printable 10×10 Super Bowl LXI (2027) Squares grid with random 0–9 number generator, quarter payout calculator & share link — no login.",
+  canonical: "/super-bowl/squares",
+});
 
 export const revalidate = 86_400;
 
@@ -84,6 +86,9 @@ export default function SuperBowlSquaresPage() {
             </details>
           ))}
         </section>
+        <div className="no-print">
+          <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/squares" />
+        </div>
       </SeoHubShell>
     </>
   );

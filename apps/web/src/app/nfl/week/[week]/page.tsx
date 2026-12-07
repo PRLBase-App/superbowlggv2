@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { nflWeekLinks, parseNflWeek } from "@/lib/nfl-week";
@@ -13,11 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ week: str
   const weekNum = parseNflWeek(rawWeek);
   if (weekNum === null) notFound();
   const week = String(weekNum);
-  return {
-    title: `NFL Week ${week} Schedule, Scores, Odds & Picks (${currentNflSeasonYear()})`,
-    description: `NFL Week ${week} ${currentNflSeasonYear()}: every game with kickoff times in ET, live and final scores, current odds and free one-tap picks.`,
-    alternates: { canonical: `/nfl/week/${week}` },
-  };
+  const year = currentNflSeasonYear();
+  return buildPageMetadata({
+    title: [`NFL Week ${week} Schedule & Odds (${year})`, ": Scores & Picks"],
+    description: `NFL Week ${week} (${year}): every matchup with Sunday, Monday & Thursday kickoff times (ET), TV channels, live scores, odds & free picks.`,
+    canonical: `/nfl/week/${week}`,
+  });
 }
 
 export const revalidate = 60;

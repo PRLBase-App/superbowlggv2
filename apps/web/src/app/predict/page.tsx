@@ -7,6 +7,7 @@ import { getCurrentSlateWeek, getPickBoardGames, getSlateGames } from "@/lib/pre
 import { getSessionUser } from "@/lib/session";
 import { currentNflSeasonYear } from "@/lib/season";
 import { marketsFor } from "@/lib/ticker";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
 function slateTitle(slate: { seasonType: string; week: number } | null): string {
   if (!slate) return "NFL Pick'em";
@@ -16,12 +17,12 @@ function slateTitle(slate: { seasonType: string; week: number } | null): string 
 
 export async function generateMetadata(): Promise<Metadata> {
   const slate = await getCurrentSlateWeek();
-  const title = `${slateTitle(slate)} (${currentNflSeasonYear()}): Free Weekly NFL Picks Contest`;
-  return {
-    title,
-    description: `Pick the winner of every ${slate?.seasonType === "POST" ? "playoff" : `Week ${slate?.week ?? ""}`} NFL game in one tap. Free to play with virtual units, live odds, community consensus and a weekly leaderboard.`,
-    alternates: { canonical: "/predict" },
-  };
+  const year = currentNflSeasonYear();
+  return buildPageMetadata({
+    title: [`${slateTitle(slate)} (${year})`, ": Free Weekly Picks Contest"],
+    description: `Pick the winner of every ${slate?.seasonType === "POST" ? "playoff" : `Week ${slate?.week ?? ""}`} NFL game in one tap. Free to play with live odds, community consensus & weekly rankings.`,
+    canonical: "/predict",
+  });
 }
 
 export const dynamic = "force-dynamic";

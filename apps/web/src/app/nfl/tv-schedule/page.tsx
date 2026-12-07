@@ -8,6 +8,8 @@ import { getCurrentSlateWeek, getSlateGames } from "@/lib/prediction-data";
 import { marketsFor } from "@/lib/ticker";
 import { americanOdds } from "@/lib/quick-pick";
 import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 
 const ET = "America/New_York";
@@ -20,11 +22,14 @@ function weekName(slate: { seasonType: string; week: number } | null): string {
 export async function generateMetadata(): Promise<Metadata> {
   const slate = await getCurrentSlateWeek();
   const name = weekName(slate);
-  return {
-    title: `NFL TV Schedule ${name} (${currentNflSeasonYear()}): What Channel Is Every Game On?`,
-    description: `Every NFL ${name} game with its TV channel or stream (CBS, Fox, NBC, ESPN, Prime Video, Netflix), kickoff time in ET, live odds and a free one-tap pick.`,
-    alternates: { canonical: "/nfl/tv-schedule" },
-  };
+  const count = slate
+    ? await prisma.game.count({ where: { season: { year: currentNflSeasonYear() }, seasonType: slate.seasonType as "PRE" | "REGULAR" | "POST", week: slate.week } })
+    : 0;
+  return buildPageMetadata({
+    title: [`NFL Games Today & ${name} TV Schedule (${easternDay()})`, ": Channels"],
+    description: `All ${count ? `${count} ` : ""}NFL ${name} games with TV channels (CBS, FOX, NBC, ESPN, Prime Video), Sunday & primetime kickoff times (ET), live odds and free picks.`,
+    canonical: "/nfl/tv-schedule",
+  });
 }
 
 export const revalidate = 300;
@@ -51,9 +56,25 @@ export default async function TvSchedulePage() {
   const answer = games.length
     ? `NFL ${name} has ${games.length} games. ${[...byDay.entries()].map(([day, rows]) => `${day}: ${rows.map((game) => `${game.away.abbreviation} at ${game.home.abbreviation}${channel.get(game.id) ? ` (${channel.get(game.id)}, ${time(game.scheduledAt)} ET)` : ""}`).join(", ")}`).join(". ")}.`
     : null;
+  const tvSchema = games.length ? {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `NFL ${name} TV Schedule`,
+    itemListElement: games.map((game, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SportsEvent",
+        name: `${game.away.name} at ${game.home.name}`,
+        url: `https://superbowl.gg/games/${game.id}`,
+        startDate: game.scheduledAt,
+      },
+    })),
+  } : null;
 
   return (
     <>
+      {tvSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tvSchema).replace(/</g, "\\u003c") }} /> : null}
       {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "TV schedule" }]} />
       <SeoHubShell title={`NFL TV schedule · ${name}`} description="What channel every game is on, kickoff times in Eastern Time and the current odds." links={[{ href: "/nfl/schedule", label: "Full season schedule" }, { href: "/nfl/scores", label: "Live scores" }, { href: "/predict", label: "Free Pick'em" }]}>
@@ -86,6 +107,7 @@ export default async function TvSchedulePage() {
           </section>
         ) : null}
         <p className="mt-6 text-xs text-brand-muted">Broadcast listings come from ESPN&apos;s public schedule feed and can change; local and out-of-market coverage varies.</p>
+        <RelatedNflHubs context="tv-schedule" excludeHref="/nfl/tv-schedule" />
       </SeoHubShell>
     </>
   );

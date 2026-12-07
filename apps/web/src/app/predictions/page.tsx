@@ -5,12 +5,13 @@ import { Badge, SectionTitle, EmptyState } from "@/components/ui";
 import { timeAgo } from "@sbgg/core";
 import { gameWeekLabel } from "@/lib/season";
 import type { PredictionMarket } from "@sbgg/db";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "NFL Predictions & Community Picks",
-  description: "Browse the latest NFL predictions from the Superbowl.gg community. Filter by market, game and confidence.",
-  alternates: { canonical: "/predictions" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["NFL Predictions & Community Picks", ": Live Feed"],
+  description: "Browse the latest NFL moneylines, spreads, totals & player prop picks from tracked predictors, ranked by consensus and accuracy.",
+  canonical: "/predictions",
+});
 
 export const revalidate = 30;
 

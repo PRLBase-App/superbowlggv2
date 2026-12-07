@@ -5,13 +5,15 @@ import { Card, EmptyState } from "@/components/ui";
 import { SuperBowlFavorites } from "@/components/futures-markets";
 import { getPredictionFeed } from "@/lib/data";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 
-export const metadata: Metadata = {
-  title: "Super Bowl LXI Predictions, Contenders & Picks (2027)",
-  description: "Super Bowl LXI market favorites, playoff contenders and community NFL picks on the road to SoFi Stadium in February 2027.",
-  alternates: { canonical: "/super-bowl/predictions" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl LXI Predictions (2027)", ": Contenders & Picks"],
+  description: "Super Bowl LXI market favorites, AFC & NFC playoff contenders and community picks on the road to SoFi Stadium on February 14, 2027.",
+  canonical: "/super-bowl/predictions",
+});
 
 export const revalidate = 30;
 
@@ -66,6 +68,7 @@ export default async function SuperBowlPredictionsPage() {
         ) : (
           <EmptyState title="No Super Bowl game picks yet" body="Community Super Bowl matchup picks open as soon as the AFC and NFC Champions are set. Play weekly NFL Pick'em in the meantime." action={{ href: "/predict", label: "Open the pick board" }} />
         )}
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/predictions" />
       </SeoHubShell>
     </>
   );

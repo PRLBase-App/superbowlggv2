@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { fitDescription, fitTitle } from "@/lib/seo-titles";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { currentNflSeasonYear } from "@/lib/season";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
@@ -22,11 +24,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const leader = summary.aWins === summary.bWins ? null : summary.aWins > summary.bWins ? a : b;
   const series = leader ? `${leader.shortName} lead ${Math.max(summary.aWins, summary.bWins)}-${Math.min(summary.aWins, summary.bWins)}${summary.ties ? `-${summary.ties}` : ""}` : `series tied ${summary.aWins}-${summary.bWins}`;
   const nextText = next ? `, next game ${next.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ET })}` : "";
-  return {
-    title: fitTitle([`${a.shortName} vs ${b.shortName} Head-to-Head`, ` (${series})`, next ? " & Next Game" : " & History"]),
-    description: fitDescription(`${a.name} vs ${b.name} all-time series since 1999: ${summary.meetings.length} meetings, ${series}${summary.last ? `; last meeting ${dateText(summary.last.gameday)}` : ""}${nextText}. Scores, playoff history, odds and a free pick.`),
-    alternates: { canonical: `/nfl/matchups/${matchup.canonical}` },
-  };
+  const year = currentNflSeasonYear();
+  const hi = Math.max(summary.aWins, summary.bWins);
+  const lo = Math.min(summary.aWins, summary.bWins);
+  return buildPageMetadata({
+    title: [
+      `${a.shortName} vs ${b.shortName}`,
+      next ? `: ${year} Odds & H2H` : " Head-to-Head",
+      ` (${hi}-${lo})`,
+      next ? " · History" : " & History",
+    ],
+    description: `${a.name} vs ${b.name} head-to-head since 1999: ${summary.meetings.length} games, ${series}${summary.last ? `; last ${dateText(summary.last.gameday)}` : ""}${nextText}. Scores, odds & pick.`,
+    canonical: `/nfl/matchups/${matchup.canonical}`,
+  });
 }
 
 export const revalidate = 3600;
@@ -99,6 +109,7 @@ export default async function MatchupPage({ params }: { params: Promise<{ slug: 
           </section>
         ) : null}
         <p className="mt-6 text-xs text-brand-muted">Results since the 1999 season from nflverse open data (relocated franchises counted under their current team), including playoffs.</p>
+        <RelatedNflHubs context="matchup" excludeHref={`/nfl/matchups/${matchup.canonical}`} />
       </SeoHubShell>
     </>
   );

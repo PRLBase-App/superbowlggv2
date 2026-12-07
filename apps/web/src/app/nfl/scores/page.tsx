@@ -11,7 +11,8 @@ import { CryptoTradingStrip, GameOddsCard } from "@/components/game-odds-card";
 import { getSlateGames } from "@/lib/prediction-data";
 import { sideMarketsFor } from "@/lib/ticker";
 import { prisma } from "@sbgg/db";
-import { easternDay, fitDescription, fitTitle } from "@/lib/seo-titles";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
 async function latestFinalWeek() {
@@ -24,16 +25,22 @@ export async function generateMetadata(): Promise<Metadata> {
   const season = await getSeason();
   const label = season ? nflSeasonLabel(season.year) : "NFL";
   const historical = season ? isHistoricalNflSeason(season.year) : false;
-  if (historical) return { title: `${label} Scores — Final Results`, description: `Final scores from the archived ${season?.year} NFL provider dataset.`, alternates: { canonical: "/nfl/scores" } };
+  if (historical) {
+    return buildPageMetadata({
+      title: `${label} Scores — Final Results`,
+      description: `Final NFL scores and box score results from the ${season?.year ?? ""} season.`,
+      canonical: "/nfl/scores",
+    });
+  }
   const latest = await latestFinalWeek();
   const recent = latest ? await getGames({ status: "FINAL", limit: 3, order: "desc", seasonType: latest.seasonType }) : [];
   const line = recent.map((g) => (g.homeScore >= g.awayScore ? `${g.homeTeam.shortName} ${g.homeScore}-${g.awayScore} ${g.awayTeam.shortName}` : `${g.awayTeam.shortName} ${g.awayScore}-${g.homeScore} ${g.homeTeam.shortName}`)).join(", ");
-  return {
+  return buildPageMetadata({
     // Dated title: "today" queries reward visible freshness. Revalidates every 30 seconds.
-    title: fitTitle([`NFL Scores Today (${easternDay()}): Live Scores`, latest ? ` & Week ${latest.week} Results` : null]),
-    description: fitDescription(`Live NFL scores, every final and the next kickoffs with odds.${line ? ` Latest: ${line}.` : ""}`),
-    alternates: { canonical: "/nfl/scores" },
-  };
+    title: [`NFL Scores Today (${easternDay()})`, latest ? `: Live & Week ${latest.week} Results` : ": Live & Final Results"],
+    description: `Live NFL scores today, final Week ${latest?.week ?? ""} results and upcoming kickoffs with odds and win probabilities.${line ? ` Latest: ${line}.` : ""}`,
+    canonical: "/nfl/scores",
+  });
 }
 
 export const revalidate = 30;
@@ -70,12 +77,30 @@ export default async function NflScoresPage() {
     { question: `What were the NFL ${weekName} scores?`, answer: `${latestWeekGames.map(resultLine).join("; ")}.` },
     ...(liveGames.length ? [{ question: "Which NFL games are live right now?", answer: liveGames.map((g) => `${g.awayTeam.shortName} ${g.awayScore}, ${g.homeTeam.shortName} ${g.homeScore}`).join("; ") + "." }] : []),
   ] : [];
+  const scoreListGames = [...liveGames, ...latestWeekGames.slice(0, 8), ...upcoming.slice(0, 6)];
+  const scoresSchema = scoreListGames.length ? {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `NFL Scores ${weekName || label}`,
+    itemListElement: scoreListGames.map((g, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SportsEvent",
+        name: `${g.awayTeam.name} at ${g.homeTeam.name}`,
+        url: `https://superbowl.gg/games/${g.id}`,
+        startDate: g.scheduledAt.toISOString(),
+        eventStatus: g.status === "LIVE" ? "https://schema.org/EventInProgress" : g.status === "FINAL" ? "https://schema.org/EventCompleted" : "https://schema.org/EventScheduled",
+      },
+    })),
+  } : null;
 
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Scores" }]} />
+      {scoresSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scoresSchema).replace(/</g, "\\u003c") }} /> : null}
       {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
-      <SeoHubShell title={`${label} Scores`} description={historical ? "Final scores from the archived provider season." : "Live and final NFL scores from the current season, plus what's coming up next."}>
+      <SeoHubShell title={`${label} Scores`} description={historical ? "Final scores from the archived provider season." : "Live and final NFL scores from the current season, plus what's coming up next."} links={[{ href: "/nfl/tv-schedule", label: "TV schedule" }, { href: "/nfl/standings", label: "Standings" }, { href: "/widgets?widget=live-scores", label: "Embed live widget" }]}>
         {liveGames.length ? (
           <section className="mb-8 space-y-3">
             <h2 className="font-display text-xl font-semibold text-brand-danger">● Live now · odds &amp; live markets</h2>
@@ -142,6 +167,7 @@ export default async function NflScoresPage() {
             ))}
           </div>
         </section>
+        <RelatedNflHubs context="scores" excludeHref="/nfl/scores" />
       </SeoHubShell>
     </>
   );

@@ -2,19 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { SUPER_BOWLS, superBowlChampionships } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { faqJsonLd } from "@/lib/answers";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl Winners — Every Champion",
-  description: "Every Super Bowl winner by year, plus the all-time championship count by team.",
-  alternates: { canonical: "/super-bowl/winners" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl Winners by Year & Team", ": Every Champion (1967–2026)"],
+  description: "Every Super Bowl winner from 1967 to 2026 with final scores, plus the all-time NFL franchise championship leaderboard led by the Patriots and Steelers.",
+  canonical: "/super-bowl/winners",
+});
 
 export const revalidate = 3600;
 
 export default async function SuperBowlWinnersPage() {
   const champs = superBowlChampionships();
+  const topCount = champs[0]?.count ?? 6;
+  const leaders = champs.filter((c) => c.count === topCount).map((c) => c.team);
+  const faq = [
+    {
+      question: "Which NFL team has won the most Super Bowls?",
+      answer: `${leaders.join(" and ")} lead the NFL with ${topCount} Super Bowl championships each.`,
+    },
+    {
+      question: "How many NFL teams have won a Super Bowl?",
+      answer: `${champs.length} NFL franchises have won at least one Super Bowl championship since Super Bowl I in 1967.`,
+    },
+  ];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "Winners" }]} />
       <SeoHubShell title="Super Bowl Winners" description="Every Super Bowl champion from 1967 to today.">
         <div className="grid gap-6 lg:grid-cols-3">
@@ -45,6 +61,7 @@ export default async function SuperBowlWinnersPage() {
             </p>
           </aside>
         </div>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl/winners" />
       </SeoHubShell>
     </>
   );

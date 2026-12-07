@@ -4,14 +4,25 @@ import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { TeamBadge } from "@/components/ui";
 import { getStandings } from "@/lib/data";
 import { getCurrentSlateWeek } from "@/lib/prediction-data";
+import { currentNflSeasonYear } from "@/lib/season";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const week = await getCurrentSlateWeek();
-  return {
-    title: `NFL Power Rankings${week && week.seasonType !== "POST" ? ` Week ${week.week}` : ""}: All 32 Teams Ranked`,
-    description: "All 32 NFL teams ranked by record, point differential and recent form, updated after every game, with each team's next matchup and odds.",
-    alternates: { canonical: "/nfl/power-rankings" },
-  };
+  const [week, standings] = await Promise.all([getCurrentSlateWeek(), getStandings()]);
+  const year = currentNflSeasonYear();
+  const weekLabel = week && week.seasonType !== "POST" ? ` Week ${week.week}` : week ? " Playoffs" : "";
+  const top3 = [...standings]
+    .map((s) => ({ ...s, diff: s.pointsFor - s.pointsAgainst }))
+    .sort((a, b) => (b.wins - b.losses) - (a.wins - a.losses) || b.diff - a.diff)
+    .slice(0, 3)
+    .map((s, idx) => `#${idx + 1} ${s.team.shortName} (${s.wins}-${s.losses})`)
+    .join(", ");
+  return buildPageMetadata({
+    title: [`NFL Power Rankings${weekLabel} (${year})`, ": All 32 Teams"],
+    description: `All 32 NFL teams ranked by record and point differential${weekLabel ? ` for${weekLabel}` : ""}.${top3 ? ` Current top 3: ${top3}.` : ""} Includes next matchups and playoff odds.`,
+    canonical: "/nfl/power-rankings",
+  });
 }
 
 export const revalidate = 600;
@@ -22,9 +33,20 @@ export default async function NflPowerRankingsPage() {
   const ranked = [...standings]
     .map((s) => ({ ...s, diff: s.pointsFor - s.pointsAgainst }))
     .sort((a, b) => (b.wins - b.losses) - (a.wins - a.losses) || b.diff - a.diff);
+  const rankSchema = ranked.length ? {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "NFL Power Rankings — All 32 Teams",
+    itemListElement: ranked.map((s, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: { "@type": "SportsTeam", name: s.team.name, url: `https://superbowl.gg/nfl/teams/${s.team.slug}` },
+    })),
+  } : null;
 
   return (
     <>
+      {rankSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(rankSchema).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Power Rankings" }]} />
       <SeoHubShell title="NFL Power Rankings" description="A transparent power ranking: win percentage first, point differential second. Updated as games settle.">
         <div className="space-y-2">
@@ -42,6 +64,7 @@ export default async function NflPowerRankingsPage() {
             </Link>
           ))}
         </div>
+        <RelatedNflHubs context="power-rankings" excludeHref="/nfl/power-rankings" />
       </SeoHubShell>
     </>
   );

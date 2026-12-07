@@ -6,12 +6,14 @@ import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
 import { SUPER_BOWLS, superBowlChampionships } from "@/lib/super-bowl-data";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 
-export const metadata: Metadata = {
-  title: "Super Bowl LXI 2027: Date, Stadium, Odds, Predictions & History",
-  description: "Super Bowl LXI is scheduled for February 14, 2027 at SoFi Stadium in Inglewood, California. Follow the playoff race, odds, predictions and every past winner, MVP and record.",
-  alternates: { canonical: "/super-bowl" },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: ["Super Bowl LXI (2027): Date, Odds", ", Stadium & History"],
+  description: "Super Bowl LXI is Feb 14, 2027 at SoFi Stadium in Inglewood, CA. Live 2027 championship odds, playoff contenders, free Squares & full history since 1967.",
+  canonical: "/super-bowl",
+});
 
 export const revalidate = 3600;
 
@@ -136,6 +138,7 @@ export default async function SuperBowlHubPage() {
           <h2 className="font-display text-xl font-semibold text-brand-text">{name} FAQ</h2>
           {faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
         </section>
+        <RelatedNflHubs context="super-bowl" excludeHref="/super-bowl" />
       </SeoHubShell>
     </>
   );

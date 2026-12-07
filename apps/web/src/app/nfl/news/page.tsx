@@ -4,12 +4,15 @@ import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { EmptyState } from "@/components/ui";
 import { NewsCard } from "@/components/news-card";
 import { getNews, getNewsCount } from "@/lib/data";
+import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
 
-export const metadata: Metadata = {
-  title: "Latest NFL News & 2026 Season Updates",
-  description: "Read current NFL headlines and reporting for the 2026 season, with clear source attribution and direct links to every original ESPN article.",
-  alternates: { canonical: "/nfl/news" },
-};
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: [`Latest NFL News (${easternDay()}): 2026 Updates`, " & Headlines"],
+    description: "Breaking NFL news, injury updates, roster moves and playoff headlines for the 2026 season with direct links to original reporting.",
+    canonical: "/nfl/news",
+  });
+}
 
 export const revalidate = 300;
 const PAGE_SIZE = 12;

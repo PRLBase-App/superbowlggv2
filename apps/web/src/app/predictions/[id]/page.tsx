@@ -5,17 +5,21 @@ import { notFound } from "next/navigation";
 import { getPrediction } from "@/lib/data";
 import { Badge, Card, TeamBadge } from "@/components/ui";
 import { kickoffDisplay } from "@sbgg/core";
+import { buildPageMetadata } from "@/lib/seo-titles";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const p = await getPrediction(id);
   if (!p) return { title: "Prediction not found" };
-  return {
-    title: `${p.game.awayTeam.name.split(" ").at(-1)} at ${p.game.homeTeam.name.split(" ").at(-1)} Pick: ${selectionLabel(p)} (${pickOddsLabel(p.oddsAtCreation)})`,
-    description: `${p.user.profile?.username ?? "Predictor"}'s ${p.marketType} prediction on ${p.game.awayTeam.name} @ ${p.game.homeTeam.name}.`,
-    alternates: { canonical: `/predictions/${p.id}` },
-    ...(p.user.isTestAccount ? { robots: { index: false, follow: false } } : {}),
-  };
+  return buildPageMetadata({
+    title: [
+      `${p.game.awayTeam.name.split(" ").at(-1)} at ${p.game.homeTeam.name.split(" ").at(-1)} Pick: ${selectionLabel(p)}`,
+      ` (${pickOddsLabel(p.oddsAtCreation)})`,
+    ],
+    description: `@${p.user.profile?.username ?? "predictor"}'s ${p.marketType.toLowerCase()} prediction on ${p.game.awayTeam.name} @ ${p.game.homeTeam.name} (${pickOddsLabel(p.oddsAtCreation)}).`,
+    canonical: `/predictions/${p.id}`,
+    robots: p.user.isTestAccount ? { index: false, follow: false } : undefined,
+  });
 }
 
 export const revalidate = 30;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { fitTitle } from "@/lib/seo-titles";
+import { buildPageMetadata } from "@/lib/seo-titles";
+import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { getCurrentSlateWeek } from "@/lib/prediction-data";
 import Link from "next/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
@@ -15,13 +16,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const preseason = sp.type === "pre";
   const slate = !preseason ? await getCurrentSlateWeek() : null;
   const current = slate?.seasonType === "REGULAR" ? `Week ${slate.week}` : slate ? "Playoffs" : null;
-  return {
-    title: preseason ? `${label} Preseason Schedule — Every Game, Every Week` : season && !isHistoricalNflSeason(season.year) ? fitTitle([`NFL Schedule ${season.year}`, current ? `: ${current} Games, Kickoff Times & TV` : ": Every Game by Week, Kickoff Times & TV"]) : `${label} Schedule — Every Game, Every Week`,
-    description: season && isHistoricalNflSeason(season.year)
-      ? `Archived ${season.year} NFL schedule from the configured sports provider: dates, matchups, results and broadcast info.`
-      : `${preseason ? "Full preseason schedule" : `Full ${label.toLowerCase()} schedule`} by week${current ? `, starting with ${current}` : ""}: dates, kickoff times (ET), TV channels, odds and results.`,
-    alternates: { canonical: "/nfl/schedule" },
-  };
+  const historical = season ? isHistoricalNflSeason(season.year) : false;
+  const title = preseason
+    ? `${label} Preseason Schedule: Games & TV`
+    : historical
+      ? `${label} Schedule: Every Game & Score`
+      : [`NFL Schedule ${season?.year ?? ""}`.trim(), current ? `: ${current} Sunday Games, Times & TV` : ": Games Today, Sunday Times & TV"];
+  const description = historical
+    ? `Complete ${season?.year ?? ""} NFL schedule with dates, matchups, kickoff times, TV channels and final scores.`
+    : `${preseason ? "Full NFL preseason schedule" : `Full ${label} schedule`} by week${current ? `, starting with ${current}` : ""}: Sunday, Monday & Thursday kickoff times (ET), TV channels, live odds and results.`;
+  return buildPageMetadata({
+    title,
+    description,
+    canonical: "/nfl/schedule",
+  });
 }
 
 export const revalidate = 60;
@@ -78,7 +86,7 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schedSchema) }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Schedule" }]} />
-      <SeoHubShell title={`${label} Schedule`} description={historical ? "Archived provider schedule with final scores, kickoff times and broadcast info." : "Every NFL game by week with kickoff times and broadcast info. Updated continuously during the season."}>
+      <SeoHubShell title={`${label} Schedule`} description={historical ? "Complete season schedule with final scores, kickoff times and broadcast info." : "Every NFL game by week with Sunday, Monday and Thursday kickoff times (ET), TV channels and odds."}>
         <nav className="mb-3 flex flex-wrap gap-2" aria-label="Season part">
           <Link href="/nfl/schedule?type=pre" className={`tab ${type === "pre" ? "tab-active" : ""}`}>Preseason</Link>
           <Link href="/nfl/schedule?type=reg" className={`tab ${type === "reg" ? "tab-active" : ""}`}>Regular Season</Link>
@@ -101,6 +109,7 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
         ) : null}
         {games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE") ? <ExternalMarkets gameId={games.find((game) => game.status === "SCHEDULED" || game.status === "LIVE")!.id} /> : null}
         <p className="mt-4 text-sm text-brand-muted">Once games finish, finals appear on the <Link href="/nfl/scores" className="font-semibold text-brand-primary hover:underline">NFL scores board</Link> — then compare the result against <Link href="/nfl/predictions" className="font-semibold text-brand-primary hover:underline">community predictions</Link>.</p>
+        <RelatedNflHubs context="schedule" excludeHref="/nfl/schedule" />
       </SeoHubShell>
     </>
   );
