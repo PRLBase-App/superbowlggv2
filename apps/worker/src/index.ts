@@ -5,6 +5,7 @@ import { providerName } from "@sbgg/sports";
 import { startSportsScoreFeed } from "./sports-live";
 import { enqueueEditorialJobs } from "./editorial";
 import { runEditorialWriter } from "./editorial-writer";
+import { syncPlayoffOdds } from "./playoff-odds";
 import { syncMarketQuotes } from "./market-quotes";
 import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
 import { reconcileTradingOrders } from "./trading-reconciliation";
@@ -36,6 +37,7 @@ let lastFuturesRefresh = 0;
 let lastHistoryRefresh = 0;
 let lastMarketMappingRefresh = 0;
 let lastEditorialWrite = 0;
+let lastPlayoffOdds = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
 function inSeasonNow(now = new Date()): boolean {
@@ -205,6 +207,14 @@ async function runDue(): Promise<JobResult[]> {
     console.error("[editorial] enqueue failed", error);
     results.push({ processed: 0, error: error instanceof Error ? error.message : String(error) });
   }
+  // Playoff odds: hourly during the season (cheap, ~5k simulated seasons), results are weekly snapshots.
+  if (Date.now() - lastPlayoffOdds >= 60 * MINUTE) {
+    try {
+      const odds = await syncPlayoffOdds();
+      lastPlayoffOdds = Date.now();
+      if (odds.processed) console.info("[playoffs] odds", odds);
+    } catch (error) { console.error("[playoffs] odds failed", error instanceof Error ? error.message : error); }
+  }
   if (Date.now() - lastEditorialWrite >= 30 * MINUTE) {
     try {
       const written = await runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10));
@@ -303,6 +313,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   notifications: sendFollowNotifications,
   editorial: async () => ({ processed: await enqueueEditorialJobs() }),
   write: async () => runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10)),
+  "playoff-odds": async () => syncPlayoffOdds(),
   futures: async () => syncFuturesMarkets(),
   espn: async () => syncEspnScoreboard(),
   "espn-details": async () => syncEspnGameDetails(),

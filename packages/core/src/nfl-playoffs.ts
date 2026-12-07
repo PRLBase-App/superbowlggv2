@@ -4,7 +4,20 @@ export type PlayoffGame = { homeTeamId: string; awayTeamId: string; homeScore: n
 export type PlayoffSlot = { seed: number; candidates: string[]; reason: string };
 const percentage = (t: Pick<PlayoffTeam, "wins" | "losses" | "ties">) => (t.wins + t.ties / 2) / Math.max(1, t.wins + t.losses + t.ties);
 
-export function playoffPicture(teams: PlayoffTeam[], games: PlayoffGame[]): PlayoffSlot[] {
+export interface PlayoffPictureOptions {
+  /**
+   * Resolve a tie the implemented tiebreakers cannot separate (later NFL steps: net points, net TDs, coin toss).
+   * Simulations pass a random pick; published standings leave the tie unresolved.
+   */
+  resolveTie?: (teamIds: string[]) => string;
+}
+
+export function playoffPicture(teams: PlayoffTeam[], games: PlayoffGame[], options: PlayoffPictureOptions = {}): PlayoffSlot[] {
+  const resolve = (group: PlayoffTeam[]): PlayoffTeam[] => {
+    if (!options.resolveTie || group.length < 2) return group;
+    const id = options.resolveTie(group.map((t) => t.id));
+    return group.filter((t) => t.id === id).slice(0, 1);
+  };
   const byId = new Map(teams.map(team => [team.id, team]));
   const opponents = (id: string) => games.filter(g => g.homeTeamId === id || g.awayTeamId === id);
   const opponent = (g: PlayoffGame, id: string) => g.homeTeamId === id ? g.awayTeamId : g.homeTeamId;
@@ -19,7 +32,7 @@ export function playoffPicture(teams: PlayoffTeam[], games: PlayoffGame[]): Play
     if (pool.length < 2) return pool;
     const max = Math.max(...pool.map(percentage));
     const tied = pool.filter(t => percentage(t) === max);
-    if (tied.length < 2 || !complete) return tied;
+    if (tied.length < 2 || !complete) return resolve(tied);
     const ids = new Set(tied.map(t => t.id));
     if (!division && tied.length > 2) {
       const swept = tied.filter(t => {
@@ -68,8 +81,8 @@ export function playoffPicture(teams: PlayoffTeam[], games: PlayoffGame[]): Play
       if (remaining.length === 1) return remaining;
       if (remaining.length < tied.length) return best(remaining, division);
     }
-    // Later NFL tiebreakers need league-wide rankings/net TDs. Leave tied.
-    return tied;
+    // Later NFL tiebreakers need league-wide rankings/net TDs. Leave tied unless a resolver is given.
+    return resolve(tied);
   }
 
   const conference = teams[0]?.conference;
@@ -102,4 +115,109 @@ export function playoffPicture(teams: PlayoffTeam[], games: PlayoffGame[]): Play
     wildcards = wildcards.filter(t => t.id !== group[0]!.id);
   }
   return slots;
+}
+
+// ─── Season simulation ────────────────────────────────────────────────────────
+
+export type SimTeam = PlayoffTeam;
+export type RemainingGame = { id: string; homeTeamId: string; awayTeamId: string; homeWinProbability: number };
+export interface TeamOdds { playoff: number; division: number; seed1: number; seeds: number[] }
+export interface RootingImpact { gameId: string; winnerId: string; loserId: string; ifWinner: number; ifLoser: number }
+export interface SimulationResult { runs: number; odds: Map<string, TeamOdds>; rooting: Map<string, RootingImpact[]> }
+
+/** Win probability from per-game point-differential ratings (home edge ~1.5 points, game SD ~13.5 points). */
+export function ratingWinProbability(homeRating: number, awayRating: number, homeEdge = 1.5, sd = 13.5): number {
+  const z = (homeRating - awayRating + homeEdge) / sd;
+  // Normal CDF via the Abramowitz–Stegun erf approximation.
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+  const p = 0.5 * (1 + Math.sign(z) * erf);
+  return Math.min(0.97, Math.max(0.03, p));
+}
+
+/** Seeded PRNG so a run is reproducible for a given state. */
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Monte Carlo of the remaining regular season with the implemented NFL tiebreakers.
+ * `rootingGames` limits the conditional "root for" analysis (e.g. next week's games).
+ */
+export function simulatePlayoffOdds(input: { teams: SimTeam[]; played: PlayoffGame[]; remaining: RemainingGame[]; runs: number; seed?: number; rootingGames?: string[] }): SimulationResult {
+  const random = mulberry32(input.seed ?? 20261207);
+  const odds = new Map(input.teams.map((t) => [t.id, { playoff: 0, division: 0, seed1: 0, seeds: Array(8).fill(0) as number[] }]));
+  const rootingIds = new Set(input.rootingGames ?? []);
+  const rootingGames = input.remaining.filter((g) => rootingIds.has(g.id));
+  // counts[teamId][gameId] = { homeWins, homeWinsMade, awayWins, awayWinsMade }
+  const conditional = new Map<string, Map<string, { home: number; homeMade: number; away: number; awayMade: number }>>();
+  for (const team of input.teams) conditional.set(team.id, new Map(rootingGames.map((g) => [g.id, { home: 0, homeMade: 0, away: 0, awayMade: 0 }])));
+  const conferences = [...new Set(input.teams.map((t) => t.conference))];
+
+  for (let run = 0; run < input.runs; run++) {
+    const records = new Map(input.teams.map((t) => [t.id, { ...t }]));
+    const games: PlayoffGame[] = input.played.slice();
+    const homeWon = new Map<string, boolean>();
+    for (const game of input.remaining) {
+      const home = random() < game.homeWinProbability;
+      homeWon.set(game.id, home);
+      const winner = records.get(home ? game.homeTeamId : game.awayTeamId);
+      const loser = records.get(home ? game.awayTeamId : game.homeTeamId);
+      if (winner) winner.wins += 1;
+      if (loser) loser.losses += 1;
+      games.push({ homeTeamId: game.homeTeamId, awayTeamId: game.awayTeamId, homeScore: home ? 1 : 0, awayScore: home ? 0 : 1 });
+    }
+    const made = new Set<string>();
+    for (const conference of conferences) {
+      const slots = playoffPicture([...records.values()].filter((t) => t.conference === conference), games, { resolveTie: (ids) => ids[Math.floor(random() * ids.length)]! });
+      for (const slot of slots) {
+        const id = slot.candidates[0];
+        if (!id || slot.candidates.length !== 1) continue;
+        const entry = odds.get(id)!;
+        entry.playoff += 1;
+        entry.seeds[slot.seed] = (entry.seeds[slot.seed] ?? 0) + 1;
+        if (slot.seed <= 4) entry.division += 1;
+        if (slot.seed === 1) entry.seed1 += 1;
+        made.add(id);
+      }
+    }
+    for (const [teamId, byGame] of conditional) {
+      const inPlayoffs = made.has(teamId) ? 1 : 0;
+      for (const game of rootingGames) {
+        const counts = byGame.get(game.id)!;
+        if (homeWon.get(game.id)) { counts.home += 1; counts.homeMade += inPlayoffs; } else { counts.away += 1; counts.awayMade += inPlayoffs; }
+      }
+    }
+  }
+
+  const share = (n: number) => n / Math.max(1, input.runs);
+  const result = new Map<string, TeamOdds>();
+  for (const [id, entry] of odds) result.set(id, { playoff: share(entry.playoff), division: share(entry.division), seed1: share(entry.seed1), seeds: entry.seeds.map(share) });
+  const rooting = new Map<string, RootingImpact[]>();
+  for (const [teamId, byGame] of conditional) {
+    const impacts: RootingImpact[] = [];
+    for (const game of rootingGames) {
+      const c = byGame.get(game.id)!;
+      if (!c.home || !c.away) continue;
+      const homeRate = c.homeMade / c.home;
+      const awayRate = c.awayMade / c.away;
+      const homeBetter = homeRate >= awayRate;
+      impacts.push({
+        gameId: game.id,
+        winnerId: homeBetter ? game.homeTeamId : game.awayTeamId,
+        loserId: homeBetter ? game.awayTeamId : game.homeTeamId,
+        ifWinner: homeBetter ? homeRate : awayRate,
+        ifLoser: homeBetter ? awayRate : homeRate,
+      });
+    }
+    rooting.set(teamId, impacts.sort((a, b) => (b.ifWinner - b.ifLoser) - (a.ifWinner - a.ifLoser)));
+  }
+  return { runs: input.runs, odds: result, rooting };
 }

@@ -1404,6 +1404,32 @@ model FundsOperation {
   @@index([userId, createdAt])
 }
 
+/// Simulated playoff odds per team and week (Monte Carlo over the remaining schedule) plus ESPN's official clinch markers.
+model PlayoffOddsSnapshot {
+  id         String   @id @default(cuid())
+  season     Int
+  week       Int
+  teamId     String
+  playoff    Float
+  division   Float
+  seed1      Float
+  /// Probability per seed, index 1–7.
+  seeds      Json
+  /// Conditional "root for" impacts for the coming week's games.
+  rooting    Json
+  /// ESPN clincher: x playoff berth, y division, z bye, * home field, e eliminated.
+  clincher   String?
+  espnSeed   Int?
+  wins       Int
+  losses     Int
+  ties       Int
+  runs       Int
+  computedAt DateTime @default(now())
+
+  @@unique([season, week, teamId])
+  @@index([season, week])
+}
+
 model ExternalMarketMapping {
   id             String   @id @default(cuid())
   gameId         String
