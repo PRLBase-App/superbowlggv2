@@ -261,6 +261,9 @@ model User {
   stripeCustomerId String?        @unique
   memberships     Membership[]
   alertProfile    AlertProfile?
+  ownedPools      Pool[]          @relation("PoolOwner")
+  poolMemberships PoolMember[]
+  poolMessages    PoolMessage[]
 
   @@index([email])
   @@index([role])
@@ -1973,4 +1976,82 @@ model AlertDelivery {
 
   @@id([eventId, userId])
   @@index([userId, sentAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// POOLS (SBGG+): playoff bracket first; squares, pick'em and survivor later
+// ─────────────────────────────────────────────────────────────
+
+enum PoolType {
+  BRACKET
+}
+
+/// Playoff field per season from ESPN's seeds. Projected during the season; frozen (`final`) once Week 18 is over.
+model PlayoffField {
+  season    Int       @id
+  /// [{ teamId, conference: "AFC" | "NFC", seed: 1–7 }]
+  seeds     Json
+  final     Boolean   @default(false)
+  /// First Wild Card kickoff: bracket picks lock.
+  lockAt    DateTime?
+  updatedAt DateTime  @updatedAt
+}
+
+model Pool {
+  id          String   @id @default(cuid())
+  /// Invite code in the join link (/pools/<code>).
+  code        String   @unique
+  type        PoolType @default(BRACKET)
+  season      Int
+  name        String
+  ownerId     String
+  /// Accent color (SBGG+ organizers).
+  color       String?
+  /// Points per round: { WC, DIV, CONF, SB }.
+  scoring     Json
+  /// Rules or notes from the organizer (superbowl.gg never handles money).
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner    User          @relation("PoolOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members  PoolMember[]
+  messages PoolMessage[]
+
+  @@index([ownerId])
+  @@index([season, type])
+}
+
+model PoolMember {
+  poolId      String
+  userId      String
+  /// Bracket picks { [slot]: teamId }.
+  picks       Json?
+  /// Total points in the Super Bowl (tiebreaker).
+  tiebreaker  Int?
+  /// Set when the bracket is complete.
+  submittedAt DateTime?
+  /// Organizer's payment tracker (notes only; no money moves through superbowl.gg).
+  paid        Boolean   @default(false)
+  paymentNote String?
+  joinedAt    DateTime  @default(now())
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, userId])
+  @@index([userId])
+}
+
+model PoolMessage {
+  id        String   @id @default(cuid())
+  poolId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  pool Pool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([poolId, createdAt])
 }

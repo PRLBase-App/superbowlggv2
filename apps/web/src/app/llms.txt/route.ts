@@ -38,6 +38,7 @@ Standings, scores, schedule, TV schedule, team pages, playoff picture, playoff s
 - [Super Bowl LXI hub: date, stadium, odds and history](https://superbowl.gg/super-bowl)
 - [Free Super Bowl LXI Squares generator (printable 10x10 grid)](https://superbowl.gg/super-bowl/squares)
 - [Free printable Super Bowl LXI party prop bet sheet](https://superbowl.gg/super-bowl/prop-bets)
+- [NFL playoff bracket pool: free for groups up to 10, invite by link, automatic scoring](https://superbowl.gg/pools)
 - [SBGG+ membership ($29.99 a year or $99.99 once): no ads, Telegram team alerts, hosted playoff and Super Bowl pools, spoiler-free mode](https://superbowl.gg/plus)
 
 ## Provenance and editorial pages

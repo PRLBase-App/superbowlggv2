@@ -8,3 +8,4 @@ export * from "./nfl-playoffs";
 export * from "./editorial-validation";
 export * from "./membership";
 export * from "./alerts";
+export * from "./playoff-bracket";

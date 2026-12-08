@@ -27,6 +27,7 @@ const NFL_LINKS: FooterLink[] = [
 
 const COMMUNITY_LINKS: FooterLink[] = [
   { href: "/plus", label: "footer.link.plus" },
+  { href: "/pools", label: "footer.link.pools" },
   { href: "/predict", label: "footer.link.predict" },
   { href: "/games", label: "footer.link.games" },
   { href: "/predictions", label: "footer.link.predictions" },

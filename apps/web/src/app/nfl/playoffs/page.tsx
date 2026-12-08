@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
+import { PoolPromo } from "@/components/pool-promo";
 import { PlayoffOddsTable } from "@/components/futures-markets";
 import { Card, TeamBadge } from "@/components/ui";
 import { faqJsonLd } from "@/lib/answers";
@@ -124,6 +125,7 @@ export default async function NflPlayoffsPage() {
         ))}</div>
         <p className="text-xs text-brand-muted">{t("playoffs.legend")} <Link href="/nfl/playoff-predictor" className="font-semibold text-brand-primary hover:underline">{t("playoffs.legendLink")}</Link></p>
       </section> : null}
+      <PoolPromo />
       <PlayoffOddsTable />
       <section className="space-y-2">
         <h2 className="font-display text-xl font-semibold text-brand-text">{t("playoffs.faqTitle", { year })}</h2>

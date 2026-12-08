@@ -16,7 +16,7 @@ import { observedStat } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
 import { RegionPartnerOffers } from "@/components/trade-actions";
-import { PlusPromo } from "@/components/plus-promo";
+import { PoolPromo } from "@/components/pool-promo";
 import { Breadcrumbs } from "@/components/seo-shell";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
@@ -184,7 +184,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
               heading={`Play ${game.awayTeam.shortName} vs ${game.homeTeam.shortName} picks & odds`}
             />
           </div>
-          {game.status !== "FINAL" ? <PlusPromo variant="game" /> : null}
+          {game.status !== "FINAL" ? <PoolPromo /> : null}
           {/* predictions tab */}
           <section>
             <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>

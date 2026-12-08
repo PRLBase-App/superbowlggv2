@@ -13,6 +13,8 @@ import { pingChangedUrls } from "./indexnow-ping";
 import { syncFuturesMarkets } from "./futures-markets";
 import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./espn-live";
 import { syncHistoricalGames } from "./historical-games";
+import { syncPlayoffField } from "./playoff-field";
+import { sendPoolReminders } from "./pool-reminders";
 import { detectGameAlerts, detectSeasonAlerts, dispatchAlerts, startAlertFeed } from "./alerts";
 import {
   processReferrals,
@@ -39,6 +41,7 @@ let lastHistoryRefresh = 0;
 let lastMarketMappingRefresh = 0;
 let lastEditorialWrite = 0;
 let lastPlayoffOdds = 0;
+let lastPlayoffField = 0;
 
 /** Saison-Fenster Aug–Feb (Preseason ab August): engere Sync-Intervalle, sonst (Offseason) kein Mehrwert durch häufiges Pollen. */
 function inSeasonNow(now = new Date()): boolean {
@@ -216,6 +219,18 @@ async function runDue(): Promise<JobResult[]> {
       if (odds.processed) console.info("[playoffs] odds", odds);
     } catch (error) { console.error("[playoffs] odds failed", error instanceof Error ? error.message : error); }
   }
+  // Bracket pools: projected field all season, frozen after Week 18; reminders before the Wild Card lock.
+  if (Date.now() - lastPlayoffField >= 30 * MINUTE) {
+    try {
+      const field = await syncPlayoffField();
+      lastPlayoffField = Date.now();
+      if (field.error) console.warn("[pools] playoff field", field.error);
+    } catch (error) { console.error("[pools] playoff field failed", error instanceof Error ? error.message : error); }
+  }
+  try {
+    const reminded = await sendPoolReminders();
+    if (reminded.sent) console.info("[pools] reminders", reminded);
+  } catch (error) { console.error("[pools] reminders failed", error instanceof Error ? error.message : error); }
   if (Date.now() - lastEditorialWrite >= 30 * MINUTE) {
     try {
       const written = await runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10));
@@ -321,6 +336,8 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   espn: async () => syncEspnScoreboard(),
   "espn-details": async () => syncEspnGameDetails(),
   history: async () => syncHistoricalGames(),
+  "playoff-field": async () => syncPlayoffField(),
+  "pool-reminders": async () => ({ processed: (await sendPoolReminders()).sent }),
   alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),
 };
 

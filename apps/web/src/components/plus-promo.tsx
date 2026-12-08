@@ -6,13 +6,11 @@ import { useI18n } from "@/i18n/client";
 import { PLUS_PRICE_CENTS } from "@/lib/plus/prices";
 import { trackEvent } from "@/lib/pick-store";
 
-type Variant = "team" | "standings" | "scores" | "game";
+type Variant = "team" | "scores";
 
 const COPY = {
   team: { title: "ui.promo.teamTitle", body: "ui.promo.teamBody" },
-  standings: { title: "ui.promo.standingsTitle", body: "ui.promo.standingsBody" },
   scores: { title: "ui.promo.scoresTitle", body: "ui.promo.scoresBody" },
-  game: { title: "ui.promo.gameTitle", body: "ui.promo.gameBody" },
 } as const;
 
 /** Contextual SBGG+ teaser on traffic pages. Hidden for members. */

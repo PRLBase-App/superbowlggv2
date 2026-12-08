@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
+import { PoolPromo } from "@/components/pool-promo";
 import { PlayoffPredictor } from "@/components/playoff-predictor";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { faqJsonLd } from "@/lib/answers";
@@ -46,6 +47,7 @@ export default async function PlayoffPredictorPage() {
         ]}
       >
         {schedule ? <PlayoffPredictor schedule={schedule} /> : <p className="card text-sm text-brand-muted">{t("predictor.loading")}</p>}
+        <PoolPromo />
         <section className="space-y-2">
           <h2 className="font-display text-xl font-semibold text-brand-text">{t("predictor.faqTitle")}</h2>
           {FAQ.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}

@@ -8,6 +8,7 @@ const publicPages: { path: string; frequency: SitemapEntry["changefreq"]; priori
   { path: "/games", frequency: "hourly", priority: 0.9 },
   { path: "/predict", frequency: "hourly", priority: 0.9 },
   { path: "/plus", frequency: "weekly", priority: 0.7 },
+  { path: "/pools", frequency: "daily", priority: 0.7 },
   { path: "/nfl/tv-schedule", frequency: "daily", priority: 0.8 },
   { path: "/predictions", frequency: "hourly", priority: 0.9 },
   { path: "/leaderboard/all-time", frequency: "daily", priority: 0.8 },

@@ -321,6 +321,21 @@ export function describeAlertTypes(types: readonly AlertKind[], locale: AlertLoc
   return types.map((type) => names[type]).join(", ");
 }
 
+// ─── Pool reminders ───
+
+const POOL_REMINDER: Record<AlertLocale, { text: string; button: string }> = {
+  en: { text: "⏰ <b>Your bracket in {pool} is not finished.</b> Picks lock in {hours} hours at the first Wild Card kickoff.", button: "Finish my bracket" },
+  es: { text: "⏰ <b>Tu bracket en {pool} no está completo.</b> Las predicciones se cierran en {hours} horas, con el primer partido de Wild Card.", button: "Completar mi bracket" },
+  pt: { text: "⏰ <b>Seu bracket em {pool} não está completo.</b> Os palpites fecham em {hours} horas, no primeiro jogo do Wild Card.", button: "Completar meu bracket" },
+  fr: { text: "⏰ <b>Votre bracket dans {pool} n'est pas terminé.</b> Les pronostics ferment dans {hours} heures, au premier match du Wild Card.", button: "Terminer mon bracket" },
+  de: { text: "⏰ <b>Dein Bracket in {pool} ist noch nicht fertig.</b> Die Tipps schließen in {hours} Stunden mit dem ersten Wild-Card-Kickoff.", button: "Bracket fertig machen" },
+};
+
+export function poolReminderMessage(locale: AlertLocale, input: { pool: string; hours: number; url: string }): FormattedAlert {
+  const copy = POOL_REMINDER[locale];
+  return { text: fill(copy.text, { pool: escapeTelegramHtml(input.pool), hours: input.hours }), url: input.url, button: copy.button };
+}
+
 // ─── Bot API ───
 
 export interface TelegramResult<T = unknown> { ok: boolean; result?: T; error_code?: number; description?: string; parameters?: { retry_after?: number } }
