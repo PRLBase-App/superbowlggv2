@@ -9,7 +9,7 @@
  *
  * Reads STRIPE_SECRET_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_ENV and APP_URL from the environment.
  */
-import { writeFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import Stripe from "stripe";
 import { PLUS_PRICE_CENTS } from "../src/lib/plus/membership";
 import { STRIPE_WEBHOOK_EVENTS } from "../src/lib/plus/stripe";
@@ -23,7 +23,12 @@ const secretsOut = process.argv.find((arg) => arg.startsWith("--secrets-out="))?
 const appUrl = new URL(process.env.APP_URL ?? "https://superbowl.gg").origin;
 const KEY = "sbgg_plus";
 const output: string[] = [];
-const secrets: string[] = [];
+
+/** Appends a secret to --secrets-out (mode 600) right away; never printed. */
+function saveSecret(line: string) {
+  if (!secretsOut) throw new Error("--secrets-out is required with --apply.");
+  appendFileSync(secretsOut, `${line}\n`, { mode: 0o600 });
+}
 
 function note(message: string) {
   console.log(`${apply ? "" : "[dry run] "}${message}`);
@@ -71,21 +76,6 @@ async function setupStripe() {
     if (found) output.push(`${price.env}=${found.id}`);
   }
 
-  const url = `${appUrl}/api/plus/stripe/webhook`;
-  const endpoints = await stripe.webhookEndpoints.list({ limit: 100 });
-  const endpoint = endpoints.data.find((item) => item.url === url);
-  if (endpoint) {
-    if (apply) await stripe.webhookEndpoints.update(endpoint.id, { enabled_events: STRIPE_WEBHOOK_EVENTS, disabled: false });
-    note(`webhook ${url}: exists (${endpoint.id}); its signing secret was shown only at creation`);
-  } else if (apply) {
-    const created = await stripe.webhookEndpoints.create({ url, enabled_events: STRIPE_WEBHOOK_EVENTS, api_version: "2025-08-27.basil", description: "superbowl.gg SBGG+", metadata: { [KEY]: "webhook" } });
-    if (!created.secret) throw new Error("Stripe did not return a webhook secret.");
-    secrets.push(`STRIPE_WEBHOOK_SECRET=${created.secret}`);
-    note(`webhook ${url}: created (${created.id}); secret written to the secrets file`);
-  } else {
-    note(`webhook ${url}: would create`);
-  }
-
   const configurations = await stripe.billingPortal.configurations.list({ limit: 100, active: true });
   let portal = configurations.data.find((item) => item.metadata?.[KEY] === "portal");
   if (!portal && apply) {
@@ -103,6 +93,22 @@ async function setupStripe() {
   }
   note(`billing portal: ${portal ? portal.id : "would create"}`);
   if (portal) output.push(`STRIPE_PORTAL_CONFIGURATION_ID=${portal.id}`);
+
+  const url = `${appUrl}/api/plus/stripe/webhook`;
+  const endpoints = await stripe.webhookEndpoints.list({ limit: 100 });
+  const endpoint = endpoints.data.find((item) => item.url === url);
+  if (endpoint) {
+    if (apply) await stripe.webhookEndpoints.update(endpoint.id, { enabled_events: STRIPE_WEBHOOK_EVENTS, disabled: false });
+    note(`webhook ${url}: exists (${endpoint.id}); its signing secret was shown only at creation`);
+  } else if (apply) {
+    const created = await stripe.webhookEndpoints.create({ url, enabled_events: STRIPE_WEBHOOK_EVENTS, api_version: "2025-08-27.basil", description: "superbowl.gg SBGG+", metadata: { [KEY]: "webhook" } });
+    if (!created.secret) throw new Error("Stripe did not return a webhook secret.");
+    // Stripe shows the signing secret only now, so it is saved before anything else can fail.
+    saveSecret(`STRIPE_WEBHOOK_SECRET=${created.secret}`);
+    note(`webhook ${url}: created (${created.id}); secret written to the secrets file`);
+  } else {
+    note(`webhook ${url}: would create`);
+  }
 }
 
 async function setupPaypal() {
@@ -173,12 +179,9 @@ async function setupPaypal() {
 }
 
 async function main() {
+  if (apply && doStripe && !secretsOut) throw new Error("--secrets-out is required with --apply.");
   if (doStripe) await setupStripe();
   if (doPaypal) await setupPaypal();
-  if (secrets.length) {
-    if (!secretsOut) throw new Error("A new secret was created but --secrets-out was not given. Delete the new Stripe webhook endpoint and run again with --secrets-out.");
-    writeFileSync(secretsOut, `${secrets.join("\n")}\n`, { mode: 0o600 });
-  }
   console.log("\n# Server environment (non-secret ids):");
   for (const line of output) console.log(line);
 }
