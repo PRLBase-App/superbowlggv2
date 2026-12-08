@@ -6,6 +6,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 import type { TickerItem } from "@/lib/ticker";
 import { americanOdds } from "@/lib/quick-pick";
 import { useI18n } from "@/i18n/client";
+import { Spoiler } from "@/components/spoiler";
 
 const ET = "America/New_York";
 const POLL_MS = 20_000;
@@ -37,12 +38,12 @@ function Item({ item }: { item: TickerItem }) {
       {item.kind === "final" ? <span className="font-bold text-white/50">{t("ui.ticker.finalCaps")}</span> : null}
       {item.kind === "next" ? <span className="text-white/55">{kickoffLabel(item.kickoff, tag, t("ui.ticker.et"))}</span> : null}
       <span className="font-bold tracking-wide">
-        {item.away}{scored ? <span className="scoreboard-num mx-1">{item.awayScore}</span> : item.awayOdds ? <span className="mx-1 font-normal text-white/60">{americanOdds(item.awayOdds)}</span> : " "}
+        {item.away}{scored ? <Spoiler id={item.gameId} className="scoreboard-num mx-1">{item.awayScore}</Spoiler> : item.awayOdds ? <span className="mx-1 font-normal text-white/60">{americanOdds(item.awayOdds)}</span> : " "}
         <span className="text-white/40">@</span>{" "}
-        {item.home}{scored ? <span className="scoreboard-num ml-1">{item.homeScore}</span> : item.homeOdds ? <span className="ml-1 font-normal text-white/60">{americanOdds(item.homeOdds)}</span> : null}
+        {item.home}{scored ? <Spoiler id={item.gameId} className="scoreboard-num ml-1">{item.homeScore}</Spoiler> : item.homeOdds ? <span className="ml-1 font-normal text-white/60">{americanOdds(item.homeOdds)}</span> : null}
       </span>
       {item.kind === "live" && (item.period || item.clock) ? <span className="text-white/55">{item.period ? `Q${item.period}` : ""} {item.clock ?? ""}</span> : null}
-      <Market item={item} />
+      {scored && item.market ? <Spoiler id={item.gameId}><Market item={item} /></Spoiler> : <Market item={item} />}
       <span aria-hidden className="ml-2 text-white/20">|</span>
     </Link>
   );

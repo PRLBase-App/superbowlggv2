@@ -5,6 +5,8 @@ import { gameWeekLabel } from "@/lib/season";
 import type { PredictionOptionsResult } from "@/lib/prediction-options";
 import { getI18n } from "@/i18n/server";
 import type { I18n } from "@/i18n/translate";
+import { Spoiler, WatchRating } from "@/components/spoiler";
+import { hasResult, watchLabelKey } from "@/lib/spoiler";
 
 type GameRow = {
   id: string;
@@ -15,6 +17,7 @@ type GameRow = {
   venue: string | null;
   awayScore: number;
   homeScore: number;
+  watchability?: number | null;
   awayTeam: { abbreviation: string; name: string; primaryColor: string | null; logoUrl: string | null; slug: string };
   homeTeam: { abbreviation: string; name: string; primaryColor: string | null; logoUrl: string | null; slug: string };
 };
@@ -27,8 +30,14 @@ function weekBadgeTone(seasonType: string): "indigo" | "slate" {
   return seasonType === "PRE" ? "indigo" : "slate";
 }
 
-function scoreOrDash(game: GameRow): string {
-  return game.status === "FINAL" || game.status === "LIVE" ? `${game.awayScore} – ${game.homeScore}` : "—";
+function ScoreOrDash({ game, t }: { game: GameRow; t: I18n["t"] }) {
+  if (!hasResult(game.status)) return <>—</>;
+  return (
+    <>
+      <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler>
+      {game.watchability ? <WatchRating value={game.watchability} label={t(watchLabelKey(game.watchability))} className="ml-2 align-middle" /> : null}
+    </>
+  );
 }
 
 /**
@@ -77,7 +86,7 @@ export async function GamesList({ games, showVenue = false, pickOptions = {} }: 
               <TeamBadge abbr={game.awayTeam.abbreviation} color={game.awayTeam.primaryColor} logoUrl={game.awayTeam.logoUrl} />
               <div className="min-w-0 flex-1 text-center">
                 <p className="truncate text-sm font-semibold text-brand-text">{game.awayTeam.name} @ {game.homeTeam.name}</p>
-                <p className="scoreboard-num text-lg text-brand-text">{scoreOrDash(game)}</p>
+                <p className="scoreboard-num text-lg text-brand-text"><ScoreOrDash game={game} t={t} /></p>
               </div>
               <TeamBadge abbr={game.homeTeam.abbreviation} color={game.homeTeam.primaryColor} logoUrl={game.homeTeam.logoUrl} />
             </Link>
@@ -116,7 +125,7 @@ export async function GamesList({ games, showVenue = false, pickOptions = {} }: 
                 </td>
                 <td className="hidden px-4 py-3 text-brand-muted md:table-cell">{kickoff(game)}</td>
                 {showVenue ? <td className="hidden px-4 py-3 text-brand-muted lg:table-cell">{game.venue}</td> : null}
-                <td className="scoreboard-num px-4 py-3 text-brand-text">{scoreOrDash(game)}</td>
+                <td className="scoreboard-num px-4 py-3 text-brand-text"><ScoreOrDash game={game} t={t} /></td>
                 <td className="px-4 py-3">
                   <Badge tone={statusTone(game.status)}>{status(game)}</Badge>
                 </td>

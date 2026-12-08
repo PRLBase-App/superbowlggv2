@@ -244,7 +244,7 @@ export function AlertSettings(props: {
           <span>
             <span className="font-semibold text-brand-text">Spoiler-free</span>
             {!plus ? <span className="ml-2 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black uppercase text-slate-950">SBGG+</span> : null}
-            <span className="block text-sm text-brand-muted">No scores in any alert: kickoff, injury news and a &quot;game over&quot; note without the result.</span>
+            <span className="block text-sm text-brand-muted">No scores in any alert: kickoff, injury news and a &quot;game over&quot; note with a worth-watching rating instead of the result. Also hides scores across superbowl.gg.</span>
           </span>
         </label>
         <label className="flex flex-wrap items-center gap-3 border-t border-brand-border pt-3 text-sm">

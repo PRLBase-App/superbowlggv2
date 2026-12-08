@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Bitcoin, ExternalLink, Trophy } from "lucide-react";
 import { trackEvent } from "@/lib/pick-store";
 import { buildAffiliateGoHref } from "@/lib/affiliate-offers";
@@ -137,7 +137,7 @@ export function MarketActionLabel() {
 }
 
 /** Fixed mobile bar on team pages: trade the next game where allowed, otherwise pick it free. */
-export function StickyGameBar({ gameId, live, hasMarket, label, market }: { gameId: string; live: boolean; hasMarket: boolean; label: string; market: string | null }) {
+export function StickyGameBar({ gameId, live, hasMarket, label, market }: { gameId: string; live: boolean; hasMarket: boolean; label: ReactNode; market: ReactNode | null }) {
   const region = useTradeRegion();
   const trade = region === "eligible" && hasMarket;
   const href = trade ? `/games/${gameId}#markets` : live ? `/games/${gameId}` : "/predict";

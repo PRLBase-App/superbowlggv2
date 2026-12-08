@@ -13,7 +13,7 @@ const FEATURES: Array<{ key: string; when?: When }> = [
   { key: "adfree" },
   { key: "badge" },
   { key: "alerts" },
-  { key: "spoiler", when: "december" },
+  { key: "spoiler" },
   { key: "predictor", when: "december" },
   { key: "bracket" },
   { key: "squares" },

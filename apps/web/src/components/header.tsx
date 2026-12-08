@@ -7,6 +7,7 @@ import { useState, type ComponentType } from "react";
 import { Bell, CalendarDays, Coins, Home, ListOrdered, Menu, Search, UserRound, WandSparkles, X } from "lucide-react";
 import type { SessionUserView } from "@/lib/session";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SpoilerToggle } from "@/components/spoiler-guard";
 import { LiveTicker } from "@/components/live-ticker";
 import { useI18n } from "@/i18n/client";
 import { splitLocalePath } from "@/i18n/config";
@@ -83,6 +84,7 @@ export function SiteHeader({ user, plus = false, plusOpen = false }: { user: Ses
             <button type="button" className="hidden h-11 w-11 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 md:flex min-[1280px]:hidden" onClick={() => setCompactOpen((open) => !open)} aria-expanded={compactOpen} aria-controls="compact-primary-navigation" aria-label={t("ui.header.toggleNav")}>{compactOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
             {plus || !plusOpen ? null : <Link href="/plus" className="hidden min-h-9 items-center rounded-lg border border-[#ffd36a]/50 px-2.5 text-xs font-black tracking-wide text-[#ffd36a] transition hover:bg-[#ffd36a]/10 sm:inline-flex">{t("ui.header.plus")}</Link>}
             <ThemeToggle authenticated={Boolean(user)} />
+            {user && plus ? <SpoilerToggle initial={user.spoilerFree} /> : null}
             <Link href="/search" className="flex h-11 w-11 items-center justify-center rounded-lg text-white/65 transition hover:bg-white/10 hover:text-white" aria-label={t("ui.header.search")}><Search className="h-5 w-5" /></Link>
             {user ? (
               <>

@@ -3,6 +3,7 @@ import { ArrowRight, Radio } from "lucide-react";
 import { TradeActions } from "@/components/trade-actions";
 import { kickoffDisplay } from "@sbgg/core";
 import { TeamBadge } from "@/components/ui";
+import { Spoiler } from "@/components/spoiler";
 import { americanOdds } from "@/lib/quick-pick";
 import type { SlateGame, SlateTeam } from "@/lib/prediction-data";
 import type { SideMarket } from "@/lib/ticker";
@@ -41,10 +42,11 @@ export function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame;
               <span className="flex min-w-0 items-center gap-2">
                 <TeamBadge abbr={team.abbreviation} color={team.primaryColor} logoUrl={team.logoUrl} size="sm" />
                 <span className="truncate text-sm font-semibold text-brand-text">{team.shortName}</span>
-                {live ? <span className="scoreboard-num ml-auto text-xl text-brand-text">{score}</span> : null}
+                {live ? <Spoiler id={game.id} className="scoreboard-num ml-auto text-xl text-brand-text">{score}</Spoiler> : null}
               </span>
-              <span className="w-14 text-right text-sm tabular-nums text-brand-text">{odds ? americanOdds(odds) : "—"}</span>
-              <span className={`w-16 rounded-md px-1.5 py-0.5 text-right text-sm font-bold tabular-nums ${market ? "bg-brand-primary/10 text-brand-primary" : "text-brand-muted"}`}>{market ? `${market.cents}¢` : "—"}</span>
+              {/* Live prices give the score away too. */}
+              <span className="w-14 text-right text-sm tabular-nums text-brand-text">{odds ? live ? <Spoiler id={game.id}>{americanOdds(odds)}</Spoiler> : americanOdds(odds) : "—"}</span>
+              <span className={`w-16 rounded-md px-1.5 py-0.5 text-right text-sm font-bold tabular-nums ${market ? "bg-brand-primary/10 text-brand-primary" : "text-brand-muted"}`}>{market ? live ? <Spoiler id={game.id}>{`${market.cents}¢`}</Spoiler> : `${market.cents}¢` : "—"}</span>
             </div>
           );
         })}

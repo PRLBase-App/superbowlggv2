@@ -10,6 +10,7 @@ import {
   scoreTypeOf,
   telegramCall,
   telegramMessage,
+  watchability,
   type AlertKind,
   type AlertPayload,
   type AlertTeamRef,
@@ -116,7 +117,8 @@ export async function detectGameAlerts(now = new Date()): Promise<number> {
     select: {
       id: true, status: true, scheduledAt: true, homeScore: true, awayScore: true, quarter: true, clock: true, broadcast: true, homeTeamId: true, awayTeamId: true,
       homeTeam: { select: teamSelect }, awayTeam: { select: teamSelect },
-      liveState: { select: { isRedZone: true, possessionTeamId: true, downDistanceText: true, observedAt: true } },
+      lineScores: true,
+      liveState: { select: { isRedZone: true, possessionTeamId: true, downDistanceText: true, observedAt: true, winProbability: true } },
     },
   });
   if (!games.length) {
@@ -168,7 +170,7 @@ export async function detectGameAlerts(now = new Date()): Promise<number> {
       }
     }
     if (game.status === "FINAL") {
-      byPrefix.final!.push({ key: `final:${game.id}`, types: ["FINAL"], teamIds, gameId: game.id, payload: { kind: "final", ...base, homeScore: game.homeScore, awayScore: game.awayScore, overtime: (game.quarter ?? 0) > 4 } });
+      byPrefix.final!.push({ key: `final:${game.id}`, types: ["FINAL"], teamIds, gameId: game.id, payload: { kind: "final", ...base, homeScore: game.homeScore, awayScore: game.awayScore, overtime: (game.quarter ?? 0) > 4, watch: watchability({ homeScore: game.homeScore, awayScore: game.awayScore, quarter: game.quarter, lineScores: game.lineScores, winProbability: game.liveState?.winProbability }) } });
     }
   }
   let created = 0;

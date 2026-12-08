@@ -22,6 +22,9 @@ import { Breadcrumbs } from "@/components/seo-shell";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
 import { matchupSlug } from "@/lib/matchups";
+import { Spoiler, SpoilerBlock, WatchRating } from "@/components/spoiler";
+import { getSpoilerFree, hasResult, watchLabelKey } from "@/lib/spoiler";
+import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ gameId: string }> }): Promise<Metadata> {
   const { gameId } = await params;
@@ -35,6 +38,10 @@ export async function generateMetadata({ params }: { params: Promise<{ gameId: s
   // Search-intent titles that fit Google's display: before kickoff odds, prediction and TV channel (plus the
   // market favourite's chance, which no other result shows); during and after the game, the score first.
   const market = g.status === "FINAL" ? undefined : (await marketsFor([g.id], new Date())).get(g.id);
+  // Spoiler-free SBGG+ members get a title without the score (browser tab, history, share sheet).
+  if (hasResult(g.status) && (await getSpoilerFree())) {
+    return buildPageMetadata({ title: [`${away} vs ${home} (${day})`, ` · ${weekTitle}`], description: `${g.awayTeam.name} at ${g.homeTeam.name}, ${weekTitle}.`, canonical: `/games/${g.id}` });
+  }
   const titleParts = g.status === "FINAL"
     ? [`${away} vs ${home} Final Score (${day}): ${g.awayScore}-${g.homeScore}`, " Recap & Box Score", " Recap"]
     : g.status === "LIVE"
@@ -90,7 +97,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
     eventStatus: schemaEventStatus(game.status),
   };
 
-  const liveCenter = await getLiveCenterState(game.id);
+  const [liveCenter, { t }] = await Promise.all([getLiveCenterState(game.id), getI18n()]);
   return (
     <div className="space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta) }} />
@@ -114,11 +121,11 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
               <p className="mt-2 max-w-28 text-sm font-medium text-brand-text">{game.awayTeam.name}</p>
             </div>
             <span className="scoreboard-num text-4xl text-brand-text sm:text-5xl">
-              {game.status === "FINAL" || game.status === "LIVE" ? game.awayScore : "—"}
+              {hasResult(game.status) ? <Spoiler id={game.id}>{game.awayScore}</Spoiler> : "—"}
             </span>
             <span className="font-display text-lg text-brand-muted">@</span>
             <span className="scoreboard-num text-4xl text-brand-text sm:text-5xl">
-              {game.status === "FINAL" || game.status === "LIVE" ? game.homeScore : "—"}
+              {hasResult(game.status) ? <Spoiler id={game.id}>{game.homeScore}</Spoiler> : "—"}
             </span>
             <div className="text-center">
               <TeamBadge abbr={game.homeTeam.abbreviation} color={game.homeTeam.primaryColor} logoUrl={game.homeTeam.logoUrl} size="lg" />
@@ -127,6 +134,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
           </div>
           <div className="flex flex-col items-center gap-2 text-center">
             <Badge tone={game.status === "LIVE" ? "red" : game.status === "FINAL" ? "slate" : "blue"}>{gameStatusLabel(game.status)}</Badge>
+            {game.status === "FINAL" && game.watchability ? <WatchRating value={game.watchability} label={t(watchLabelKey(game.watchability))} className="text-sm" /> : null}
             <p className="text-sm text-brand-muted">{gameWeekTitle(game.seasonType, game.week)} · {kickoffDisplay(game.scheduledAt)}</p>
             <p className="text-xs text-brand-muted">{game.venue || game.homeTeam.stadium}{game.broadcast ? ` · ${game.broadcast}` : ""}</p>
             {predictionOptions && (predictionOptions.groups.length || predictionOptions.community.available) ? <Link href="#make-pick" className="btn-primary min-h-11">Make a pick</Link> : null}
@@ -175,117 +183,119 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <p className="text-sm"><Link href={`/nfl/matchups/${matchupSlug(game.awayTeam, game.homeTeam)}`} className="font-semibold text-brand-primary hover:underline">{game.awayTeam.shortName} vs {game.homeTeam.shortName}: head-to-head history since 1999 →</Link></p>
-          {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
-          {game.status !== "FINAL" ? <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
-          <div id="markets" className="scroll-mt-40 space-y-6">
-            <ExternalMarkets gameId={game.id} />
-            <RegionPartnerOffers
-              placement="game_center"
-              gameId={game.id}
-              heading={`Play ${game.awayTeam.shortName} vs ${game.homeTeam.shortName} picks & odds`}
-            />
-          </div>
-          {game.status === "SCHEDULED" && game.league.slug === "NFL" && squaresWindow(game.scheduledAt) ? <PoolPromo squaresGameId={game.id} /> : game.status !== "FINAL" ? <PoolPromo /> : null}
-          {/* predictions tab */}
-          <section>
-            <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>
-            {full.predictions.length === 0 ? (
-              game.status === "FINAL"
-                ? <EmptyState title="Picks are closed for this game" body="See this week's open games and make your picks before kickoff." action={{ href: "/predict", label: "Pick this week's games" }} />
-                : <EmptyState title="No predictions yet" body="Be the first to publish a pick on this game." action={{ href: "#make-pick", label: "Make a pick" }} />
-            ) : (
-              <div className="space-y-3">
-                {full.predictions.map((p) => (
-                  <Link key={p.id} href={`/predictions/${p.id}`} className="card card-hover block">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="font-semibold text-brand-text">@{p.user.profile?.username ?? "predictor"}</span>
-                        <Badge tone={p.status === "SETTLED" ? (p.result === "WIN" ? "green" : p.result === "LOSS" ? "red" : "slate") : "blue"}>
-                          {p.status === "SETTLED" ? p.result : "Pending"}
-                        </Badge>
+          <SpoilerBlock when={hasResult(game.status)} id={game.id} title={t("ui.spoiler.hiddenTitle")} reveal={t("ui.spoiler.reveal")} contentClassName="space-y-8">
+            {liveCenter ? <LiveCenter gameId={game.id} initial={liveCenter} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
+            {game.status !== "FINAL" ? <LiveGamePoller gameId={game.id} home={game.homeTeam.abbreviation} away={game.awayTeam.abbreviation} /> : null}
+            <div id="markets" className="scroll-mt-40 space-y-6">
+              <ExternalMarkets gameId={game.id} />
+              <RegionPartnerOffers
+                placement="game_center"
+                gameId={game.id}
+                heading={`Play ${game.awayTeam.shortName} vs ${game.homeTeam.shortName} picks & odds`}
+              />
+            </div>
+            {game.status === "SCHEDULED" && game.league.slug === "NFL" && squaresWindow(game.scheduledAt) ? <PoolPromo squaresGameId={game.id} /> : game.status !== "FINAL" ? <PoolPromo /> : null}
+            {/* predictions tab */}
+            <section>
+              <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>
+              {full.predictions.length === 0 ? (
+                game.status === "FINAL"
+                  ? <EmptyState title="Picks are closed for this game" body="See this week's open games and make your picks before kickoff." action={{ href: "/predict", label: "Pick this week's games" }} />
+                  : <EmptyState title="No predictions yet" body="Be the first to publish a pick on this game." action={{ href: "#make-pick", label: "Make a pick" }} />
+              ) : (
+                <div className="space-y-3">
+                  {full.predictions.map((p) => (
+                    <Link key={p.id} href={`/predictions/${p.id}`} className="card card-hover block">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm">
+                          <span className="font-semibold text-brand-text">@{p.user.profile?.username ?? "predictor"}</span>
+                          <Badge tone={p.status === "SETTLED" ? (p.result === "WIN" ? "green" : p.result === "LOSS" ? "red" : "slate") : "blue"}>
+                            {p.status === "SETTLED" ? p.result : "Pending"}
+                          </Badge>
+                        </div>
+                        <span className="text-xs font-semibold text-brand-primary">{pickOddsLabel(p.oddsAtCreation)}</span>
                       </div>
-                      <span className="text-xs font-semibold text-brand-primary">{pickOddsLabel(p.oddsAtCreation)}</span>
-                    </div>
-                    <p className="mt-2 text-sm text-brand-text"><strong>{selectionLabel({ ...p, game })}</strong></p>
-                    {p.analysis ? <p className="mt-1 line-clamp-2 text-xs text-brand-muted">{p.analysis}</p> : null}
-                    <p className="mt-2 text-xs text-brand-muted">{p.virtualUnits} unit{p.virtualUnits !== 1 ? "s" : ""} · {p.confidence} confidence · {p.publishedAt.toLocaleDateString()}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
+                      <p className="mt-2 text-sm text-brand-text"><strong>{selectionLabel({ ...p, game })}</strong></p>
+                      {p.analysis ? <p className="mt-1 line-clamp-2 text-xs text-brand-muted">{p.analysis}</p> : null}
+                      <p className="mt-2 text-xs text-brand-muted">{p.virtualUnits} unit{p.virtualUnits !== 1 ? "s" : ""} · {p.confidence} confidence · {p.publishedAt.toLocaleDateString()}</p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
 
-          {/* stats */}
-          <section id="stats" className="scroll-mt-40">
-            <SectionTitle sub="Team performance in this game">Stats</SectionTitle>
-            {liveCenter?.teamStats ? (
-              // One set of numbers: the official box score from the game feed is shown in the game center above.
-              <p className="text-sm text-brand-muted">Official team stats from the box score are in the <Link href="#live-center" className="font-semibold text-brand-primary hover:underline">game center above</Link>.</p>
-            ) : full.teamStats.length === 0 ? (
-              <EmptyState title="Stats appear after the final whistle" body="Full box score lands when the game settles." />
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-brand-border">
-                <table className="w-full min-w-[620px] text-sm">
-                  <thead className="bg-brand-surface">
-                    <tr>
-                      <th className="table-head px-4 py-2.5">Team</th>
-                      <th className="table-head px-4 py-2.5">Total Yds</th>
-                      <th className="table-head px-4 py-2.5">Pass</th>
-                      <th className="table-head px-4 py-2.5">Rush</th>
-                      <th className="table-head px-4 py-2.5">TO</th>
-                      <th className="table-head px-4 py-2.5">1st D</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-brand-border">
-                    {full.teamStats.map((ts) => {
-                      const team = ts.teamId === game.homeTeamId ? game.homeTeam : game.awayTeam;
-                      return (
-                        <tr key={ts.id}>
-                          <td className="px-4 py-2.5 font-medium text-brand-text">{team.abbreviation}</td>
-                          <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.totalYards)}</td>
-                          <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.passYards)}</td>
-                          <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.rushYards)}</td>
-                          <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.turnovers)}</td>
-                          <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.firstDowns)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+            {/* stats */}
+            <section id="stats" className="scroll-mt-40">
+              <SectionTitle sub="Team performance in this game">Stats</SectionTitle>
+              {liveCenter?.teamStats ? (
+                // One set of numbers: the official box score from the game feed is shown in the game center above.
+                <p className="text-sm text-brand-muted">Official team stats from the box score are in the <Link href="#live-center" className="font-semibold text-brand-primary hover:underline">game center above</Link>.</p>
+              ) : full.teamStats.length === 0 ? (
+                <EmptyState title="Stats appear after the final whistle" body="Full box score lands when the game settles." />
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-brand-border">
+                  <table className="w-full min-w-[620px] text-sm">
+                    <thead className="bg-brand-surface">
+                      <tr>
+                        <th className="table-head px-4 py-2.5">Team</th>
+                        <th className="table-head px-4 py-2.5">Total Yds</th>
+                        <th className="table-head px-4 py-2.5">Pass</th>
+                        <th className="table-head px-4 py-2.5">Rush</th>
+                        <th className="table-head px-4 py-2.5">TO</th>
+                        <th className="table-head px-4 py-2.5">1st D</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-brand-border">
+                      {full.teamStats.map((ts) => {
+                        const team = ts.teamId === game.homeTeamId ? game.homeTeam : game.awayTeam;
+                        return (
+                          <tr key={ts.id}>
+                            <td className="px-4 py-2.5 font-medium text-brand-text">{team.abbreviation}</td>
+                            <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.totalYards)}</td>
+                            <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.passYards)}</td>
+                            <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.rushYards)}</td>
+                            <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.turnovers)}</td>
+                            <td className="scoreboard-num px-4 py-2.5">{observedStat(ts.firstDowns)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
 
-          {/* players */}
-          <section id="players" className="scroll-mt-40">
-            <SectionTitle sub="Key player game stats">Players</SectionTitle>
-            {full.playerStats.length === 0 ? (
-              <EmptyState title="No player stats yet" />
-            ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {full.playerStats
-                  .filter((ps) => [ps.passingYards, ps.rushingYards, ps.receivingYards, ps.receptions, ps.passingTds, ps.interceptions, ps.fantasyPoints].some((value) => value != null && value !== 0))
-                  .sort((a, b) => (b.fantasyPoints ?? 0) - (a.fantasyPoints ?? 0))
-                  .slice(0, 12)
-                  .map((ps) => (
-                  <Card key={ps.id}>
-                    <p className="text-sm font-semibold text-brand-text"><Link href={`/nfl/players/${ps.player.slug}`} className="hover:text-brand-primary">{ps.player.name}</Link> <span className="text-brand-muted">· {ps.player.position}</span></p>
-                    <div className="mt-1.5 grid grid-cols-2 gap-1 text-xs text-brand-muted">
-                      <span>Pass: <strong className="text-brand-text">{observedStat(ps.passingYards)} yds / {observedStat(ps.passingTds)} TD</strong></span>
-                      <span>INT: <strong className="text-brand-text">{observedStat(ps.interceptions)}</strong></span>
-                      <span>Rush: <strong className="text-brand-text">{observedStat(ps.rushingYards)} yds</strong></span>
-                      <span>Rec: <strong className="text-brand-text">{observedStat(ps.receptions)} / {observedStat(ps.receivingYards)} yds</strong></span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-brand-gold">Fantasy: {observedStat(ps.fantasyPoints, 1)} pts</p>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </section>
-          <section id="analysis" className="scroll-mt-40 space-y-3">
-            <SectionTitle sub="Source-backed game coverage">Analysis</SectionTitle>
-            {linkedArticles.length ? <div className="grid gap-3 sm:grid-cols-2">{linkedArticles.map(({ article, role }) => <Link key={article.id} href={`/blog/${article.slug}`} className="card card-hover block"><Badge tone="blue">{role === "RECAP" ? "Recap" : role === "PREVIEW" ? "Preview" : "Analysis"}</Badge><h3 className="mt-2 font-display text-lg font-semibold">{article.title}</h3><p className="mt-2 text-sm text-brand-muted">{article.excerpt}</p></Link>)}</div> : <p className="text-sm text-brand-muted">Preview and recap links appear when verified analysis is published.</p>}
-          </section>
+            {/* players */}
+            <section id="players" className="scroll-mt-40">
+              <SectionTitle sub="Key player game stats">Players</SectionTitle>
+              {full.playerStats.length === 0 ? (
+                <EmptyState title="No player stats yet" />
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {full.playerStats
+                    .filter((ps) => [ps.passingYards, ps.rushingYards, ps.receivingYards, ps.receptions, ps.passingTds, ps.interceptions, ps.fantasyPoints].some((value) => value != null && value !== 0))
+                    .sort((a, b) => (b.fantasyPoints ?? 0) - (a.fantasyPoints ?? 0))
+                    .slice(0, 12)
+                    .map((ps) => (
+                    <Card key={ps.id}>
+                      <p className="text-sm font-semibold text-brand-text"><Link href={`/nfl/players/${ps.player.slug}`} className="hover:text-brand-primary">{ps.player.name}</Link> <span className="text-brand-muted">· {ps.player.position}</span></p>
+                      <div className="mt-1.5 grid grid-cols-2 gap-1 text-xs text-brand-muted">
+                        <span>Pass: <strong className="text-brand-text">{observedStat(ps.passingYards)} yds / {observedStat(ps.passingTds)} TD</strong></span>
+                        <span>INT: <strong className="text-brand-text">{observedStat(ps.interceptions)}</strong></span>
+                        <span>Rush: <strong className="text-brand-text">{observedStat(ps.rushingYards)} yds</strong></span>
+                        <span>Rec: <strong className="text-brand-text">{observedStat(ps.receptions)} / {observedStat(ps.receivingYards)} yds</strong></span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-brand-gold">Fantasy: {observedStat(ps.fantasyPoints, 1)} pts</p>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+            <section id="analysis" className="scroll-mt-40 space-y-3">
+              <SectionTitle sub="Source-backed game coverage">Analysis</SectionTitle>
+              {linkedArticles.length ? <div className="grid gap-3 sm:grid-cols-2">{linkedArticles.map(({ article, role }) => <Link key={article.id} href={`/blog/${article.slug}`} className="card card-hover block"><Badge tone="blue">{role === "RECAP" ? "Recap" : role === "PREVIEW" ? "Preview" : "Analysis"}</Badge><h3 className="mt-2 font-display text-lg font-semibold">{article.title}</h3><p className="mt-2 text-sm text-brand-muted">{article.excerpt}</p></Link>)}</div> : <p className="text-sm text-brand-muted">Preview and recap links appear when verified analysis is published.</p>}
+            </section>
+          </SpoilerBlock>
         </div>
 
         {/* sidebar */}

@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/session";
 import { QuickPick } from "@/components/quick-pick";
 import { MarketActionLabel, StickyGameBar } from "@/components/trade-actions";
 import { getI18n } from "@/i18n/server";
+import { Spoiler } from "@/components/spoiler";
 
 const ET = "America/New_York";
 
@@ -39,7 +40,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
       <section className="card mb-6 overflow-hidden !p-0" aria-label={title}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-surface2 px-4 py-2.5">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-brand-primary">{live ? <Radio className="h-4 w-4 text-brand-danger" /> : null}{title}</p>
-          <p className="text-xs font-semibold text-brand-muted">{live ? `${game.away.abbreviation} ${game.awayScore} – ${game.homeScore} ${game.home.abbreviation}` : kickoff(game.scheduledAt)}</p>
+          <p className="text-xs font-semibold text-brand-muted">{live ? <>{game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : kickoff(game.scheduledAt)}</p>
         </div>
         <div className="grid gap-4 p-4 md:grid-cols-[1fr_auto] md:items-center">
           <div className="min-w-0 space-y-2">
@@ -49,7 +50,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
           <div className="flex flex-col gap-2 md:w-60">
             {market ? (
               <Link href={`/games/${game.id}#markets`} className="flex items-center justify-between rounded-xl border border-brand-primary/30 bg-brand-primary/5 px-3 py-2.5 transition hover:border-brand-primary">
-                <span><span className="block text-[11px] font-bold uppercase tracking-wide text-brand-primary">{market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"}</span><span className="text-sm font-semibold text-brand-text">{market.team} {market.cents}¢{market.change ? <span className={market.change > 0 ? "text-brand-success" : "text-brand-danger"}> {market.change > 0 ? "▲" : "▼"}{Math.abs(market.change)}</span> : null}</span></span>
+                <span><span className="block text-[11px] font-bold uppercase tracking-wide text-brand-primary">{market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"}</span><span className="text-sm font-semibold text-brand-text">{live ? <Spoiler id={game.id}>{market.team} {market.cents}¢</Spoiler> : <>{market.team} {market.cents}¢{market.change ? <span className={market.change > 0 ? "text-brand-success" : "text-brand-danger"}> {market.change > 0 ? "▲" : "▼"}{Math.abs(market.change)}</span> : null}</>}</span></span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary"><BarChart3 className="h-4 w-4" /><MarketActionLabel /></span>
               </Link>
             ) : null}
@@ -58,8 +59,8 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
         </div>
       </section>
       {sticky ? (
-        <StickyGameBar gameId={game.id} live={live} hasMarket={Boolean(market)} market={market ? `${market.team} ${market.cents}¢` : null}
-          label={live ? `LIVE ${game.away.abbreviation} ${game.awayScore}–${game.homeScore} ${game.home.abbreviation}` : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt).split(" · ")[1]}`} />
+        <StickyGameBar gameId={game.id} live={live} hasMarket={Boolean(market)} market={market ? live ? <Spoiler id={game.id}>{`${market.team} ${market.cents}¢`}</Spoiler> : `${market.team} ${market.cents}¢` : null}
+          label={live ? <>LIVE {game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore}–${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt).split(" · ")[1]}`} />
       ) : null}
     </>
   );

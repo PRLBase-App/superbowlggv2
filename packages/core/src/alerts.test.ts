@@ -82,3 +82,14 @@ describe("squares messages", () => {
     expect(squaresDrawnMessage("es", { pool: "Fiesta", url: "u" }).text).toContain("Fiesta");
   });
 });
+
+describe("spoiler-free final", () => {
+  it("adds the worth-watching rating without the score", () => {
+    const payload: AlertPayload = { kind: "final", gameId: "g1", home: DAL, away: SEA, homeScore: 27, awayScore: 24, overtime: true, watch: 5 };
+    const text = formatAlert(payload, "de", { spoilerFree: true, appUrl: "https://superbowl.gg" }).text;
+    expect(text).toContain("★★★★★ <b>Pflichtprogramm</b>");
+    expect(text).not.toContain("27");
+    expect(formatAlert({ ...payload, watch: null }, "en", { spoilerFree: true, appUrl: "https://superbowl.gg" }).text.split("\n")).toHaveLength(1);
+    expect(formatAlert(payload, "en", { spoilerFree: false, appUrl: "https://superbowl.gg" }).text).toContain("27");
+  });
+});

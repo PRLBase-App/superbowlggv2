@@ -363,6 +363,23 @@ body {
   .ticker-viewport { overflow-x: auto; }
 }
 
+/* Spoiler-free mode (SBGG+): results are covered until the reader reveals that game (see components/spoiler.tsx). */
+.spoiler-only,
+.spoiler-cover { display: none; }
+html[data-spoiler-free] .spoiler-only { display: inline-flex; }
+html[data-spoiler-free] .spoiler { position: relative; cursor: pointer; }
+html[data-spoiler-free] .spoiler::after {
+  content: "";
+  position: absolute;
+  inset: -1px -3px;
+  border-radius: 0.3em;
+  background: repeating-linear-gradient(135deg, var(--sb-muted) 0 6px, color-mix(in srgb, var(--sb-muted) 80%, transparent) 6px 12px);
+}
+/* The value itself is hidden too, so screen readers, find-in-page and copy do not give it away. */
+html[data-spoiler-free] .spoiler > .spoiler-value { visibility: hidden; }
+html[data-spoiler-free] .spoiler-block > .spoiler-content { display: none; }
+html[data-spoiler-free] .spoiler-block > .spoiler-cover { display: flex; }
+
 @media print {
   header,
   footer,

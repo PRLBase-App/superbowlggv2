@@ -53,6 +53,8 @@ export async function PATCH(request: Request) {
     },
     select: { chatId: true },
   });
+  // One spoiler-free switch for the site and the alerts.
+  if (input.spoilerFree !== undefined) await prisma.user.update({ where: { id: userId }, data: { spoilerFree: input.spoilerFree } });
   if (input.paused !== undefined && profile.chatId) {
     await prisma.alertProfile.update({ where: { userId }, data: { pausedAt: input.paused ? new Date() : null } });
   }

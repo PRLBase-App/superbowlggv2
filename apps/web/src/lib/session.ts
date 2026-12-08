@@ -8,7 +8,7 @@ export async function getSession() {
   if (!session?.user) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { role: true, status: true, isAdmin: true, emailVerified: true, email: true, themePreference: true },
+    select: { role: true, status: true, isAdmin: true, emailVerified: true, email: true, themePreference: true, spoilerFree: true },
   });
   if (!user || user.status !== "ACTIVE" || !user.emailVerified) return null;
 
@@ -19,7 +19,7 @@ export async function getSession() {
     const elevated = await prisma.user.update({
       where: { id: session.user.id },
       data: { isAdmin: true, role: "SUPER_ADMIN" },
-      select: { role: true, status: true, isAdmin: true, emailVerified: true, email: true, themePreference: true },
+      select: { role: true, status: true, isAdmin: true, emailVerified: true, email: true, themePreference: true, spoilerFree: true },
     });
     return { ...session, user: { ...session.user, ...elevated } };
   }
@@ -36,6 +36,8 @@ export interface SessionUserView {
   role: string;
   isAdmin: boolean;
   themePreference: "LIGHT" | "DARK" | "SYSTEM";
+  /** Saved spoiler-free preference (only takes effect with SBGG+). */
+  spoilerFree: boolean;
 }
 
 /** Session + wallet snapshot for the header. */
@@ -53,6 +55,7 @@ export async function getSessionUser(): Promise<SessionUserView | null> {
     role: session.user.role,
     isAdmin: session.user.isAdmin,
     themePreference: session.user.themePreference,
+    spoilerFree: session.user.spoilerFree,
   };
 }
 

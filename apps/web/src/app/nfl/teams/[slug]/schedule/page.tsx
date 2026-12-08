@@ -9,6 +9,7 @@ import { faqJsonLd, recordText } from "@/lib/answers";
 import { currentNflSeasonYear, gameWeekTitle } from "@/lib/season";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { Spoiler } from "@/components/spoiler";
 
 const ET = "America/New_York";
 
@@ -85,7 +86,7 @@ export default async function TeamSchedulePage({ params }: { params: Promise<{ s
                     <td className="px-3 py-2">{when(game.scheduledAt)}</td>
                     <td className="px-3 py-2"><Link href={`/games/${game.id}`} className="font-semibold text-brand-text hover:text-brand-primary">{home ? "vs" : "@"} {opponent.name}</Link></td>
                     <td className="px-3 py-2 text-brand-muted">{game.broadcast ?? "—"}</td>
-                    <td className={`scoreboard-num px-3 py-2 text-right ${final ? (own > opp ? "text-brand-success" : own < opp ? "text-brand-danger" : "") : ""}`}>{final ? `${own > opp ? "W" : own < opp ? "L" : "T"} ${own}-${opp}` : game.status === "LIVE" ? `LIVE ${own}-${opp}` : "—"}</td>
+                    <td className={`scoreboard-num px-3 py-2 text-right ${final ? (own > opp ? "text-brand-success" : own < opp ? "text-brand-danger" : "") : ""}`}>{final ? <Spoiler id={game.id}>{`${own > opp ? "W" : own < opp ? "L" : "T"} ${own}-${opp}`}</Spoiler> : game.status === "LIVE" ? <>LIVE <Spoiler id={game.id}>{`${own}-${opp}`}</Spoiler></> : "—"}</td>
                   </tr>
                 );
               })}

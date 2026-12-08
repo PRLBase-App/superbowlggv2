@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
+import { Spoiler } from "@/components/spoiler";
 import { useCallback, useMemo, useState } from "react";
 import { ArrowRight, Trophy } from "lucide-react";
 import type { SlateGame } from "@/lib/prediction-data";
@@ -30,13 +31,13 @@ export function SlateCard({ game, authenticated, onChange, compact = false, mark
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-brand-muted">{game.seasonType === "POST" ? "Playoffs" : `Week ${game.week}`} · {kickoffLabel(game.scheduledAt)}</span>
         <span className="flex items-center gap-1.5">
-          {market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary hover:bg-brand-primary/20" title={`${market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"} price`}>{market.team} {market.cents}¢{market.change ? (market.change > 0 ? " ▲" : " ▼") : ""}</Link> : null}
+          {market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary hover:bg-brand-primary/20" title={`${market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket"} price`}>{live || final ? <Spoiler id={game.id}>{market.team} {market.cents}¢</Spoiler> : <>{market.team} {market.cents}¢{market.change ? (market.change > 0 ? " ▲" : " ▼") : ""}</>}</Link> : null}
           {live ? <span className="rounded-full bg-brand-danger/15 px-2 py-0.5 font-bold text-brand-danger">LIVE</span> : final ? <span className="rounded-full bg-brand-muted/15 px-2 py-0.5 font-bold text-brand-muted">FINAL</span> : null}
         </span>
       </div>
       <Link href={`/games/${game.id}`} className="flex items-center justify-between gap-2 text-sm font-semibold text-brand-text hover:text-brand-primary">
         <span className="truncate">{game.away.name} <span className="font-normal text-brand-muted">at</span> {game.home.name}</span>
-        {live || final ? <span className="scoreboard-num shrink-0 text-base">{game.awayScore}–{game.homeScore}</span> : null}
+        {live || final ? <Spoiler id={game.id} className="scoreboard-num shrink-0 text-base">{game.awayScore}–{game.homeScore}</Spoiler> : null}
       </Link>
       <QuickPick game={game} authenticated={authenticated} onChange={onChange} compact={compact} />
       <div className="flex items-center justify-between border-t border-brand-border pt-2 text-xs">

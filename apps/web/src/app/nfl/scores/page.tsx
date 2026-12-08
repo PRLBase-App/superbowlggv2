@@ -15,6 +15,8 @@ import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { PlusPromo } from "@/components/plus-promo";
 import { getI18n } from "@/i18n/server";
+import { Spoiler, SpoilerBlock, WatchRating } from "@/components/spoiler";
+import { watchLabelKey } from "@/lib/spoiler";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
 async function latestFinalWeek() {
@@ -114,6 +116,7 @@ export default async function NflScoresPage() {
       {scoresSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scoresSchema).replace(/</g, "\\u003c") }} /> : null}
       {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
       <SeoHubShell title={t("scores.title", { label })} description={historical ? t("scores.historicalShell") : t("scores.description")} links={[{ href: "/nfl/tv-schedule", label: t("scores.linkTv") }, { href: "/nfl/standings", label: t("scores.linkStandings") }, { href: "/widgets?widget=live-scores", label: t("scores.linkEmbed") }]}>
+        <p className="spoiler-only mb-4 w-full rounded-xl bg-brand-gold/10 px-4 py-2 text-sm text-brand-text ring-1 ring-brand-gold/40">{t("ui.spoiler.tapHint")}</p>
         {liveGames.length ? (
           <section className="mb-8 space-y-3">
             <h2 className="font-display text-xl font-semibold text-brand-danger">{t("scores.liveNow")}</h2>
@@ -127,7 +130,11 @@ export default async function NflScoresPage() {
         ) : null}
         {!historical && marketIds.length ? <div className="mb-8"><CryptoTradingStrip /></div> : null}
 
-        {answer && !historical ? <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">{t("scores.pickNext")}</Link>.</p> : null}
+        {answer && !historical ? (
+          <SpoilerBlock id="scores-summary" title={t("ui.spoiler.summaryTitle")} reveal={t("ui.spoiler.reveal")} className="mb-6">
+            <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer} <Link href="/predict" className="font-semibold text-brand-primary hover:underline">{t("scores.pickNext")}</Link>.</p>
+          </SpoilerBlock>
+        ) : null}
         {!historical ? <KeyGamesStrip title={t("scores.liveAndNext")} /> : null}
         <section className="mb-8">
           <h2 className="font-display mb-3 text-xl font-semibold">{t("scores.finalScores")}{weekName ? t("scores.newestFirst") : ""}</h2>
@@ -139,14 +146,14 @@ export default async function NflScoresPage() {
                 <Link key={g.id} href={`/games/${g.id}`} className="card card-hover">
                   <div className="flex items-center justify-between">
                     <TeamBadge abbr={g.awayTeam.abbreviation} color={g.awayTeam.primaryColor} logoUrl={g.awayTeam.logoUrl} size="sm" />
-                    <span className="scoreboard-num text-xl text-brand-text">{g.awayScore}</span>
+                    <Spoiler id={g.id} className="scoreboard-num text-xl text-brand-text">{g.awayScore}</Spoiler>
                   </div>
                   <div className="flex items-center justify-between">
                     <TeamBadge abbr={g.homeTeam.abbreviation} color={g.homeTeam.primaryColor} logoUrl={g.homeTeam.logoUrl} size="sm" />
-                    <span className="scoreboard-num text-xl text-brand-text">{g.homeScore}</span>
+                    <Spoiler id={g.id} className="scoreboard-num text-xl text-brand-text">{g.homeScore}</Spoiler>
                   </div>
                   <p className="mt-2 flex items-center justify-between text-xs text-brand-muted">
-                    <Badge tone="slate">{t("common.final")}</Badge>
+                    <span className="flex items-center gap-2"><Badge tone="slate">{t("common.final")}</Badge>{g.watchability ? <WatchRating value={g.watchability} label={t(watchLabelKey(g.watchability))} /> : null}</span>
                     <span>{en ? gameWeekLabel(g.seasonType, g.week) : i18n.weekBadge(g.seasonType, g.week)}</span>
                   </p>
                 </Link>

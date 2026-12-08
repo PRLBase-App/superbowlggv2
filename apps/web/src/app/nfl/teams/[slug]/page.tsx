@@ -20,6 +20,7 @@ import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { AlertPromo } from "@/components/alert-promo";
 import { getPlayoffOddsBoard, oddsPercent } from "@/lib/playoff-odds";
 import { getI18n } from "@/i18n/server";
+import { Spoiler, SpoilerBlock } from "@/components/spoiler";
 
 const loadTeamPage = cache(async (slug: string) => {
   const i18n = await getI18n();
@@ -170,7 +171,11 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             ) : null}
             <p className="mt-2 text-[11px] text-brand-muted">{ownSim ? t("team.simNote") : t("team.marketNote")} <Link href={`/nfl/standings#${team.conference?.toLowerCase() ?? "nfc"}`} className="underline">{t("team.fullStandings", { conference: team.conference ?? "NFL" })}</Link> · <Link href="/nfl/playoff-predictor" className="underline">{t("team.predictor")}</Link></p>
           </section>
-        ) : <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}</p>}
+        ) : (
+          <SpoilerBlock when={Boolean(snapshot.lastGame)} id={snapshot.lastGame?.id ?? "team-summary"} title={t("ui.spoiler.summaryTitle")} reveal={t("ui.spoiler.reveal")} className="mb-6">
+            <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{snapshot.answer}</p>
+          </SpoilerBlock>
+        )}
         <NextGameCta teamId={team.id} sticky />
         <TeamFuturesCard teamId={team.id} teamName={team.name} />
         <div className="mb-6"><RegionPartnerOffers placement="team_page" heading={t("team.partnerHeading", { team: team.shortName })} max={2} /></div>
@@ -200,7 +205,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
                       </div>
                       <div className="text-right">
                         {g.status === "FINAL" || g.status === "LIVE" ? (
-                          <p className={`scoreboard-num text-lg font-bold ${won ? "text-brand-success" : "text-brand-danger"}`}>{ownScore}–{oppScore}</p>
+                          <p className={`scoreboard-num text-lg font-bold ${won ? "text-brand-success" : "text-brand-danger"}`}><Spoiler id={g.id}>{ownScore}–{oppScore}</Spoiler></p>
                         ) : (
                           <p className="text-xs text-brand-muted">{i18n.locale === "en" ? kickoffDisplay(g.scheduledAt) : i18n.kickoff(g.scheduledAt)}</p>
                         )}
@@ -247,7 +252,15 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         {snapshot.faq.length ? (
           <section className="mt-8">
             <h2 className="font-display mb-3 text-xl font-semibold">{t("team.faqTitle", { team: team.name })}</h2>
-            <div className="space-y-2">{snapshot.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}</div>
+            <div className="space-y-2">{snapshot.faq.map((item) => {
+              const answer = <p className="mt-2 text-sm text-brand-muted">{item.answer}</p>;
+              return (
+                <details key={item.question} className="card">
+                  <summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary>
+                  {item.spoilerId ? <SpoilerBlock id={item.spoilerId} title={t("ui.spoiler.summaryTitle")} reveal={t("ui.spoiler.reveal")} className="mt-2">{answer}</SpoilerBlock> : answer}
+                </details>
+              );
+            })}</div>
           </section>
         ) : null}
         <AlertPromo team={team.shortName} slug={team.slug} className="mt-8" />

@@ -3,6 +3,8 @@
  * Shared by the web app (linking, bot commands) and the worker (detection and sending).
  */
 
+import { watchabilityStars } from "./watchability";
+
 export const ALERT_TYPES = ["KICKOFF", "SCORE", "LEAD_CHANGE", "CLOSE_GAME", "RED_ZONE", "FINAL", "INJURY", "CLINCH", "ODDS_MOVE"] as const;
 export type AlertKind = (typeof ALERT_TYPES)[number];
 
@@ -51,7 +53,7 @@ export type AlertPayload =
   | { kind: "score"; gameId: string; home: AlertTeamRef; away: AlertTeamRef; homeScore: number; awayScore: number; scorer: "home" | "away"; scoreType: "td" | "fg" | "safety" | "other"; play: string | null; quarter: number | null; clock: string | null; leadChange: boolean }
   | { kind: "close"; gameId: string; home: AlertTeamRef; away: AlertTeamRef; homeScore: number; awayScore: number; quarter: number; clock: string | null }
   | { kind: "redzone"; gameId: string; home: AlertTeamRef; away: AlertTeamRef; homeScore: number; awayScore: number; offense: "home" | "away"; situation: string | null }
-  | { kind: "final"; gameId: string; home: AlertTeamRef; away: AlertTeamRef; homeScore: number; awayScore: number; overtime: boolean }
+  | { kind: "final"; gameId: string; home: AlertTeamRef; away: AlertTeamRef; homeScore: number; awayScore: number; overtime: boolean; watch?: number | null }
   | { kind: "injury"; team: AlertTeamRef; week: number; changes: Array<{ player: string; position: string | null; status: string; bodyPart: string | null }> }
   | { kind: "clinch"; team: AlertTeamRef; clincher: "x" | "y" | "z" | "*" | "e" }
   | { kind: "odds"; team: AlertTeamRef; before: number; after: number };
@@ -69,7 +71,7 @@ export function scoreTypeOf(playType: string | null | undefined): "td" | "fg" | 
 
 type Texts = {
   kickoff: string; tv: string; score: Record<"td" | "fg" | "safety" | "other", string>; lead: string; close: string; redzone: string;
-  final: string; finalOt: string; finalHidden: string; injury: string; more: string;
+  final: string; finalOt: string; finalHidden: string; watch: readonly [string, string, string, string, string]; injury: string; more: string;
   status: Record<string, string>; clinch: Record<"x" | "y" | "z" | "*" | "e", string>; odds: string;
   buttonGame: string; buttonTeam: string; buttonScenarios: string; quarter: (q: number) => string;
   bot: { linked: string; linkedNoTeams: string; welcome: string; stopped: string; resumed: string; notLinked: string; expired: string; status: string; statusPaused: string; help: string; settings: string; types: Record<AlertKind, string> };
@@ -86,6 +88,7 @@ const TEXTS: Record<AlertLocale, Texts> = {
     final: "🏁 <b>Final:</b> {score}",
     finalOt: "🏁 <b>Final (OT):</b> {score}",
     finalHidden: "🏁 <b>{away} at {home} is over.</b> The result stays hidden until you open the game.",
+    watch: ["Skippable", "Watchable", "Worth watching", "Great game", "Must watch"],
     injury: "🩹 <b>{team} injury report</b> · week {week}",
     more: "… and {count} more",
     status: { OUT: "Out", DOUBTFUL: "Doubtful", QUESTIONABLE: "Questionable" },
@@ -118,6 +121,7 @@ const TEXTS: Record<AlertLocale, Texts> = {
     final: "🏁 <b>Final:</b> {score}",
     finalOt: "🏁 <b>Final (TE):</b> {score}",
     finalHidden: "🏁 <b>{away} en {home} terminó.</b> El resultado queda oculto hasta que abras el partido.",
+    watch: ["Prescindible", "Se deja ver", "Vale la pena", "Gran partido", "Imperdible"],
     injury: "🩹 <b>Reporte de lesiones de {team}</b> · semana {week}",
     more: "… y {count} más",
     status: { OUT: "Fuera", DOUBTFUL: "Dudoso", QUESTIONABLE: "En duda" },
@@ -150,6 +154,7 @@ const TEXTS: Record<AlertLocale, Texts> = {
     final: "🏁 <b>Final:</b> {score}",
     finalOt: "🏁 <b>Final (prorrogação):</b> {score}",
     finalHidden: "🏁 <b>{away} x {home} terminou.</b> O resultado fica oculto até você abrir o jogo.",
+    watch: ["Dá para pular", "Dá para assistir", "Vale a pena", "Grande jogo", "Imperdível"],
     injury: "🩹 <b>Relatório de lesões dos {team}</b> · semana {week}",
     more: "… e mais {count}",
     status: { OUT: "Fora", DOUBTFUL: "Duvidoso", QUESTIONABLE: "Questionável" },
@@ -182,6 +187,7 @@ const TEXTS: Record<AlertLocale, Texts> = {
     final: "🏁 <b>Final :</b> {score}",
     finalOt: "🏁 <b>Final (prol.) :</b> {score}",
     finalHidden: "🏁 <b>{away} chez {home} est terminé.</b> Le résultat reste masqué jusqu'à ce que vous ouvriez le match.",
+    watch: ["Dispensable", "Regardable", "Vaut le coup", "Super match", "À ne pas manquer"],
     injury: "🩹 <b>Rapport des blessures des {team}</b> · semaine {week}",
     more: "… et {count} de plus",
     status: { OUT: "Forfait", DOUBTFUL: "Douteux", QUESTIONABLE: "Incertain" },
@@ -214,6 +220,7 @@ const TEXTS: Record<AlertLocale, Texts> = {
     final: "🏁 <b>Endstand:</b> {score}",
     finalOt: "🏁 <b>Endstand (OT):</b> {score}",
     finalHidden: "🏁 <b>{away} bei {home} ist vorbei.</b> Das Ergebnis bleibt verdeckt, bis du das Spiel öffnest.",
+    watch: ["Verzichtbar", "Ganz okay", "Sehenswert", "Starkes Spiel", "Pflichtprogramm"],
     injury: "🩹 <b>Verletzungsreport {team}</b> · Woche {week}",
     more: "… und {count} weitere",
     status: { OUT: "Fällt aus", DOUBTFUL: "Fraglich", QUESTIONABLE: "Unsicher" },
@@ -291,7 +298,11 @@ export function formatAlert(payload: AlertPayload, locale: AlertLocale, options:
       return { text: lines.join("\n"), ...game(payload.gameId) };
     }
     case "final": {
-      if (options.spoilerFree) return { text: fill(t.finalHidden, { away: esc(payload.away.shortName), home: esc(payload.home.shortName) }), ...game(payload.gameId) };
+      if (options.spoilerFree) {
+        const lines = [fill(t.finalHidden, { away: esc(payload.away.shortName), home: esc(payload.home.shortName) })];
+        if (payload.watch) lines.push(`${watchabilityStars(payload.watch)} <b>${t.watch[Math.max(1, Math.min(5, Math.round(payload.watch))) - 1]}</b>`);
+        return { text: lines.join("\n"), ...game(payload.gameId) };
+      }
       return { text: fill(payload.overtime ? t.finalOt : t.final, { score: scoreLine(payload) }), ...game(payload.gameId) };
     }
     case "injury": {

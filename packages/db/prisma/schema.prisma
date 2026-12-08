@@ -228,6 +228,8 @@ model User {
   /// Seed, QA and internal test accounts. Hidden from public feeds, leaderboards and sitemaps; never deleted.
   isTestAccount   Boolean         @default(false)
   themePreference ThemePreference @default(LIGHT)
+  /// SBGG+: hide scores site-wide until revealed per game (kept in sync with AlertProfile.spoilerFree).
+  spoilerFree     Boolean         @default(false)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
@@ -527,6 +529,8 @@ model Game {
   liveSource String?
   /// Points per period from the ESPN scoreboard: { home: number[], away: number[] } (overtime included).
   lineScores Json?
+  /// Spoiler-free "worth watching" rating 1–5 for finished games (margin, overtime, late swings, win probability).
+  watchability Int?
   squaresBoards SquaresBoard[]
 
   @@index([leagueId, status])

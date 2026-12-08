@@ -47,7 +47,8 @@ export interface TeamSnapshot {
   answer: string;
   /** First sentence of the answer (record and place); dates like "28. September" make splitting on periods unsafe. */
   headline: string;
-  faq: Array<{ question: string; answer: string }>;
+  /** `spoilerId`: the game whose result the answer gives away (covered in spoiler-free mode). */
+  faq: Array<{ question: string; answer: string; spoilerId?: string }>;
 }
 
 export function teamSnapshot(
@@ -108,7 +109,7 @@ export function teamSnapshot(
   if (record && own) faq.push({ question: t("answers.faqRecordQ", { team: team.name }), answer: t("answers.faqRecordA", { team: team.name, record, pf: own.pointsFor, pa: own.pointsAgainst }) });
   if (divisionRank && division) faq.push({ question: t("answers.faqPlaceQ", { team: team.name, division }), answer: t("answers.faqPlaceA", { team: team.name, rank, division, behind: divisionRank > 1 && leader && gamesBack ? t("answers.faqPlaceBehind", { gb: gbText(gamesBack), leader: leader.team.name }) : "" }) });
   if (nextGame) faq.push({ question: t("answers.faqNextQ", { team: team.name }), answer: t("answers.faqNextA", { team: team.name, text: nextGame.text }) });
-  if (lastGame) faq.push({ question: t("answers.faqLastQ", { team: team.name }), answer: t("answers.faqLastA", { team: team.name, text: lastGame.text }) });
+  if (lastGame) faq.push({ question: t("answers.faqLastQ", { team: team.name }), answer: t("answers.faqLastA", { team: team.name, text: lastGame.text }), spoilerId: lastGame.id });
 
   return { record, divisionRank, division, leaderName: leader?.team.name ?? null, gamesBack, lastGame, nextGame, answer: parts.join(" "), headline: parts[0] ?? "", faq };
 }

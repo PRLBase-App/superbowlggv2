@@ -9,6 +9,8 @@ import { WalletLinkerLauncher } from "@/components/wallet-linker-launcher";
 import { MembershipPanel } from "@/components/membership-panel";
 import Link from "@/components/link";
 import { loadPlusStatus } from "@/lib/plus/membership";
+import { SpoilerSetting } from "@/components/spoiler-guard";
+import { plusSalesOpen } from "@/lib/plus/availability";
 
 export const metadata: Metadata = { title: "Settings", description: "Manage your Superbowl.gg profile and account." };
 
@@ -56,6 +58,7 @@ export default async function SettingsPage() {
         </div>
         <Link href="/settings/alerts" className="btn-primary">{alerts?.chatId ? "Manage alerts" : "Set up alerts"}</Link>
       </section>
+      <SpoilerSetting initial={session.user.spoilerFree} plus={plus.active} salesOpen={plusSalesOpen()} />
       <ThemeSelector initialTheme={session.user.themePreference} />
       {walletFlag?.enabled && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <WalletLinkerLauncher initialWallets={wallets} initialDflowStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "DFLOW").map((row) => [row.walletId, row.eligibilityStatus]))} initialPolymarketStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "POLYMARKET").map((row) => [row.walletId, row.eligibilityStatus]))} /> : null}
       <ProfileForm

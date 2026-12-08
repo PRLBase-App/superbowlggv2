@@ -7,6 +7,8 @@ import { SiteHeader } from "@/components/header";
 import { SiteFooter } from "@/components/footer";
 import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
 import { THEME_BOOT_SCRIPT } from "@/components/theme-toggle";
+import { SPOILER_BOOT_SCRIPT } from "@/components/spoiler";
+import { SpoilerGuard } from "@/components/spoiler-guard";
 import { getSessionUser } from "@/lib/session";
 import { getPlusStatus } from "@/lib/plus/membership";
 import { plusSalesOpen } from "@/lib/plus/availability";
@@ -99,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await getSessionUser();
   const plus = (await getPlusStatus(user?.id)).active;
   const plusOpen = plusSalesOpen();
+  const spoilerFree = plus && Boolean(user?.spoilerFree);
   const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
   // Translated pages get their canonical and hreflang from page metadata.
   const canonical = locale === "en" && HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
@@ -125,10 +128,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang={HREFLANG[locale]} className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"} {...(user ? { "data-theme-user": "1" } : {})} suppressHydrationWarning>
+    <html lang={HREFLANG[locale]} className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"} {...(user ? { "data-theme-user": "1" } : {})} {...(spoilerFree ? { "data-spoiler-free": "" } : {})} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: languageBootScript(locale, isLocalizedPath(pathname)) }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SPOILER_BOOT_SCRIPT }} />
         {canonical ? <link rel="canonical" href={canonical} /> : null}
       </head>
       <body className="min-h-screen bg-brand-bg text-brand-text">
@@ -139,6 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
           <SiteFooter />
           <PendingPicksPublisher authenticated={Boolean(user)} />
+          <SpoilerGuard />
           </PlusProvider>
         </I18nProvider>
       </body>

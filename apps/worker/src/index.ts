@@ -16,6 +16,7 @@ import { syncHistoricalGames } from "./historical-games";
 import { syncPlayoffField } from "./playoff-field";
 import { sendPoolReminders } from "./pool-reminders";
 import { autoDrawSquares, resolveSuperBowlBoards } from "./squares";
+import { rateFinishedGames } from "./watchability";
 import { detectGameAlerts, detectSeasonAlerts, dispatchAlerts, startAlertFeed } from "./alerts";
 import {
   processReferrals,
@@ -235,6 +236,10 @@ async function runDue(): Promise<JobResult[]> {
     if (reminded.sent) console.info("[pools] reminders", reminded);
   } catch (error) { console.error("[pools] reminders failed", error instanceof Error ? error.message : error); }
   try {
+    const rated = await rateFinishedGames();
+    if (rated.processed) console.info("[spoiler] games rated", rated.processed);
+  } catch (error) { console.error("[spoiler] rating failed", error instanceof Error ? error.message : error); }
+  try {
     const drawn = await autoDrawSquares();
     if (drawn) console.info("[pools] squares numbers drawn", drawn);
   } catch (error) { console.error("[pools] squares draw failed", error instanceof Error ? error.message : error); }
@@ -346,6 +351,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   "playoff-field": async () => syncPlayoffField(),
   "pool-reminders": async () => ({ processed: (await sendPoolReminders()).sent }),
   squares: async () => ({ processed: (await resolveSuperBowlBoards()) + (await autoDrawSquares()) }),
+  watchability: async () => rateFinishedGames({ sinceDays: 400 }),
   alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),
 };
 

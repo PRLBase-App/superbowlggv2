@@ -9,6 +9,7 @@ import { americanOdds, impliedPercent, type QuickSide } from "@/lib/quick-pick";
 import { onPicksChanged, publishQuickPick, readPendingPicks, savePendingPick, trackEvent } from "@/lib/pick-store";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages";
+import { Spoiler } from "@/components/spoiler";
 
 /** Server availability reasons (English) → translated text; anything else falls back to "not available yet". */
 const REASON_KEY: Record<string, MessageKey> = {
@@ -103,7 +104,7 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
               <span className="min-w-0 flex-1">
                 <span className={`block truncate text-sm font-bold ${chosen ? "" : "text-brand-text"}`}>{compact ? team.abbreviation : team.shortName}</span>
                 <span className={`block text-[11px] ${chosen ? "text-brand-on-primary/80" : "text-brand-muted"}`}>
-                  {final ? t("ui.quick.pts", { points: side === "home" ? game.homeScore : game.awayScore }) : option ? `${americanOdds(option.price)} · ${impliedPercent(option.price)}%` : side === "home" ? t("ui.quick.home") : t("ui.quick.away")}
+                  {final ? <Spoiler id={game.id}>{t("ui.quick.pts", { points: side === "home" ? game.homeScore : game.awayScore })}</Spoiler> : option ? `${americanOdds(option.price)} · ${impliedPercent(option.price)}%` : side === "home" ? t("ui.quick.home") : t("ui.quick.away")}
                 </span>
               </span>
               {busy === side ? <Loader2 className="h-4 w-4 animate-spin" /> : chosen ? <Check className="h-4 w-4" /> : !open ? <Lock className="h-3.5 w-3.5 text-brand-muted" /> : null}
