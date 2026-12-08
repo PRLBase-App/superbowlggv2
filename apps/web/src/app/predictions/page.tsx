@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getPredictionFeed } from "@/lib/data";
 import { Badge, SectionTitle, EmptyState } from "@/components/ui";
 import { timeAgo } from "@sbgg/core";

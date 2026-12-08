@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { Clock3, LockKeyhole, RefreshCw, X } from "lucide-react";
 import { kickoffDisplay } from "@sbgg/core";

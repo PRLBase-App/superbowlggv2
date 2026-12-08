@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { getPrediction } from "@/lib/data";
 import { Badge, Card, TeamBadge } from "@/components/ui";

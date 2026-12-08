@@ -1,6 +1,6 @@
 const body = `# Superbowl.gg
 
-> Superbowl.gg is an English-language NFL data and community-prediction site. It publishes season-scoped standings, schedules, scores, player game logs, statistical leaders and sourced football explainers.
+> Superbowl.gg is an NFL data and community-prediction site in English, with Spanish, Portuguese (Brazil), French and German editions of its core data pages. It publishes season-scoped standings, schedules, scores, player game logs, statistical leaders and sourced football explainers.
 
 ## Canonical data pages
 
@@ -17,6 +17,15 @@ const body = `# Superbowl.gg
 - [Super Bowl winners](https://superbowl.gg/super-bowl/winners)
 - [Super Bowl MVPs](https://superbowl.gg/super-bowl/mvp)
 - [Super Bowl records](https://superbowl.gg/super-bowl/records)
+
+## Other languages
+
+Standings, scores, schedule, TV schedule, team pages, playoff picture, playoff scenarios, clinch tracker, playoff predictor and draft order are published in five languages. Add the language prefix to the English path:
+
+- Español: [https://superbowl.gg/es/nfl/standings](https://superbowl.gg/es/nfl/standings)
+- Português (Brasil): [https://superbowl.gg/pt/nfl/standings](https://superbowl.gg/pt/nfl/standings)
+- Français: [https://superbowl.gg/fr/nfl/standings](https://superbowl.gg/fr/nfl/standings)
+- Deutsch: [https://superbowl.gg/de/nfl/standings](https://superbowl.gg/de/nfl/standings)
 
 ## Play, tools and compare
 

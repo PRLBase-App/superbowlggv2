@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { faqJsonLd } from "@/lib/answers";
 import { SuperBowlFavorites } from "@/components/futures-markets";
 import { RegionPartnerOffers } from "@/components/trade-actions";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card } from "@/components/ui";
 import { SUPER_BOWLS, superBowlChampionships } from "@/lib/super-bowl-data";

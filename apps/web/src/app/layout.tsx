@@ -9,6 +9,19 @@ import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
 import { THEME_BOOT_SCRIPT } from "@/components/theme-toggle";
 import { getSessionUser } from "@/lib/session";
 import { brand, env } from "@sbgg/core";
+import { HREFLANG, LOCALE_COOKIE, isLocalizedPath } from "@/i18n/config";
+import { I18nProvider } from "@/i18n/client";
+import { getLocale } from "@/i18n/server";
+import { clientMessages } from "@/i18n/translate";
+
+/**
+ * First visit only (no language cookie yet, never for bots): remember the browser language and, on an English page
+ * that exists in that language, switch once to the translated URL. Every language has its own URL, so edge caches
+ * stay correct and search engines always see the URL they requested.
+ */
+function languageBootScript(pageLocale: string, localized: boolean): string {
+  return `(function(){try{if(/(?:^|; )${LOCALE_COOKIE.replace(".", "\\.")}=/.test(document.cookie))return;var n=navigator,u=n.userAgent||"";if(n.webdriver||/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(u))return;var l=n.languages&&n.languages.length?n.languages:[n.language||"en"],p="en";for(var i=0;i<l.length;i++){var c=String(l[i]).slice(0,2).toLowerCase();if(c==="en")break;if(["es","pt","fr","de"].indexOf(c)>=0){p=c;break}}document.cookie="${LOCALE_COOKIE}="+p+";path=/;max-age=31536000;samesite=lax";if(${JSON.stringify(pageLocale)}==="en"&&${localized ? "true" : "false"}&&p!=="en")location.replace("/"+p+location.pathname+location.search+location.hash)}catch(e){}})();`;
+}
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-display" });
@@ -71,6 +84,7 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-sbgg-pathname") ?? "";
+  const locale = await getLocale();
   const isEmbed = pathname === "/embed" || pathname.startsWith("/embed/");
   if (isEmbed) {
     return (
@@ -81,7 +95,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
   const user = await getSessionUser();
   const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
-  const canonical = HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
+  // Translated pages get their canonical and hreflang from page metadata.
+  const canonical = locale === "en" && HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -105,17 +120,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang="en" className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"} {...(user ? { "data-theme-user": "1" } : {})} suppressHydrationWarning>
+    <html lang={HREFLANG[locale]} className={`${inter.variable} ${oswald.variable}`} data-theme={user?.themePreference ?? "LIGHT"} {...(user ? { "data-theme-user": "1" } : {})} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: languageBootScript(locale, isLocalizedPath(pathname)) }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {canonical ? <link rel="canonical" href={canonical} /> : null}
       </head>
       <body className="min-h-screen bg-brand-bg text-brand-text">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
-        <SiteHeader user={user} />
-        <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
-        <SiteFooter />
-        <PendingPicksPublisher authenticated={Boolean(user)} />
+        <I18nProvider locale={locale} messages={clientMessages(locale)}>
+          <SiteHeader user={user} />
+          <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
+          <SiteFooter />
+          <PendingPicksPublisher authenticated={Boolean(user)} />
+        </I18nProvider>
       </body>
       {googleAnalyticsId ? <AnalyticsLoader gaId={googleAnalyticsId} /> : null}
     </html>

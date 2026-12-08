@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { RefreshCw } from "lucide-react";
 import { prisma } from "@sbgg/db";
 import { Badge, TeamBadge } from "@/components/ui";

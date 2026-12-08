@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useI18n } from "@/i18n/client";
 import { Moon, Sun } from "lucide-react";
 
 export const THEME_STORAGE_KEY = "sbgg.theme";
@@ -28,6 +29,7 @@ function subscribe(onChange: () => void): () => void {
 
 /** One-tap light/dark switch for every visitor; signed-in users also persist it to their account. */
 export function ThemeToggle({ authenticated, className = "" }: { authenticated: boolean; className?: string }) {
+  const { t } = useI18n();
   // null on the server; the real theme is read from <html data-theme> after hydration.
   const dark = useSyncExternalStore(subscribe, () => isDark(document.documentElement.dataset.theme), () => null);
 
@@ -42,7 +44,7 @@ export function ThemeToggle({ authenticated, className = "" }: { authenticated: 
     }
   }
 
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? t("ui.theme.light") : t("ui.theme.dark");
   return (
     <button type="button" onClick={toggle} aria-label={label} title={label} className={`flex h-11 w-11 items-center justify-center rounded-lg text-white/70 transition hover:bg-white/10 hover:text-white ${className}`}>
       {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}

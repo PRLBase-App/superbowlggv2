@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, Radio } from "lucide-react";
 import { TradeActions } from "@/components/trade-actions";
 import { kickoffDisplay } from "@sbgg/core";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, BarChart3, Radio } from "lucide-react";
 import { prisma } from "@sbgg/db";
 import { getSlateGames } from "@/lib/prediction-data";
@@ -6,12 +6,13 @@ import { marketsFor } from "@/lib/ticker";
 import { getSessionUser } from "@/lib/session";
 import { QuickPick } from "@/components/quick-pick";
 import { MarketActionLabel, StickyGameBar } from "@/components/trade-actions";
+import { getI18n } from "@/i18n/server";
 
 const ET = "America/New_York";
 
-function kickoff(iso: string): string {
+function kickoff(iso: string, tag = "en-US"): string {
   const date = new Date(iso);
-  return `${date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: ET })} · ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: ET })} ET`;
+  return `${date.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone: ET })} · ${date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone: ET })} ET`;
 }
 
 /**
@@ -65,7 +66,9 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
 }
 
 /** Strip of the most relevant open games (live first) for league-wide pages such as standings and scores. */
-export async function KeyGamesStrip({ title = "This week's key games", limit = 3 }: { title?: string; limit?: number }) {
+export async function KeyGamesStrip({ title: titleProp, limit = 3 }: { title?: string; limit?: number }) {
+  const { t, tag } = await getI18n();
+  const title = titleProp ?? t("keygames.title");
   const now = new Date();
   const [liveIds, nextIds] = await Promise.all([
     prisma.game.findMany({ where: { status: "LIVE", seasonType: { not: "PRE" } }, orderBy: { scheduledAt: "asc" }, select: { id: true }, take: limit }),
@@ -78,15 +81,15 @@ export async function KeyGamesStrip({ title = "This week's key games", limit = 3
     <section className="mb-6" aria-label={title}>
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="font-display text-xl font-semibold text-brand-text">{title}</h2>
-        <Link href="/predict" className="text-sm font-bold text-brand-primary hover:underline">Pick every game free →</Link>
+        <Link href="/predict" className="text-sm font-bold text-brand-primary hover:underline">{t("keygames.pickAll")}</Link>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {games.map((game) => {
           const market = markets.get(game.id);
           return (
             <article key={game.id} className="card min-w-0 space-y-3 !p-4">
-              <div className="flex items-center justify-between text-xs"><span className="font-semibold text-brand-muted">{game.status === "LIVE" ? "LIVE" : kickoff(game.scheduledAt)}</span>{market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary">{market.team} {market.cents}¢</Link> : null}</div>
-              <Link href={`/games/${game.id}`} className="block truncate text-sm font-semibold text-brand-text hover:text-brand-primary">{game.away.name} at {game.home.name}</Link>
+              <div className="flex items-center justify-between text-xs"><span className="font-semibold text-brand-muted">{game.status === "LIVE" ? t("keygames.live") : kickoff(game.scheduledAt, tag)}</span>{market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary">{market.team} {market.cents}¢</Link> : null}</div>
+              <Link href={`/games/${game.id}`} className="block truncate text-sm font-semibold text-brand-text hover:text-brand-primary">{t("keygames.matchup", { away: game.away.name, home: game.home.name })}</Link>
               <QuickPick game={game} authenticated={Boolean(user)} compact />
             </article>
           );

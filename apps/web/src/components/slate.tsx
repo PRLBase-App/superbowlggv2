@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useMemo, useState } from "react";
 import { ArrowRight, Trophy } from "lucide-react";
 import type { SlateGame } from "@/lib/prediction-data";

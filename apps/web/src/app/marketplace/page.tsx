@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getMarketplaceOffers, getAffiliateOffers } from "@/lib/data";
 import { getSessionUser } from "@/lib/session";
 import { Badge, SectionTitle, EmptyState } from "@/components/ui";

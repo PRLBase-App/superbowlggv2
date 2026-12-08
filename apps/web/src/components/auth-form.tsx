@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/link";
 import { createAuthClient } from "better-auth/react";
 import { Wallet } from "lucide-react";
 import { TelegramLoginButton } from "@/components/telegram-login-button";

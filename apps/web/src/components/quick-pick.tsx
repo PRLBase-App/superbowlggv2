@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { Check, Loader2, Lock } from "lucide-react";
 import type { SlateGame } from "@/lib/prediction-data";
 import { americanOdds, impliedPercent, type QuickSide } from "@/lib/quick-pick";
 import { onPicksChanged, publishQuickPick, readPendingPicks, savePendingPick, trackEvent } from "@/lib/pick-store";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages";
+
+/** Server availability reasons (English) → translated text; anything else falls back to "not available yet". */
+const REASON_KEY: Record<string, MessageKey> = {
+  "This game has started and picks are closed.": "ui.quick.reason.closed",
+  "Odds are being refreshed. Try again shortly.": "ui.quick.reason.stale",
+};
 
 export type QuickPickState = { side: QuickSide | null; saved: "server" | "device" | null };
 
@@ -28,6 +36,7 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
   onChange?: (gameId: string, state: QuickPickState) => void;
   compact?: boolean;
 }) {
+  const { t, locale } = useI18n();
   const [state, setState] = useState<QuickPickState>({ side: game.myPick, saved: game.myPick ? "server" : null });
   const [busy, setBusy] = useState<QuickSide | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +74,7 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
       setState({ side, saved: "server" });
       trackEvent("prediction_published", { mode: "quick", game_id: game.id, side });
     } else {
-      setError(result.code === "ODDS_STALE" || result.code === "OUTCOME_NOT_FOUND" ? "Prices just moved. Refresh the page to pick with current odds." : result.message);
+      setError(result.code === "ODDS_STALE" || result.code === "OUTCOME_NOT_FOUND" ? t("ui.quick.pricesMoved") : result.message);
     }
   }
 
@@ -74,7 +83,7 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label={`Pick the winner: ${game.away.name} at ${game.home.name}`}>
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("ui.quick.pickWinner", { away: game.away.name, home: game.home.name })}>
         {sides.map((side) => {
           const team = side === "home" ? game.home : game.away;
           const option = side === "home" ? game.quick.home : game.quick.away;
@@ -94,7 +103,7 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
               <span className="min-w-0 flex-1">
                 <span className={`block truncate text-sm font-bold ${chosen ? "" : "text-brand-text"}`}>{compact ? team.abbreviation : team.shortName}</span>
                 <span className={`block text-[11px] ${chosen ? "text-brand-on-primary/80" : "text-brand-muted"}`}>
-                  {final ? `${side === "home" ? game.homeScore : game.awayScore} pts` : option ? `${americanOdds(option.price)} · ${impliedPercent(option.price)}%` : side === "home" ? "Home" : "Away"}
+                  {final ? t("ui.quick.pts", { points: side === "home" ? game.homeScore : game.awayScore }) : option ? `${americanOdds(option.price)} · ${impliedPercent(option.price)}%` : side === "home" ? t("ui.quick.home") : t("ui.quick.away")}
                 </span>
               </span>
               {busy === side ? <Loader2 className="h-4 w-4 animate-spin" /> : chosen ? <Check className="h-4 w-4" /> : !open ? <Lock className="h-3.5 w-3.5 text-brand-muted" /> : null}
@@ -103,21 +112,21 @@ export function QuickPick({ game, authenticated, onChange, compact = false }: {
         })}
       </div>
       {consensus ? (
-        <div aria-label="Community consensus">
+        <div aria-label={t("ui.quick.consensus")}>
           <div className="flex h-1.5 overflow-hidden rounded-full bg-brand-surface2">
             <span className="bg-brand-secondary" style={{ width: `${Math.round((consensus.away / consensus.total) * 100)}%` }} />
             <span className="bg-brand-primary" style={{ width: `${Math.round((consensus.home / consensus.total) * 100)}%` }} />
           </div>
           <p className="mt-1 flex justify-between text-[11px] text-brand-muted">
             <span>{Math.round((consensus.away / consensus.total) * 100)}% {game.away.abbreviation}</span>
-            <span>{consensus.total} community picks</span>
+            <span>{t("ui.quick.communityPicks", { count: consensus.total })}</span>
             <span>{Math.round((consensus.home / consensus.total) * 100)}% {game.home.abbreviation}</span>
           </p>
         </div>
       ) : null}
-      {state.saved === "device" ? <p className="text-[11px] font-semibold text-brand-primary">Saved on this device · <Link href="/auth/sign-up?next=%2Fpredict" className="underline">join free to lock it in</Link></p> : null}
-      {state.saved === "server" ? <p className="text-[11px] font-semibold text-brand-success">Locked in · settles automatically after the final</p> : null}
-      {!open && !kickoffPassed && game.quick.reason ? <p className="text-[11px] text-brand-muted">{game.quick.reason}</p> : null}
+      {state.saved === "device" ? <p className="text-[11px] font-semibold text-brand-primary">{t("ui.quick.savedDevice")} · <Link href="/auth/sign-up?next=%2Fpredict" className="underline">{t("ui.quick.joinFree")}</Link></p> : null}
+      {state.saved === "server" ? <p className="text-[11px] font-semibold text-brand-success">{t("ui.quick.lockedIn")}</p> : null}
+      {!open && !kickoffPassed && game.quick.reason ? <p className="text-[11px] text-brand-muted">{locale === "en" ? game.quick.reason : t(REASON_KEY[game.quick.reason] ?? "ui.quick.reason.unavailable")}</p> : null}
       {error ? <p role="alert" className="text-[11px] font-semibold text-brand-danger">{error}</p> : null}
     </div>
   );

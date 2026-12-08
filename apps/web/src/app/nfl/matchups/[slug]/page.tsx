@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { currentNflSeasonYear } from "@/lib/season";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { SlateCard } from "@/components/slate";

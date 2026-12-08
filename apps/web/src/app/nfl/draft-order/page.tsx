@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { TeamBadge } from "@/components/ui";
 import { faqJsonLd } from "@/lib/answers";
 import { getPlayoffOddsBoard, getSeasonSchedule, oddsPercent } from "@/lib/playoff-odds";
 import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { getI18n } from "@/i18n/server";
 
 export const revalidate = 600;
 
@@ -37,46 +38,49 @@ async function draftOrder() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
   const data = await draftOrder();
   const year = (data?.season ?? new Date().getFullYear()) + 1;
   const top = data?.picks.slice(0, 3) ?? [];
   return buildPageMetadata({
-    title: [`${year} NFL Draft Order${data?.week ? ` (Week ${data.week})` : ""}: Who Picks First?`, ` · Top ${top.length || 3} Picks`],
+    title: [t("draft.metaTitle", { year, week: data?.week ? t("eliminated.metaWeek", { week: data.week }) : "" }), t("draft.metaTitleSuffix", { count: top.length || 3 })],
     description: top.length
-      ? `Projected ${year} NFL draft order: ${top.map((p) => `${p.pick}. ${p.team.shortName} (${p.team.wins}-${p.team.losses}${p.team.ties ? `-${p.team.ties}` : ""})`).join(", ")}. All 32 first-round picks with strength of schedule tiebreaks and playoff odds, updated ${easternDay(data!.computedAt)}.`
-      : `Projected ${year} NFL draft order with strength of schedule tiebreaks.`,
+      ? t("draft.metaDescription", { year, top: top.map((p) => `${p.pick}. ${p.team.shortName} (${p.team.wins}-${p.team.losses}${p.team.ties ? `-${p.team.ties}` : ""})`).join(", "), day: easternDay(data!.computedAt, locale) })
+      : t("draft.metaFallback", { year }),
     canonical: "/nfl/draft-order",
+    locale,
   });
 }
 
 export default async function DraftOrderPage() {
+  const { t } = await getI18n();
   const data = await draftOrder();
   const year = (data?.season ?? new Date().getFullYear()) + 1;
   const first = data?.picks[0];
   const faq = [
-    { question: `Who has the No. 1 pick in the ${year} NFL Draft?`, answer: first ? `If the season ended today, the ${first.team.name} (${first.team.wins}-${first.team.losses}${first.team.ties ? `-${first.team.ties}` : ""}) would pick first.` : "The order is set once regular-season games have been played." },
-    { question: "How is the NFL draft order decided?", answer: "The 18 non-playoff teams pick 1–18 from worst to best record. Ties are broken by strength of schedule: the team whose opponents won fewer games picks first, then division or conference tiebreakers and a coin toss. The 14 playoff teams pick 19–32 based on when they are eliminated; the Super Bowl champion picks last." },
-    { question: "Does this include traded picks?", answer: "No. This list shows each team's own original pick. Traded first-round picks move to the team that owns them, so check the trade before counting on a pick." },
+    { question: t("draft.faqFirstQ", { year }), answer: first ? t("draft.faqFirstA", { team: first.team.name, record: `${first.team.wins}-${first.team.losses}${first.team.ties ? `-${first.team.ties}` : ""}` }) : t("draft.faqFirstNone") },
+    { question: t("draft.faqHowQ"), answer: t("draft.faqHowA") },
+    { question: t("draft.faqTradesQ"), answer: t("draft.faqTradesA") },
   ];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: `${year} draft order` }]} />
+      <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("common.nfl"), href: "/nfl" }, { label: t("draft.breadcrumb", { year }) }]} />
       <SeoHubShell
-        title={`${year} NFL draft order`}
-        description={`Projected first round if the season ended today${data?.week ? ` · Week ${data.week}` : ""} · original picks, trades not included`}
+        title={t("draft.title", { year })}
+        description={t("draft.description", { week: data?.week ? ` · ${t("common.week", { week: data.week })}` : "" })}
         links={[
-          { href: "/nfl/playoffs/eliminated", label: "Clinched & eliminated" },
-          { href: "/nfl/playoff-predictor", label: "Playoff predictor" },
-          { href: "/nfl/standings", label: "Standings" },
-          { href: "/nfl/power-rankings", label: "Power rankings" },
+          { href: "/nfl/playoffs/eliminated", label: t("draft.linkEliminated") },
+          { href: "/nfl/playoff-predictor", label: t("draft.linkPredictor") },
+          { href: "/nfl/standings", label: t("draft.linkStandings") },
+          { href: "/nfl/power-rankings", label: t("draft.linkPowerRankings") },
         ]}
       >
-        {first ? <p className="text-[15px] leading-7 text-brand-text" data-answer>{faq[0]!.answer} Strength of schedule breaks ties between teams with the same record.</p> : null}
+        {first ? <p className="text-[15px] leading-7 text-brand-text" data-answer>{faq[0]!.answer} {t("draft.answerTail")}</p> : null}
         {data ? (
-          <section className="card overflow-x-auto !p-0" aria-label="Projected first round">
+          <section className="card overflow-x-auto !p-0" aria-label={t("draft.tableLabel")}>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs uppercase tracking-wide text-brand-muted"><th className="px-2 py-2 sm:px-3">Pick</th><th className="px-2 py-2 sm:px-3">Team</th><th className="px-2 py-2 text-right sm:px-3">W-L</th><th className="px-2 py-2 text-right sm:px-3">SOS</th><th className="px-2 py-2 text-right sm:px-3">Playoffs</th></tr></thead>
+              <thead><tr className="text-left text-xs uppercase tracking-wide text-brand-muted"><th className="px-2 py-2 sm:px-3">{t("draft.col.pick")}</th><th className="px-2 py-2 sm:px-3">{t("draft.col.team")}</th><th className="px-2 py-2 text-right sm:px-3">{t("draft.col.wl")}</th><th className="px-2 py-2 text-right sm:px-3">{t("draft.col.sos")}</th><th className="px-2 py-2 text-right sm:px-3">{t("draft.col.playoffs")}</th></tr></thead>
               <tbody className="divide-y divide-brand-border">
                 {data.picks.map((p) => (
                   <tr key={p.team.id} className={p.pick === 19 ? "border-t-2 border-brand-primary/40" : ""}>
@@ -84,16 +88,16 @@ export default async function DraftOrderPage() {
                     <td className="px-2 py-2 sm:px-3"><Link href={`/nfl/teams/${p.team.slug}`} className="flex items-center gap-2 font-semibold text-brand-text hover:text-brand-primary"><span className="hidden min-[420px]:inline-flex"><TeamBadge abbr={p.team.abbreviation} color={p.team.primaryColor} logoUrl={p.team.logoUrl} size="sm" /></span><span className="sm:hidden">{p.team.shortName}</span><span className="hidden sm:inline">{p.team.name}</span></Link></td>
                     <td className="scoreboard-num px-2 py-2 text-right sm:px-3">{p.team.wins}-{p.team.losses}{p.team.ties ? `-${p.team.ties}` : ""}</td>
                     <td className="scoreboard-num px-2 py-2 text-right sm:px-3">{p.team.sos.toFixed(3).replace(/^0/, "")}{p.tiedOnSos ? "*" : ""}</td>
-                    <td className="scoreboard-num px-2 py-2 text-right sm:px-3">{p.odds ? <Link href={`/nfl/playoffs/scenarios/${p.team.slug}`} className="hover:text-brand-primary">{p.odds.clincher === "e" ? "out" : oddsPercent(p.odds.playoff)}</Link> : "–"}</td>
+                    <td className="scoreboard-num px-2 py-2 text-right sm:px-3">{p.odds ? <Link href={`/nfl/playoffs/scenarios/${p.team.slug}`} className="hover:text-brand-primary">{p.odds.clincher === "e" ? t("common.out") : oddsPercent(p.odds.playoff)}</Link> : "–"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="px-3 py-2 text-xs text-brand-muted">Picks 19–32 are the teams currently in playoff position. SOS = opponents&apos; combined winning percentage on the full schedule.{data.picks.some((p) => p.tiedOnSos) ? " * Same record and SOS: decided by division/conference tiebreakers or a coin toss." : ""}</p>
+            <p className="px-3 py-2 text-xs text-brand-muted">{t("draft.note")}{data.picks.some((p) => p.tiedOnSos) ? t("draft.noteTie") : ""}</p>
           </section>
-        ) : <p className="card text-sm text-brand-muted">The draft order appears once the season data has loaded.</p>}
+        ) : <p className="card text-sm text-brand-muted">{t("draft.loading")}</p>}
         <section className="space-y-2">
-          <h2 className="font-display text-xl font-semibold text-brand-text">Draft order FAQ</h2>
+          <h2 className="font-display text-xl font-semibold text-brand-text">{t("draft.faqTitle")}</h2>
           {faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
         </section>
         <RelatedNflHubs context="playoffs" excludeHref="/nfl/draft-order" />

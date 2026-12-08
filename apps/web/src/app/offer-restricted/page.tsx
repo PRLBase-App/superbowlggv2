@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export const metadata: Metadata = { title: "Offer restricted", description: "This offer isn't available in your region.", robots: { index: false, follow: false } };
 

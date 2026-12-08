@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight } from "lucide-react";
+import type { MessageKey } from "@/i18n/messages";
+import { getI18n } from "@/i18n/server";
 
 export type NflHubContext =
   | "standings"
@@ -163,27 +165,29 @@ const CONTEXT_KEYS: Record<NflHubContext, Array<keyof typeof HUB_CATALOG>> = {
   blog: ["standings", "scores", "tvSchedule", "playoffs", "odds", "stats", "widgets", "squares"],
 };
 
-export function RelatedNflHubs({
+export async function RelatedNflHubs({
   context,
   excludeHref,
-  heading = "Explore more NFL & Super Bowl tools",
+  heading,
 }: {
   context: NflHubContext;
   excludeHref?: string;
   heading?: string;
 }) {
+  const { t } = await getI18n();
+  heading ??= t("hubs.heading");
   const keys = CONTEXT_KEYS[context] ?? CONTEXT_KEYS.standings;
   const links = keys
-    .map((key) => HUB_CATALOG[key]!)
-    .filter((item) => item && item.href !== excludeHref)
-    .slice(0, 8);
+    .filter((key) => HUB_CATALOG[key] && HUB_CATALOG[key]!.href !== excludeHref)
+    .slice(0, 8)
+    .map((key) => ({ ...HUB_CATALOG[key]!, label: t(`hubs.${key}.label` as MessageKey), hint: t(`hubs.${key}.hint` as MessageKey) }));
 
   return (
     <section aria-label={heading} className="mt-8 rounded-2xl border border-brand-border bg-brand-surface p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-display text-lg font-semibold text-brand-text">{heading}</h2>
         <Link href="/nfl" className="text-xs font-semibold text-brand-primary hover:underline">
-          NFL hub →
+          {t("hubs.all")} →
         </Link>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { NflOddsCalculator } from "@/components/odds-calculator";
 import { faqJsonLd } from "@/lib/answers";

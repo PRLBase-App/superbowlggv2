@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { requireSession } from "@/lib/session";
 import { getWallet } from "@/lib/data";
 import { prisma } from "@sbgg/db";

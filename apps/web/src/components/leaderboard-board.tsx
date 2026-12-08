@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { getLeaderboard } from "@/lib/data";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 

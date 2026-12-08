@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { currentNflSeasonYear } from "@/lib/season";
 import { buildPageMetadata } from "@/lib/seo-titles";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { nflWeekLinks, parseNflWeek } from "@/lib/nfl-week";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";

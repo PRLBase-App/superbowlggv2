@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getGames, getSeason } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { EmptyState } from "@/components/ui";

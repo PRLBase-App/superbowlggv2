@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useEffect, useState } from "react";
 import { createAuthClient } from "better-auth/react";
 import { useAppKit, useAppKitAccount, useAppKitProvider } from "@reown/appkit/react";

@@ -1,5 +1,8 @@
 import { NFL_TIME_ZONE, kickoffDisplay } from "@sbgg/core";
 import { gamesBehind, sortStandings, type StandingRow } from "./standings";
+import { makeI18n, type I18n } from "@/i18n/translate";
+
+const EN = makeI18n("en");
 
 /**
  * Answer-first summaries for search engines and AI answer engines (Bing/Copilot, ChatGPT search,
@@ -42,6 +45,8 @@ export interface TeamSnapshot {
   lastGame: { text: string; id: string } | null;
   nextGame: { text: string; id: string } | null;
   answer: string;
+  /** First sentence of the answer (record and place); dates like "28. September" make splitting on periods unsafe. */
+  headline: string;
   faq: Array<{ question: string; answer: string }>;
 }
 
@@ -50,6 +55,7 @@ export function teamSnapshot(
   divisionRows: Array<StandingRow & { lastUpdated: Date; team: StandingRow["team"] & { id?: string } }>,
   games: SummaryGame[],
   now = new Date(),
+  i18n: I18n = EN,
 ): TeamSnapshot {
   const sorted = sortStandings(divisionRows);
   const index = sorted.findIndex((row) => row.team.slug && row.team.name === team.name);
@@ -60,41 +66,51 @@ export function teamSnapshot(
   const finals = games.filter((game) => game.status === "FINAL").sort((a, b) => b.scheduledAt.getTime() - a.scheduledAt.getTime());
   const upcoming = games.filter((game) => game.status === "SCHEDULED" && game.scheduledAt > now).sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
 
+  const { t } = i18n;
   const describe = (game: SummaryGame, withResult: boolean) => {
     const home = game.homeTeamId === team.id;
     const opponent = home ? game.awayTeam.name : game.homeTeam.name;
     const own = home ? game.homeScore : game.awayScore;
     const opp = home ? game.awayScore : game.homeScore;
-    const label = game.seasonType === "POST" ? "playoffs" : `Week ${game.week}`;
-    if (withResult) return `${own > opp ? "won" : own < opp ? "lost" : "tied"} ${own}-${opp} ${home ? "vs." : "at"} the ${opponent} (${label})`;
-    return `${home ? "host" : "visit"} the ${opponent} on ${kickoffDisplay(game.scheduledAt).replace(/,([^,]*)$/, " at$1")} (${label})`;
+    const label = game.seasonType === "POST" ? t("answers.playoffsLabel") : t("common.week", { week: game.week });
+    if (withResult) {
+      const where = home ? t("answers.vsHome") : t("answers.atAway");
+      return t(own > opp ? "answers.won" : own < opp ? "answers.lost" : "answers.tied", { own, opp, where, opponent, label });
+    }
+    const when = i18n.locale === "en" ? kickoffDisplay(game.scheduledAt).replace(/,([^,]*)$/, " at$1") : i18n.kickoff(game.scheduledAt);
+    return t(home ? "answers.hostNext" : "answers.visitNext", { opponent, when, label });
   };
   const lastGame = finals[0] ? { id: finals[0].id, text: describe(finals[0], true) } : null;
   const nextGame = upcoming[0] ? { id: upcoming[0].id, text: describe(upcoming[0], false) } : null;
   const division = team.division ?? null;
   const record = own ? recordText(own) : null;
+  const gbText = (gb: number) => (gb === 1 ? t("answers.gameBack") : t("answers.gamesBack", { count: i18n.number(gb) }));
+  const rank = divisionRank ? i18n.ordinal(divisionRank) : "";
 
   const parts: string[] = [];
   if (own && record) {
-    const date = asOfDate(own.lastUpdated);
-    const place = divisionRank && division
-      ? `, ${ordinal(divisionRank)} in the ${division}${divisionRank > 1 && leader && gamesBack ? ` and ${gamesBack} game${gamesBack === 1 ? "" : "s"} behind the ${leader.team.name}` : divisionRank === 1 ? "" : ""}`
-      : "";
-    parts.push(`As of ${date}, the ${team.name} are ${record}${place}${divisionRank === 1 && division ? `, leading the ${division}` : ""}.`);
-    parts.push(`They have scored ${own.pointsFor} points and allowed ${own.pointsAgainst}.`);
+    const date = i18n.date(own.lastUpdated, { month: "long", day: "numeric", year: "numeric" });
+    let place = "";
+    if (divisionRank && division) {
+      place = t("answers.teamPlace", { rank, division });
+      if (divisionRank > 1 && leader && gamesBack) place += t("answers.teamBehind", { gb: gbText(gamesBack), leader: leader.team.name });
+      if (divisionRank === 1) place += t("answers.teamLeading", { division });
+    }
+    parts.push(t("answers.teamRecord", { date, team: team.name, record, place }));
+    parts.push(t("answers.teamPoints", { pf: own.pointsFor, pa: own.pointsAgainst }));
   } else {
-    parts.push(`The ${team.name} have no completed regular-season games in the current standings yet.`);
+    parts.push(t("answers.teamNoGames", { team: team.name }));
   }
-  if (lastGame) parts.push(`Most recently they ${lastGame.text}.`);
-  if (nextGame) parts.push(`Next, they ${nextGame.text}.`);
+  if (lastGame) parts.push(t("answers.lastGame", { text: lastGame.text }));
+  if (nextGame) parts.push(t("answers.nextGame", { text: nextGame.text }));
 
   const faq: TeamSnapshot["faq"] = [];
-  if (record) faq.push({ question: `What is the ${team.name}' record?`, answer: `The ${team.name} are ${record} in the current NFL regular season${own ? ` (${own.pointsFor} points scored, ${own.pointsAgainst} allowed)` : ""}.` });
-  if (divisionRank && division) faq.push({ question: `Where are the ${team.name} in the ${division} standings?`, answer: `The ${team.name} are ${ordinal(divisionRank)} in the ${division}${divisionRank > 1 && leader && gamesBack ? `, ${gamesBack} game${gamesBack === 1 ? "" : "s"} behind the ${leader.team.name}` : ""}.` });
-  if (nextGame) faq.push({ question: `When do the ${team.name} play next?`, answer: `The ${team.name} ${nextGame.text}.` });
-  if (lastGame) faq.push({ question: `Did the ${team.name} win their last game?`, answer: `In their last game the ${team.name} ${lastGame.text}.` });
+  if (record && own) faq.push({ question: t("answers.faqRecordQ", { team: team.name }), answer: t("answers.faqRecordA", { team: team.name, record, pf: own.pointsFor, pa: own.pointsAgainst }) });
+  if (divisionRank && division) faq.push({ question: t("answers.faqPlaceQ", { team: team.name, division }), answer: t("answers.faqPlaceA", { team: team.name, rank, division, behind: divisionRank > 1 && leader && gamesBack ? t("answers.faqPlaceBehind", { gb: gbText(gamesBack), leader: leader.team.name }) : "" }) });
+  if (nextGame) faq.push({ question: t("answers.faqNextQ", { team: team.name }), answer: t("answers.faqNextA", { team: team.name, text: nextGame.text }) });
+  if (lastGame) faq.push({ question: t("answers.faqLastQ", { team: team.name }), answer: t("answers.faqLastA", { team: team.name, text: lastGame.text }) });
 
-  return { record, divisionRank, division, leaderName: leader?.team.name ?? null, gamesBack, lastGame, nextGame, answer: parts.join(" "), faq };
+  return { record, divisionRank, division, leaderName: leader?.team.name ?? null, gamesBack, lastGame, nextGame, answer: parts.join(" "), headline: parts[0] ?? "", faq };
 }
 
 export function faqJsonLd(faq: Array<{ question: string; answer: string }>) {
@@ -108,7 +124,8 @@ export function faqJsonLd(faq: Array<{ question: string; answer: string }>) {
 type LeagueRow = StandingRow & { lastUpdated: Date };
 
 /** League-wide standings summary: division leaders and best records, for /nfl/standings. */
-export function standingsSummary(rows: LeagueRow[]) {
+export function standingsSummary(rows: LeagueRow[], i18n: I18n = EN) {
+  const { t } = i18n;
   const divisions = new Map<string, LeagueRow[]>();
   for (const row of rows) {
     const division = row.team.division;
@@ -121,12 +138,13 @@ export function standingsSummary(rows: LeagueRow[]) {
   const best = sortStandings(rows).slice(0, 1)[0] ?? null;
   const updated = rows.length ? new Date(Math.max(...rows.map((row) => row.lastUpdated.getTime()))) : null;
   const played = rows.some((row) => row.wins + row.losses + row.ties > 0);
+  const date = updated ? i18n.date(updated, { month: "long", day: "numeric", year: "numeric" }) : "";
   const answer = !played || !updated
-    ? "No regular-season games have been completed yet, so every team is 0-0."
-    : `As of ${asOfDate(updated)}, the ${best ? `${best.team.name} have the NFL's best record at ${recordText(best)}` : "standings are updated"}. Division leaders: ${leaders.map(({ division, leader }) => `${division} – ${leader.team.shortName ?? leader.team.name} (${recordText(leader)})`).join("; ")}.`;
+    ? t("answers.noGames")
+    : `${best ? t("answers.bestRecord", { date, team: best.team.name, record: recordText(best) }) : ""} ${t("answers.leaders", { list: leaders.map(({ division, leader }) => `${division} – ${leader.team.shortName ?? leader.team.name} (${recordText(leader)})`).join("; ") })}`.trim();
   const faq = played ? [
-    ...(best ? [{ question: "Who has the best record in the NFL right now?", answer: `The ${best.team.name} lead the NFL at ${recordText(best)}.` }] : []),
-    ...leaders.map(({ division, leader }) => ({ question: `Who is leading the ${division}?`, answer: `The ${leader.team.name} lead the ${division} at ${recordText(leader)}.` })),
+    ...(best ? [{ question: t("answers.faqBestQ"), answer: t("answers.faqBestA", { team: best.team.name, record: recordText(best) }) }] : []),
+    ...leaders.map(({ division, leader }) => ({ question: t("answers.faqLeaderQ", { division }), answer: t("answers.faqLeaderA", { team: leader.team.name, division, record: recordText(leader) }) })),
   ] : [];
   return { answer, faq, leaders, updated };
 }

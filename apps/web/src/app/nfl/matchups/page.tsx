@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { getMatchupTeams, matchupSlug } from "@/lib/matchups";
 import { buildPageMetadata } from "@/lib/seo-titles";

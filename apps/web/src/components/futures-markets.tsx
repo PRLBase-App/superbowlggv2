@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { prisma } from "@sbgg/db";
 import { TrackedOutbound } from "@/components/tracked-outbound";
+import { getI18n } from "@/i18n/server";
 
 /** Hide prices that the worker has not refreshed recently instead of showing stale numbers. */
 const FRESH_MS = 6 * 3_600_000;
@@ -60,6 +61,7 @@ export async function TeamFuturesCard({ teamId, teamName }: { teamId: string; te
 
 /** Standings page: playoff race by market price, per conference. */
 export async function PlayoffOddsTable() {
+  const { t } = await getI18n();
   const markets = await prisma.futuresMarket.findMany({
     where: { active: true, kind: { in: ["POSTSEASON", "DIVISION", "CHAMPION"] }, teamId: { not: null }, observedAt: { gt: freshSince() } },
     include: { team: { select: { name: true, shortName: true, slug: true, conference: true, abbreviation: true } } },
@@ -78,14 +80,14 @@ export async function PlayoffOddsTable() {
   return (
     <section id="playoff-odds" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-display text-2xl font-semibold text-brand-text">NFL playoff odds</h2>
-        <p className="text-xs text-brand-muted">Market-implied chances from Polymarket, refreshed every 15 minutes</p>
+        <h2 className="font-display text-2xl font-semibold text-brand-text">{t("market.heading")}</h2>
+        <p className="text-xs text-brand-muted">{t("market.note")}</p>
       </div>
       <div className="grid min-w-0 gap-4 2xl:grid-cols-2">
         {conferences.map(({ conf, rows }) => rows.length ? (
           <div key={conf} className="min-w-0 overflow-x-auto rounded-xl border border-brand-border">
             <table className="w-full min-w-[480px] text-sm">
-              <thead className="bg-brand-surface"><tr><th className="table-head px-3 py-2 text-left">{conf} team</th><th className="table-head px-3 py-2 text-right">Make playoffs</th><th className="table-head px-3 py-2 text-right">Win division</th><th className="table-head px-3 py-2 text-right">Win Super Bowl</th></tr></thead>
+              <thead className="bg-brand-surface"><tr><th className="table-head px-3 py-2 text-left">{t("market.col.team", { conference: conf })}</th><th className="table-head px-3 py-2 text-right">{t("market.col.playoffs")}</th><th className="table-head px-3 py-2 text-right">{t("market.col.division")}</th><th className="table-head px-3 py-2 text-right">{t("market.col.champion")}</th></tr></thead>
               <tbody className="divide-y divide-brand-border">
                 {rows.map((row) => (
                   <tr key={row.team.slug} className="hover:bg-brand-surface">
@@ -100,7 +102,7 @@ export async function PlayoffOddsTable() {
           </div>
         ) : null)}
       </div>
-      <p className="text-xs text-brand-muted">Prices are indicative and change constantly; they are not offers to trade. Prediction markets are only for eligible adults where legal. <Link href="/predict" className="underline">Play free Pick&apos;em instead</Link>.</p>
+      <p className="text-xs text-brand-muted">{t("market.disclaimer")} <Link href="/predict" className="underline">{t("market.pickem")}</Link>.</p>
     </section>
   );
 }

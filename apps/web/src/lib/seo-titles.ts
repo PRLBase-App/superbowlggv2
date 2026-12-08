@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LOCALE_TAG, OG_LOCALE, isLocalizedPath, languageAlternates, localizePath, type Locale } from "@/i18n/config";
 
 /** Join title parts, dropping trailing (least important) parts until it fits Google's ~60-character display. */
 export function fitTitle(parts: Array<string | null | undefined | false>, max = 62): string {
@@ -24,8 +25,8 @@ export function fitDescription(text: string, max = 158): string {
   return `${text.slice(0, max - 1).replace(/[\s,.;:–-]+\S*$/, "")}…`;
 }
 
-export function easternDay(date: Date = new Date()): string {
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+export function easternDay(date: Date = new Date(), locale: Locale = "en"): string {
+  return date.toLocaleDateString(LOCALE_TAG[locale], { month: "short", day: "numeric", timeZone: "America/New_York" });
 }
 
 export interface PageMetadataOptions {
@@ -39,6 +40,11 @@ export interface PageMetadataOptions {
   twitter?: Partial<NonNullable<Metadata["twitter"]>>;
   alternates?: Metadata["alternates"];
   authors?: Metadata["authors"];
+  /**
+   * Language of this rendering. For translated routes the canonical points at the localized URL and hreflang
+   * alternates (all languages plus x-default) are added. Pass it on every translated page, including English.
+   */
+  locale?: Locale;
 }
 
 /**
@@ -51,8 +57,10 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
     : stripBrandSuffix(opts.title);
   const title = trimTitle(rawTitle, 62);
   const description = fitDescription(opts.description.trim(), 158);
+  const translated = Boolean(opts.locale && opts.canonical && isLocalizedPath(opts.canonical));
+  const canonical = translated ? localizePath(opts.canonical!, opts.locale!) : opts.canonical;
   const alternates: Metadata["alternates"] | undefined =
-    opts.alternates ?? (opts.canonical ? { canonical: opts.canonical } : undefined);
+    opts.alternates ?? (canonical ? { canonical, ...(translated ? { languages: languageAlternates(opts.canonical!) } : {}) } : undefined);
 
   return {
     title,
@@ -64,7 +72,8 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
     openGraph: {
       type: opts.openGraphType ?? "website",
       siteName: "Superbowl.gg",
-      ...(opts.canonical ? { url: opts.canonical } : {}),
+      ...(canonical ? { url: canonical } : {}),
+      ...(opts.locale ? { locale: OG_LOCALE[opts.locale] } : {}),
       title,
       description,
       ...opts.openGraph,

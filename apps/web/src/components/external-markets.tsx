@@ -1,6 +1,6 @@
 import { env } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
-import Link from "next/link";
+import Link from "@/components/link";
 import { cache } from "react";
 import { MarketTradeLauncher } from "./market-trade-launcher";
 import { RegionGate } from "./trade-actions";

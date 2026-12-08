@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useState } from "react";
 import { playoffPicture, type PlayoffGame, type PlayoffSlot } from "@sbgg/core/src/nfl-playoffs";
 import { TeamBadge } from "@/components/ui";
 import { trackEvent } from "@/lib/pick-store";
 import type { SeasonSchedule } from "@/lib/playoff-odds";
+import { useI18n } from "@/i18n/client";
 
 type Pick = "home" | "away";
 type Team = SeasonSchedule["teams"][number];
@@ -27,6 +28,7 @@ function computeBracket(schedule: SeasonSchedule, picks: Record<string, Pick>) {
 }
 
 export function PlayoffPredictor({ schedule }: { schedule: SeasonSchedule }) {
+  const { t } = useI18n();
   const teamById = useMemo(() => new Map(schedule.teams.map((t) => [t.id, t])), [schedule.teams]);
   const weeks = useMemo(() => [...new Set(schedule.remaining.map((g) => g.week))].sort((a, b) => a - b), [schedule.remaining]);
   const [week, setWeek] = useState(weeks[0] ?? 0);
@@ -66,14 +68,14 @@ export function PlayoffPredictor({ schedule }: { schedule: SeasonSchedule }) {
   };
   const pickFavorites = () => setPicks((current) => ({ ...Object.fromEntries(schedule.remaining.filter((g) => g.week === week).map((g) => [g.id, g.homeWinProbability >= 0.5 ? "home" : "away"])), ...current }));
 
-  if (!schedule.remaining.length) return <p className="card text-sm text-brand-muted">The regular season is complete. See the <Link href="/nfl/playoffs" className="font-semibold text-brand-primary hover:underline">final playoff seeds</Link>.</p>;
+  if (!schedule.remaining.length) return <p className="card text-sm text-brand-muted"><Link href="/nfl/playoffs" className="font-semibold text-brand-primary hover:underline">{t("ui.predictor.seasonOver")}</Link></p>;
 
   return (
     <div className="space-y-5">
       <div className="grid gap-4 lg:grid-cols-2">
         {(["AFC", "NFC"] as const).map((conf) => (
           <section key={conf} className="card !p-4" aria-labelledby={`seeds-${conf}`}>
-            <h2 id={`seeds-${conf}`} className="font-display text-lg font-semibold text-brand-text">{conf} seeds in your scenario</h2>
+            <h2 id={`seeds-${conf}`} className="font-display text-lg font-semibold text-brand-text">{t("ui.predictor.seedsTitle", { conference: conf })}</h2>
             <SeedList slots={bracket[conf]} teamById={teamById} records={bracket.records} />
           </section>
         ))}
@@ -81,12 +83,12 @@ export function PlayoffPredictor({ schedule }: { schedule: SeasonSchedule }) {
 
       <section className="card space-y-3 !p-4" aria-labelledby="pick-games">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="pick-games" className="font-display text-lg font-semibold text-brand-text">Pick the remaining games</h2>
-          <p className="text-xs text-brand-muted">{picked} of {schedule.remaining.length} picked · unpicked games go to the favorite</p>
+          <h2 id="pick-games" className="font-display text-lg font-semibold text-brand-text">{t("ui.predictor.pickTitle")}</h2>
+          <p className="text-xs text-brand-muted">{t("ui.predictor.progress", { picked, total: schedule.remaining.length })}</p>
         </div>
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Week">
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t("ui.predictor.weekLabel")}>
           {weeks.map((w) => (
-            <button key={w} type="button" role="tab" aria-selected={w === week} onClick={() => setWeek(w)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${w === week ? "bg-brand-primary text-white" : "bg-brand-surface2 text-brand-muted hover:text-brand-text"}`}>Week {w}</button>
+            <button key={w} type="button" role="tab" aria-selected={w === week} onClick={() => setWeek(w)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${w === week ? "bg-brand-primary text-white" : "bg-brand-surface2 text-brand-muted hover:text-brand-text"}`}>{t("ui.predictor.week", { week: w })}</button>
           ))}
         </div>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -105,8 +107,8 @@ export function PlayoffPredictor({ schedule }: { schedule: SeasonSchedule }) {
           })}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={pickFavorites} className="btn-secondary text-sm">Pick favorites for Week {week}</button>
-          <button type="button" onClick={() => setPicks({})} className="btn-secondary text-sm" disabled={!picked}>Reset all picks</button>
+          <button type="button" onClick={pickFavorites} className="btn-secondary text-sm">{t("ui.predictor.favorites", { week })}</button>
+          <button type="button" onClick={() => setPicks({})} className="btn-secondary text-sm" disabled={!picked}>{t("ui.predictor.reset")}</button>
         </div>
       </section>
     </div>
@@ -114,6 +116,7 @@ export function PlayoffPredictor({ schedule }: { schedule: SeasonSchedule }) {
 }
 
 function TeamButton({ team, active, projected, chance, onClick }: { team: Team; active: boolean; projected: boolean; chance: number; onClick: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -124,14 +127,15 @@ function TeamButton({ team, active, projected, chance, onClick }: { team: Team; 
       <TeamBadge abbr={team.abbreviation} color={team.primaryColor} logoUrl={team.logoUrl} size="sm" />
       <span className="min-w-0">
         <span className="block truncate font-semibold">{team.shortName}</span>
-        <span className={`block text-[11px] ${active ? "text-white/80" : "text-brand-muted"}`}>{Math.round(chance * 100)}% to win</span>
+        <span className={`block text-[11px] ${active ? "text-white/80" : "text-brand-muted"}`}>{t("ui.predictor.toWin", { percent: Math.round(chance * 100) })}</span>
       </span>
     </button>
   );
 }
 
 function SeedList({ slots, teamById, records }: { slots: PlayoffSlot[]; teamById: Map<string, Team>; records: Map<string, { wins: number; losses: number; ties: number }> }) {
-  if (!slots.length) return <p className="text-sm text-brand-muted">Not enough data for this conference.</p>;
+  const { t, locale } = useI18n();
+  if (!slots.length) return <p className="text-sm text-brand-muted">{t("ui.predictor.noData")}</p>;
   return (
     <ol className="mt-2 divide-y divide-brand-border">
       {slots.map((slot) => (
@@ -149,7 +153,7 @@ function SeedList({ slots, teamById, records }: { slots: PlayoffSlot[]; teamById
                 </span>
               );
             })}
-            {slot.candidates.length > 1 ? <span className="block text-xs text-brand-muted">{slot.reason} (net points / coin toss)</span> : null}
+            {slot.candidates.length > 1 ? <span className="block text-xs text-brand-muted">{t("ui.predictor.tie", { reason: locale === "en" ? slot.reason : t("ui.predictor.unresolved") })}</span> : null}
           </span>
         </li>
       ))}

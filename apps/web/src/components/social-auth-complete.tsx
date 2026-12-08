@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export function SocialAuthComplete({ referralCode, returnTo }: { referralCode?: string; returnTo: string }) {
   const [error, setError] = useState<string | null>(null);

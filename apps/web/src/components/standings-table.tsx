@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { TeamBadge } from "@/components/ui";
 import {
   formatGb,
@@ -11,11 +11,13 @@ import {
   sortStandings,
   type StandingRow,
 } from "@/lib/standings";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages";
 
 type SortKey = "team" | "wins" | "losses" | "ties" | "pct" | "gb" | "pointsFor" | "pointsAgainst" | "streak";
 
 const COLUMNS: { key: SortKey; label: string; numeric?: boolean; hideOnMobile?: boolean }[] = [
-  { key: "team", label: "Team" },
+  { key: "team", label: "ui.standings.team" },
   { key: "wins", label: "W", numeric: true },
   { key: "losses", label: "L", numeric: true },
   { key: "ties", label: "T", numeric: true },
@@ -23,7 +25,7 @@ const COLUMNS: { key: SortKey; label: string; numeric?: boolean; hideOnMobile?: 
   { key: "gb", label: "GB", numeric: true },
   { key: "pointsFor", label: "PF", numeric: true, hideOnMobile: true },
   { key: "pointsAgainst", label: "PA", numeric: true, hideOnMobile: true },
-  { key: "streak", label: "Strk", numeric: true, hideOnMobile: true },
+  { key: "streak", label: "ui.standings.streak", numeric: true, hideOnMobile: true },
 ];
 
 export function StandingsTable({
@@ -37,6 +39,8 @@ export function StandingsTable({
   showPlayoffLine?: boolean;
   showDivision?: boolean;
 }) {
+  const { t } = useI18n();
+  const label = (value: string) => (value.startsWith("ui.") ? t(value as MessageKey) : value);
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
@@ -106,8 +110,8 @@ export function StandingsTable({
 
   return (
     <div className="min-w-0 max-w-full">
-      <p className="px-4 py-2 text-xs text-brand-muted sm:hidden">Swipe horizontally to see every statistic. Team names stay in view.</p>
-      <div className="max-w-full overflow-x-auto overscroll-x-contain" role="region" aria-label="Scrollable standings table" tabIndex={0}>
+      <p className="px-4 py-2 text-xs text-brand-muted sm:hidden">{t("ui.standings.swipe")}</p>
+      <div className="max-w-full overflow-x-auto overscroll-x-contain" role="region" aria-label={t("ui.standings.region")} tabIndex={0}>
       <table className="w-full min-w-[680px] text-sm">
         <caption className="sr-only">NFL {mode} records. Sort columns using the header buttons. Record order is not playoff seeding.</caption>
         <thead className="bg-brand-surface/60">
@@ -125,9 +129,9 @@ export function StandingsTable({
                   type="button"
                   onClick={() => toggleSort(col.key)}
                   className={`inline-flex items-center gap-1 hover:text-brand-primary ${col.numeric ? "flex-row-reverse" : ""}`}
-                  aria-label={`Sort by ${col.label}`}
+                  aria-label={label(col.label)}
                 >
-                  {col.label}
+                  {label(col.label)}
                   <span aria-hidden="true" className="inline-block w-3 text-center text-[11px] text-brand-muted">
                     {sortKey === col.key ? (sortDir === "desc" ? "▼" : "▲") : ""}
                   </span>

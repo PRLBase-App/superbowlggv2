@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, BookOpenCheck, Database, FileCheck2, Rss } from "lucide-react";
 import { ArticleCard } from "@/components/article-card";
 import { EmptyState } from "@/components/ui";

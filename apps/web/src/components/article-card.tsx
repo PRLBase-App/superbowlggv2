@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, Clock3 } from "lucide-react";
 import type { ArticleWithAuthor } from "@/lib/articles";
 import { articleReadingMinutes } from "@/lib/articles";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, TeamBadge, Badge, EmptyState } from "@/components/ui";
 import { getGames, getStandings, getSeason, getInjuries } from "@/lib/data";

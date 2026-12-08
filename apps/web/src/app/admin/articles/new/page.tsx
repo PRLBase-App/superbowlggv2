@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { prisma } from "@sbgg/db";
 import { ArticleEditor, type ArticleEditorValue } from "@/components/article-editor";
 

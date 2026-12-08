@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { createAuthClient } from "better-auth/react";
 
 const authClient = createAuthClient();

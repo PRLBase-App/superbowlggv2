@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { marketsFor } from "@/lib/ticker";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { getGameWithOdds, getGame, getInjuries } from "@/lib/data";
 import { getPredictionOptions } from "@/lib/prediction-data";

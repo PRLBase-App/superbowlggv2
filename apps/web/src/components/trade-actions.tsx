@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { Bitcoin, ExternalLink, Trophy } from "lucide-react";
 import { trackEvent } from "@/lib/pick-store";

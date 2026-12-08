@@ -1,6 +1,6 @@
 import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { Badge, EmptyState, SectionTitle } from "@/components/ui";
 import { getProfileByUsername } from "@/lib/data";

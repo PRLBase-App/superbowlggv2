@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, ShieldCheck } from "lucide-react";
 import { buildAffiliateGoHref, type PublicAffiliateOffer } from "@/lib/affiliate-offers";

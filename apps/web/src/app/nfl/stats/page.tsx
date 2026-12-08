@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BarChart3, Database, TimerReset } from "lucide-react";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { Card, EmptyState } from "@/components/ui";

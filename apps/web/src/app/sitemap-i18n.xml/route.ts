@@ -1,0 +1,45 @@
+import { prisma } from "@sbgg/db";
+import { LOCALES, DEFAULT_LOCALE, languageAlternates, localizePath } from "@/i18n/config";
+import { sitemapBaseUrl, sitemapUrlSet, type SitemapEntry } from "@/lib/sitemap-xml";
+
+export const dynamic = "force-dynamic";
+
+type Page = { path: string; changefreq: SitemapEntry["changefreq"]; priority: number; lastmod?: Date };
+
+const HUBS: Page[] = [
+  { path: "/nfl/standings", changefreq: "hourly", priority: 0.8 },
+  { path: "/nfl/scores", changefreq: "hourly", priority: 0.8 },
+  { path: "/nfl/schedule", changefreq: "daily", priority: 0.7 },
+  { path: "/nfl/tv-schedule", changefreq: "daily", priority: 0.7 },
+  { path: "/nfl/playoffs", changefreq: "hourly", priority: 0.8 },
+  { path: "/nfl/playoffs/eliminated", changefreq: "daily", priority: 0.7 },
+  { path: "/nfl/playoff-predictor", changefreq: "daily", priority: 0.7 },
+  { path: "/nfl/draft-order", changefreq: "daily", priority: 0.6 },
+];
+
+/** Translated pages (es, pt, fr, de) with hreflang alternates. English URLs stay in their own sitemaps. */
+export async function GET() {
+  const teams = await prisma.team.findMany({
+    where: { league: { slug: "NFL" }, conference: { in: ["AFC", "NFC"] } },
+    select: { slug: true, updatedAt: true },
+    orderBy: { name: "asc" },
+  });
+  const pages: Page[] = [
+    ...HUBS,
+    ...teams.flatMap((team): Page[] => [
+      { path: `/nfl/teams/${team.slug}`, changefreq: "daily", priority: 0.6, lastmod: team.updatedAt },
+      { path: `/nfl/playoffs/scenarios/${team.slug}`, changefreq: "daily", priority: 0.6 },
+    ]),
+  ];
+  const entries: SitemapEntry[] = pages.flatMap((page) => {
+    const alternates = languageAlternates(page.path, sitemapBaseUrl);
+    return LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map((locale) => ({
+      loc: `${sitemapBaseUrl}${localizePath(page.path, locale)}`,
+      lastmod: page.lastmod,
+      changefreq: page.changefreq,
+      priority: page.priority,
+      alternates,
+    }));
+  });
+  return sitemapUrlSet(entries);
+}

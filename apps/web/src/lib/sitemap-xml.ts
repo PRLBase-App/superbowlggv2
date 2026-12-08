@@ -7,6 +7,8 @@ export interface SitemapEntry {
   lastmod?: Date | string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: number;
+  /** hreflang → absolute URL; written as xhtml:link alternates (include the entry's own language). */
+  alternates?: Record<string, string>;
 }
 
 function escapeXml(value: string): string {
@@ -38,7 +40,9 @@ export function sitemapUrlSet(entries: SitemapEntry[]): Response {
     const lastmod = entry.lastmod ? `<lastmod>${escapeXml((entry.lastmod instanceof Date ? entry.lastmod : new Date(entry.lastmod)).toISOString())}</lastmod>` : "";
     const changefreq = entry.changefreq ? `<changefreq>${entry.changefreq}</changefreq>` : "";
     const priority = entry.priority != null ? `<priority>${entry.priority.toFixed(1)}</priority>` : "";
-    return `<url><loc>${escapeXml(entry.loc)}</loc>${lastmod}${changefreq}${priority}</url>`;
+    const alternates = Object.entries(entry.alternates ?? {}).map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}"/>`).join("");
+    return `<url><loc>${escapeXml(entry.loc)}</loc>${lastmod}${changefreq}${priority}${alternates}</url>`;
   }).join("");
-  return xmlResponse(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`);
+  const xhtml = entries.some((entry) => entry.alternates) ? ` xmlns:xhtml="http://www.w3.org/1999/xhtml"` : "";
+  return xmlResponse(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${xhtml}>${body}</urlset>`);
 }
