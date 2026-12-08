@@ -221,6 +221,66 @@ export async function syncEspnScoreboard(now = new Date()): Promise<{ processed:
 }
 
 /** Plays, win probability and team stats for games that are live (or finished in the last few hours). */
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** ESPN scoreboard dates (US Eastern) that can hold these kickoffs: night games start after midnight UTC. */
+export function scoreboardDatesFor(kickoffs: Date[]): string[] {
+  const dates = new Set<string>();
+  for (const kickoff of kickoffs) for (const offset of [-1, 0]) dates.add(ymd(new Date(kickoff.getTime() + offset * 86_400_000)));
+  return [...dates].sort();
+}
+
+/**
+ * One-off backfill for finished games the live feed never saw: ESPN event ids and quarter line scores from past
+ * scoreboards. Scores and status are left alone (they come from the score feed).
+ */
+export async function backfillEspnFinals(options: { since: Date; pauseMs?: number }): Promise<{ matched: number }> {
+  const games = await prisma.game.findMany({
+    where: { status: "FINAL", league: { slug: "NFL" }, scheduledAt: { gte: options.since }, OR: [{ espnEventId: null }, { lineScores: { equals: Prisma.AnyNull } }] },
+    select: { scheduledAt: true },
+  });
+  if (!games.length) return { matched: 0 };
+  const teams = await prisma.team.findMany({ where: { league: { slug: "NFL" } }, select: { id: true, name: true } });
+  const teamId = new Map(teams.map((team) => [team.name.toLowerCase(), team.id]));
+  let matched = 0;
+  for (const date of scoreboardDatesFor(games.map((game) => game.scheduledAt))) {
+    await pause(options.pauseMs ?? 250);
+    let events: EspnScoreboardEvent[];
+    try { events = parseScoreboard(await getJson(`${BASE}/scoreboard?dates=${date}`)); }
+    catch (error) { console.warn("[espn] scoreboard unavailable for", date, error instanceof Error ? error.message : error); continue; }
+    for (const event of events) {
+      const homeTeamId = teamId.get(event.homeName.toLowerCase());
+      const awayTeamId = teamId.get(event.awayName.toLowerCase());
+      if (event.state !== "post" || !homeTeamId || !awayTeamId) continue;
+      const game = await prisma.game.findFirst({
+        where: { status: "FINAL", homeTeamId, awayTeamId, scheduledAt: { gte: new Date(event.startsAt.getTime() - 36 * 3_600_000), lte: new Date(event.startsAt.getTime() + 36 * 3_600_000) } },
+        select: { id: true, espnEventId: true, lineScores: true },
+      });
+      if (!game) continue;
+      const data = { ...(game.espnEventId ? {} : { espnEventId: event.eventId }), ...(event.lines && game.lineScores === null ? { lineScores: event.lines } : {}) };
+      if (!Object.keys(data).length) continue;
+      try {
+        await prisma.game.update({ where: { id: game.id }, data });
+        matched += 1;
+      } catch (error) {
+        console.warn("[espn] backfill skipped", game.id, error instanceof Error ? error.message : error);
+      }
+    }
+  }
+  return { matched };
+}
+
+/** Win probability series of a finished game from ESPN's summary (for ratings; not stored). */
+export async function fetchEspnWinProbability(eventId: string, pauseMs = 250): Promise<EspnSummary["winProbability"] | null> {
+  await pause(pauseMs);
+  try {
+    return parseSummary(await getJson(`${BASE}/summary?event=${encodeURIComponent(eventId)}`)).winProbability;
+  } catch (error) {
+    console.warn("[espn] summary unavailable for", eventId, error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 export async function syncEspnGameDetails(now = new Date()): Promise<{ processed: number }> {
   const games = await prisma.game.findMany({
     where: { espnEventId: { not: null }, OR: [{ status: "LIVE" }, { status: "FINAL", scheduledAt: { gte: new Date(now.getTime() - 8 * 3_600_000) } }] },

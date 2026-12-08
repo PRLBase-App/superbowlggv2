@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseScoreboard, parseSummary } from "./espn-live";
+import { parseScoreboard, parseSummary, scoreboardDatesFor } from "./espn-live";
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
 
@@ -32,6 +32,13 @@ describe("ESPN scoreboard parser", () => {
   it("skips malformed events", () => {
     expect(parseScoreboard({ events: [{ id: "x" }, null, "bad"] })).toEqual([]);
     expect(parseScoreboard(null)).toEqual([]);
+  });
+});
+
+describe("ESPN backfill dates", () => {
+  it("includes the Eastern date of night games that start after midnight UTC", () => {
+    expect(scoreboardDatesFor([new Date("2026-11-27T01:20:00Z"), new Date("2026-11-30T18:00:00Z"), new Date("2026-11-30T21:25:00Z")])).toEqual(["20261126", "20261127", "20261129", "20261130"]);
+    expect(scoreboardDatesFor([])).toEqual([]);
   });
 });
 

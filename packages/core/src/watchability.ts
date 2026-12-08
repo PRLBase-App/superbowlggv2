@@ -47,7 +47,7 @@ export function watchability(game: WatchabilityInput): Watchability {
   if (margin <= 3) points += 3;
   else if (margin <= 8) points += 2;
   else if (margin <= 14) points += 1;
-  if (overtime) points += 2;
+  if (overtime) points += 3;
   if (total >= 55) points += 1;
 
   // The team ahead after three quarters (or a tie) did not end up winning.
@@ -60,13 +60,15 @@ export function watchability(game: WatchabilityInput): Watchability {
 
   const swing = winProbabilitySwing(game.winProbability);
   if (swing !== null) {
-    // Calibrated for the stored series (about 80 points, so a little smoother than ESPN's full one).
+    // Calibrated on 2026 regular-season games with the stored series (55–80 points, smoother than ESPN's full one):
+    // roughly the top 10 %, 25 % and half of games.
     if (swing >= 3.5) points += 3;
-    else if (swing >= 2.5) points += 2;
-    else if (swing >= 1.8) points += 1;
+    else if (swing >= 2.8) points += 2;
+    else if (swing >= 2.0) points += 1;
   }
 
-  return points >= 7 ? 5 : points >= 5 ? 4 : points >= 3 ? 3 : points >= 1 ? 2 : 1;
+  // About 30 / 22 / 25 / 17 / 7 % of games from 1 to 5 on that sample.
+  return points >= 8 ? 5 : points >= 6 ? 4 : points >= 3 ? 3 : points >= 1 ? 2 : 1;
 }
 
 export function watchabilityStars(value: number): string {

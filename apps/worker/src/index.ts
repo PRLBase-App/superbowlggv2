@@ -351,7 +351,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   "playoff-field": async () => syncPlayoffField(),
   "pool-reminders": async () => ({ processed: (await sendPoolReminders()).sent }),
   squares: async () => ({ processed: (await resolveSuperBowlBoards()) + (await autoDrawSquares()) }),
-  watchability: async () => rateFinishedGames({ sinceDays: 400 }),
+  watchability: async () => rateFinishedGames({ sinceDays: 400, backfill: true }),
   alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),
 };
 
