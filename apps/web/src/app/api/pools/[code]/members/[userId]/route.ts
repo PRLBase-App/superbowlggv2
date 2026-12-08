@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@sbgg/db";
 import { getSession } from "@/lib/session";
+import { releaseOpenSquares } from "@/lib/squares";
 import { sameOrigin } from "@/lib/plus/http";
 import { loadPlusStatus } from "@/lib/plus/membership";
 import { getPool } from "@/lib/pools";
@@ -39,5 +40,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ c
   if (context.error) return context.error;
   if (context.userId === context.pool.ownerId) return NextResponse.json({ error: "Organizers cannot remove themselves", code: "OWNER" }, { status: 409 });
   await prisma.poolMember.delete({ where: { poolId_userId: { poolId: context.pool.id, userId: context.userId } } });
+  await releaseOpenSquares(context.pool.id, context.userId);
   return NextResponse.json({ ok: true });
 }

@@ -9,3 +9,4 @@ export * from "./editorial-validation";
 export * from "./membership";
 export * from "./alerts";
 export * from "./playoff-bracket";
+export * from "./squares";

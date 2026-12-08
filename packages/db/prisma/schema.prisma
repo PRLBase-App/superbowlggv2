@@ -264,6 +264,7 @@ model User {
   ownedPools      Pool[]          @relation("PoolOwner")
   poolMemberships PoolMember[]
   poolMessages    PoolMessage[]
+  squaresCells    SquaresCell[]
 
   @@index([email])
   @@index([role])
@@ -524,6 +525,9 @@ model Game {
   externalMarkets ExternalMarketMapping[]
   tradeIntents TradeIntent[]
   liveSource String?
+  /// Points per period from the ESPN scoreboard: { home: number[], away: number[] } (overtime included).
+  lineScores Json?
+  squaresBoards SquaresBoard[]
 
   @@index([leagueId, status])
   @@index([scheduledAt])
@@ -1984,6 +1988,7 @@ model AlertDelivery {
 
 enum PoolType {
   BRACKET
+  SQUARES
 }
 
 /// Playoff field per season from ESPN's seeds. Projected during the season; frozen (`final`) once Week 18 is over.
@@ -2007,7 +2012,7 @@ model Pool {
   ownerId     String
   /// Accent color (SBGG+ organizers).
   color       String?
-  /// Points per round: { WC, DIV, CONF, SB }.
+  /// Bracket pools: points per round { WC, DIV, CONF, SB }. Squares pools: {} (rules live on SquaresBoard).
   scoring     Json
   /// Rules or notes from the organizer (superbowl.gg never handles money).
   description String?
@@ -2017,6 +2022,8 @@ model Pool {
   owner    User          @relation("PoolOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members  PoolMember[]
   messages PoolMessage[]
+  squares  SquaresBoard?
+  cells    SquaresCell[]
 
   @@index([ownerId])
   @@index([season, type])
@@ -2054,4 +2061,44 @@ model PoolMessage {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([poolId, createdAt])
+}
+
+/// Squares pool board. Columns are the AFC team (Super Bowl boards) or the away team; rows the NFC or home team.
+model SquaresBoard {
+  poolId       String    @id
+  /// A specific game; null means "the Super Bowl of the pool's season", resolved once the matchup is set.
+  gameId       String?
+  /// Super Bowl board: columns are the AFC team, rows the NFC team (otherwise away/home).
+  superBowl    Boolean   @default(false)
+  maxPerPlayer Int       @default(10)
+  reverse      Boolean   @default(false)
+  /// Share per period in percent: { Q1, HALF, Q3, FINAL } (notes only; superbowl.gg never handles money).
+  payouts      Json
+  /// Digits by column/row position once drawn (empty before).
+  columnDigits Int[]
+  rowDigits    Int[]
+  drawnAt      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  pool Pool  @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  game Game? @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  @@index([gameId])
+}
+
+/// A claimed square: a member's (userId) or a name the organizer entered for someone without an account.
+model SquaresCell {
+  poolId    String
+  /// 0–99: row * 10 + column.
+  cell      Int
+  userId    String?
+  guestName String?
+  claimedAt DateTime @default(now())
+
+  pool Pool  @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([poolId, cell])
+  @@index([poolId, userId])
 }

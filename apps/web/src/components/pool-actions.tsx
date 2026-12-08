@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import Link from "@/components/link";
-import { BRACKET_ROUNDS, DEFAULT_BRACKET_SCORING, type BracketRound, type BracketScoring } from "@sbgg/core";
+import { BRACKET_ROUNDS, DEFAULT_BRACKET_SCORING, DEFAULT_SQUARES_PAYOUTS, SQUARES_PERIODS, type BracketRound, type BracketScoring, type SquaresPayouts } from "@sbgg/core";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/messages";
 import { trackEvent } from "@/lib/pick-store";
@@ -45,25 +45,88 @@ function PlusNudge({ salesOpen }: { salesOpen: boolean }) {
   );
 }
 
-export function PoolCreateForm({ canCreate, salesOpen }: { canCreate: boolean; salesOpen: boolean }) {
+/** Squares rules shared by the create form and the organizer tools. */
+/** Whole-number input that can be cleared while typing; out-of-range values are clamped. */
+function NumberField({ value, min, max, onChange, className }: { value: number; min: number; max: number; onChange: (value: number) => void; className: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      value={draft ?? String(value)}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setDraft(raw);
+        const next = Math.trunc(Number(raw));
+        if (raw.trim() !== "" && Number.isFinite(next)) onChange(Math.max(min, Math.min(max, next)));
+      }}
+      onBlur={() => setDraft(null)}
+      className={className}
+    />
+  );
+}
+
+export function SquaresRulesInputs({ value, onChange, disabled = false }: { value: SquaresRules; onChange: (value: SquaresRules) => void; disabled?: boolean }) {
+  const { t } = useI18n();
+  const sum = SQUARES_PERIODS.reduce((total, period) => total + value.payouts[period], 0);
+  return (
+    <fieldset className="space-y-3" disabled={disabled}>
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="text-sm text-brand-muted">
+          {t("ui.squares.maxPerPlayer")}
+          <NumberField min={1} max={100} value={value.maxPerPlayer} onChange={(maxPerPlayer) => onChange({ ...value, maxPerPlayer })} className="input mt-1 block w-24" />
+        </label>
+        <label className="inline-flex items-center gap-2 pb-2 text-sm text-brand-muted">
+          <input type="checkbox" checked={value.reverse} onChange={(event) => onChange({ ...value, reverse: event.target.checked })} />
+          {t("ui.squares.reverse")}
+        </label>
+      </div>
+      <div>
+        <p className="mb-1 text-sm text-brand-muted">{t("ui.squares.payouts")}</p>
+        <div className="grid grid-cols-4 gap-2">
+          {SQUARES_PERIODS.map((period) => (
+            <label key={period} className="text-xs text-brand-muted">
+              {t(`ui.squares.short.${period}`)}
+              <NumberField min={0} max={100} value={value.payouts[period]} onChange={(share) => onChange({ ...value, payouts: { ...value.payouts, [period]: share } })} className="input mt-1 w-full" />
+            </label>
+          ))}
+        </div>
+        <p className={`mt-1 text-xs ${sum === 100 ? "text-brand-muted" : "text-red-400"}`}>{sum === 100 ? t("ui.squares.payoutsHint") : t("ui.squares.payoutsSum", { sum })}</p>
+      </div>
+    </fieldset>
+  );
+}
+
+export interface SquaresRules { maxPerPlayer: number; reverse: boolean; payouts: SquaresPayouts }
+export interface SquaresGameOption { id: string; label: string }
+type PoolKind = "BRACKET" | "SQUARES";
+
+export function PoolCreateForm({ canCreate, salesOpen, games, initialType = "BRACKET", initialGameId = null }: { canCreate: boolean; salesOpen: boolean; games: SquaresGameOption[]; initialType?: PoolKind; initialGameId?: string | null }) {
   const { t, href } = useI18n();
   const router = useRouter();
+  const [type, setType] = useState<PoolKind>(initialType);
   const [name, setName] = useState("");
   const [scoring, setScoring] = useState<BracketScoring>(DEFAULT_BRACKET_SCORING);
+  const [gameId, setGameId] = useState<string>(initialGameId && games.some((game) => game.id === initialGameId) ? initialGameId : "");
+  const [rules, setRules] = useState<SquaresRules>({ maxPerPlayer: 10, reverse: false, payouts: DEFAULT_SQUARES_PAYOUTS });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"plus" | "error" | null>(null);
 
   if (!canCreate) return <PlusNudge salesOpen={salesOpen} />;
+  const payoutsValid = SQUARES_PERIODS.reduce((total, period) => total + rules.payouts[period], 0) === 100;
 
   async function create(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    const payload = type === "BRACKET" ? { type, name, scoring } : { type, name, gameId: gameId || null, ...rules };
     try {
-      const response = await fetch("/api/pools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, scoring }) });
+      const response = await fetch("/api/pools", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const body = (await response.json().catch(() => ({}))) as { code?: string };
       if (response.ok && body.code) {
-        trackEvent("pool_created", { type: "bracket" });
+        trackEvent("pool_created", { type: type.toLowerCase() });
         router.push(href(`/pools/${body.code}`));
         return;
       }
@@ -76,13 +139,37 @@ export function PoolCreateForm({ canCreate, salesOpen }: { canCreate: boolean; s
 
   return (
     <form onSubmit={create} className="space-y-4">
+      <fieldset>
+        <legend className="mb-1 text-sm text-brand-muted">{t("ui.pools.type")}</legend>
+        <div className="inline-flex rounded-xl bg-brand-surface2 p-1 ring-1 ring-brand-border">
+          {(["BRACKET", "SQUARES"] as const).map((kind) => (
+            <label key={kind} className={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold transition ${type === kind ? "bg-brand-gold text-slate-950" : "text-brand-muted hover:text-brand-text"}`}>
+              <input type="radio" name="pool-type" value={kind} checked={type === kind} onChange={() => setType(kind)} className="sr-only" />
+              {kind === "BRACKET" ? t("ui.pools.typeBracket") : t("ui.pools.typeSquares")}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className="block text-sm text-brand-muted">
         {t("ui.pools.name")}
-        <input required minLength={2} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} placeholder={t("ui.pools.namePlaceholder")} className="input mt-1 w-full" />
+        <input required minLength={2} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} placeholder={type === "SQUARES" ? t("ui.squares.namePlaceholder") : t("ui.pools.namePlaceholder")} className="input mt-1 w-full" />
       </label>
-      <ScoringInputs value={scoring} onChange={setScoring} />
+      {type === "BRACKET" ? (
+        <ScoringInputs value={scoring} onChange={setScoring} />
+      ) : (
+        <>
+          <label className="block text-sm text-brand-muted">
+            {t("ui.squares.game")}
+            <select value={gameId} onChange={(event) => setGameId(event.target.value)} className="input mt-1 w-full">
+              <option value="">{t("ui.squares.superBowl")}</option>
+              {games.map((game) => <option key={game.id} value={game.id}>{game.label}</option>)}
+            </select>
+          </label>
+          <SquaresRulesInputs value={rules} onChange={setRules} />
+        </>
+      )}
       {error === "plus" ? <PlusNudge salesOpen={salesOpen} /> : error ? <p role="alert" className="text-sm text-red-400">{t("ui.pools.error")}</p> : null}
-      <button type="submit" disabled={busy || name.trim().length < 2} className="btn-primary">{busy ? t("ui.pools.creating") : t("ui.pools.create")}</button>
+      <button type="submit" disabled={busy || name.trim().length < 2 || (type === "SQUARES" && !payoutsValid)} className="btn-primary">{busy ? t("ui.pools.creating") : t("ui.pools.create")}</button>
     </form>
   );
 }

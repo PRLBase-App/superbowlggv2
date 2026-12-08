@@ -17,7 +17,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ code
   const session = await getSession();
   if (!session?.user) return NextResponse.json({ error: "Sign in first", code: "AUTH_REQUIRED" }, { status: 401 });
   const pool = await getPool((await params).code);
-  if (!pool) return NextResponse.json({ error: "Pool not found", code: "NOT_FOUND" }, { status: 404 });
+  if (!pool || pool.type !== "BRACKET") return NextResponse.json({ error: "Pool not found", code: "NOT_FOUND" }, { status: 404 });
   if (!pool.members.some((member) => member.userId === session.user.id)) return NextResponse.json({ error: "Join the pool first", code: "NOT_MEMBER" }, { status: 403 });
   const field = await getPlayoffField(pool.season);
   const window = bracketWindow(field);

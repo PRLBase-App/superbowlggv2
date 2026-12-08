@@ -60,6 +60,20 @@ export default function SuperBowlSquaresPage() {
           { href: "/nfl/playoffs", label: "Playoff Picture" },
         ]}
       >
+        <aside className="no-print flex flex-col gap-3 rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-400/10 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-brand-text">
+              <span className="mr-1.5 rounded bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">Pools</span>
+              Run this board online
+            </p>
+            <p className="mt-1 text-sm text-brand-muted">
+              Invite your group by link, let everyone claim their own squares, draw the numbers automatically and see every quarter&apos;s winner live. Free for up to 10 people.
+            </p>
+          </div>
+          <Link href="/pools?type=squares#create-pool" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-400">
+            Start a hosted board
+          </Link>
+        </aside>
         <SuperBowlSquaresBoard />
 
         <section className="no-print card space-y-3">

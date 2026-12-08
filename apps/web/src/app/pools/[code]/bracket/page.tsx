@@ -23,6 +23,7 @@ export default async function PoolBracketPage({ params, searchParams }: Props) {
   if (!pool) notFound();
   const [{ t, href }, session] = await Promise.all([getI18n(), getSession()]);
   const poolPath = `/pools/${pool.code}`;
+  if (pool.type !== "BRACKET") redirect(href(poolPath));
   if (!session) redirect(`/auth/sign-in?next=${encodeURIComponent(href(`${poolPath}/bracket`))}`);
   const me = pool.members.find((row) => row.userId === session.user.id);
   if (!me) redirect(href(poolPath));

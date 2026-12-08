@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertLocale, alertMatches, effectiveAlertSettings, escapeTelegramHtml, formatAlert, scoreTypeOf, telegramWebhookSecret, type AlertPayload } from "./alerts";
+import { alertLocale, alertMatches, effectiveAlertSettings, escapeTelegramHtml, formatAlert, scoreTypeOf, squaresDrawnMessage, squaresWinnerMessage, telegramWebhookSecret, type AlertPayload } from "./alerts";
 
 const DAL = { id: "dal", name: "Dallas Cowboys", shortName: "Cowboys", abbreviation: "DAL", slug: "dallas-cowboys" };
 const SEA = { id: "sea", name: "Seattle Seahawks", shortName: "Seahawks", abbreviation: "SEA", slug: "seattle-seahawks" };
@@ -67,5 +67,18 @@ describe("helpers", () => {
     expect(secret).toMatch(/^[a-f0-9]{64}$/);
     expect(await telegramWebhookSecret("123:abc")).toBe(secret);
     expect(await telegramWebhookSecret("123:abd")).not.toBe(secret);
+  });
+});
+
+describe("squares messages", () => {
+  it("escapes names and adds the reverse winner when the pool uses it", () => {
+    const message = squaresWinnerMessage("en", { pool: "Office <3", period: "HALF", score: "KC 10 – SF 3", winner: "Amy & Ben", reverse: null, url: "https://superbowl.gg/pools/abcd2345" });
+    expect(message.text).toContain("Office &lt;3");
+    expect(message.text).toContain("Amy &amp; Ben");
+    expect(message.text.split("\n")).toHaveLength(4);
+    expect(message.text).toContain("Reverse: <b>unclaimed square</b>");
+    expect(message.url).toBe("https://superbowl.gg/pools/abcd2345");
+    expect(squaresWinnerMessage("de", { pool: "Büro", period: "FINAL", score: "KC 24 – SF 21", winner: null, url: "u" }).text.split("\n")).toHaveLength(3);
+    expect(squaresDrawnMessage("es", { pool: "Fiesta", url: "u" }).text).toContain("Fiesta");
   });
 });

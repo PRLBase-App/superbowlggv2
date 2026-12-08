@@ -16,7 +16,7 @@ const FEATURES: Array<{ key: string; when?: When }> = [
   { key: "spoiler", when: "december" },
   { key: "predictor", when: "december" },
   { key: "bracket" },
-  { key: "squares", when: "superbowl" },
+  { key: "squares" },
   { key: "widget", when: "january" },
 ];
 

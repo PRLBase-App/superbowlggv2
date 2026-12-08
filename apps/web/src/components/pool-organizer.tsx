@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "@/components/link";
-import { ScoringInputs } from "@/components/pool-actions";
-import type { BracketScoring } from "@sbgg/core";
+import { ScoringInputs, SquaresRulesInputs, type SquaresRules } from "@/components/pool-actions";
+import { SQUARES_PERIODS, type BracketScoring } from "@sbgg/core";
 import { useI18n } from "@/i18n/client";
 
 export interface OrganizerMember { userId: string; name: string; owner: boolean; paid: boolean; paymentNote: string | null }
@@ -26,6 +26,8 @@ export function PoolOrganizer(props: {
   color: string | null;
   scoring: BracketScoring;
   scoringLocked: boolean;
+  /** Squares pools: rules (editable until the board locks) and the draw button. */
+  squares?: { rules: SquaresRules; locked: boolean; drawn: boolean; claimed: number };
   plus: boolean;
   salesOpen: boolean;
   members: OrganizerMember[];
@@ -38,6 +40,10 @@ export function PoolOrganizer(props: {
   const [scoring, setScoring] = useState(props.scoring);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [members, setMembers] = useState(props.members);
+  const [rules, setRules] = useState(props.squares?.rules);
+  const [drawing, setDrawing] = useState(false);
+  const squares = props.squares;
+  const rulesValid = !rules || SQUARES_PERIODS.reduce((total, period) => total + rules.payouts[period], 0) === 100;
   const base = `/api/pools/${props.code}`;
 
   async function saveSettings(event: React.FormEvent) {
@@ -47,7 +53,7 @@ export function PoolOrganizer(props: {
       name,
       description: description.trim() || null,
       ...(props.plus ? { color } : {}),
-      ...(props.scoringLocked ? {} : { scoring }),
+      ...(squares ? (squares.locked || !rules ? {} : rules) : props.scoringLocked ? {} : { scoring }),
     });
     setState(ok ? "saved" : "error");
     if (ok) router.refresh();
@@ -64,6 +70,23 @@ export function PoolOrganizer(props: {
       setMembers((current) => current.filter((row) => row.userId !== member.userId));
       router.refresh();
     } else setState("error");
+  }
+
+  async function drawNumbers() {
+    if (!squares || !squares.claimed) {
+      setState("error");
+      return;
+    }
+    if (!window.confirm(t("ui.squares.drawConfirm"))) return;
+    setDrawing(true);
+    try {
+      const response = await fetch(`${base}/squares/draw`, { method: "POST" });
+      if (response.ok) router.refresh();
+      else setState("error");
+    } catch {
+      setState("error");
+    }
+    setDrawing(false);
   }
 
   async function deletePool() {
@@ -85,10 +108,14 @@ export function PoolOrganizer(props: {
           {t("ui.pools.notes")}
           <textarea maxLength={500} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} className="input mt-1 w-full" />
         </label>
-        <div>
-          <ScoringInputs value={scoring} onChange={setScoring} disabled={props.scoringLocked} />
-          {props.scoringLocked ? <p className="mt-1 text-xs text-brand-muted">{t("ui.pools.scoringLocked")}</p> : null}
-        </div>
+        {squares && rules ? (
+          <SquaresRulesInputs value={rules} onChange={setRules} disabled={squares.locked} />
+        ) : (
+          <div>
+            <ScoringInputs value={scoring} onChange={setScoring} disabled={props.scoringLocked} />
+            {props.scoringLocked ? <p className="mt-1 text-xs text-brand-muted">{t("ui.pools.scoringLocked")}</p> : null}
+          </div>
+        )}
         <div className="text-sm text-brand-muted">
           {props.plus ? (
             <label className="inline-flex items-center gap-3">
@@ -103,12 +130,19 @@ export function PoolOrganizer(props: {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={state === "saving"} className="btn-primary">{t("ui.pools.save")}</button>
+          <button type="submit" disabled={state === "saving" || !rulesValid} className="btn-primary">{t("ui.pools.save")}</button>
           <span role="status" aria-live="polite" className={`text-sm ${state === "error" ? "text-red-400" : "text-brand-muted"}`}>
             {state === "saved" ? t("ui.pools.saved") : state === "error" ? t("ui.pools.error") : ""}
           </span>
         </div>
       </form>
+
+      {squares && !squares.drawn ? (
+        <div className="space-y-2 rounded-xl bg-brand-surface2 p-4 ring-1 ring-brand-border">
+          <button type="button" onClick={drawNumbers} disabled={drawing || !squares.claimed} className="btn-secondary">{t("ui.squares.draw")}</button>
+          <p className="text-xs text-brand-muted">{squares.claimed ? t("ui.squares.drawHint") : t("ui.squares.drawEmpty")}</p>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <h3 className="font-semibold text-brand-text">{props.plus ? t("ui.pools.payments") : t("ui.pools.members")}</h3>

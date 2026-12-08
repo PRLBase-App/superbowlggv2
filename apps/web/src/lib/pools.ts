@@ -103,7 +103,7 @@ export async function listMyPools(userId: string, season: number) {
   return prisma.poolMember.findMany({
     where: { userId, pool: { season } },
     orderBy: { joinedAt: "desc" },
-    select: { submittedAt: true, pool: { select: { code: true, name: true, ownerId: true, _count: { select: { members: true } } } } },
+    select: { submittedAt: true, pool: { select: { code: true, name: true, type: true, ownerId: true, _count: { select: { members: true } } } } },
   });
 }
 

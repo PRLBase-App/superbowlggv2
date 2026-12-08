@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { PoolCreateForm } from "@/components/pool-actions";
+import { PoolCreateForm, type SquaresGameOption } from "@/components/pool-actions";
 import { TeamBadge } from "@/components/ui";
 import { prisma } from "@sbgg/db";
 import { faqJsonLd } from "@/lib/answers";
 import { plusSalesOpen } from "@/lib/plus/availability";
 import { getPlusStatus } from "@/lib/plus/membership";
 import { bracketWindow, currentPoolSeason, getPlayoffField, listMyPools, poolLimits } from "@/lib/pools";
+import { upcomingSquaresGames } from "@/lib/squares";
 import { getSession } from "@/lib/session";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { getI18n } from "@/i18n/server";
@@ -14,7 +15,7 @@ import type { MessageKey } from "@/i18n/messages";
 
 export const dynamic = "force-dynamic";
 
-const FAQ = ["scoring", "lock", "money", "app"] as const;
+const FAQ = ["scoring", "lock", "squares", "money", "app"] as const;
 const COMPARE: Array<{ key: string; free: MessageKey | null; plus: MessageKey }> = [
   { key: "pools", free: "pools.compare.poolsFree", plus: "pools.compare.poolsPlus" },
   { key: "extras", free: null, plus: "pools.compare.included" },
@@ -26,19 +27,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({ title: t("pools.metaTitle", { year: season + 1 }), description: t("pools.metaDescription"), canonical: "/pools", locale });
 }
 
-export default async function PoolsPage() {
-  const [{ t, kickoff, href }, session, season] = await Promise.all([getI18n(), getSession(), currentPoolSeason()]);
-  const [field, plus, mine] = await Promise.all([
+type SearchParams = { searchParams: Promise<{ type?: string | string[]; game?: string | string[] }> };
+
+export default async function PoolsPage({ searchParams }: SearchParams) {
+  const [{ t, kickoff, href }, session, season, query] = await Promise.all([getI18n(), getSession(), currentPoolSeason(), searchParams]);
+  const [field, plus, mine, upcoming] = await Promise.all([
     getPlayoffField(season),
     getPlusStatus(session?.user.id),
     session ? listMyPools(session.user.id, season) : Promise.resolve([]),
+    upcomingSquaresGames(),
   ]);
+  const squaresView = query.type === "squares";
+  const requestedGame = typeof query.game === "string" ? query.game : null;
+  const games: SquaresGameOption[] = upcoming.map((game) => ({ id: game.id, label: t("pools.squaresGame", { away: game.awayTeam.shortName, home: game.homeTeam.shortName, kickoff: kickoff(game.scheduledAt) }) }));
+  const initialGameId = requestedGame && games.some((game) => game.id === requestedGame) ? requestedGame : null;
   const owned = session ? await prisma.pool.count({ where: { ownerId: session.user.id, season } }) : 0;
   const window = bracketWindow(field);
   const salesOpen = plusSalesOpen();
   const faq = FAQ.map((id) => ({ question: t(`pools.faq.${id}Q` as MessageKey), answer: t(`pools.faq.${id}A` as MessageKey) }));
   const status = window === "locked" ? t("pools.statusLocked") : window === "open" ? (field?.lockAt ? t("pools.statusOpen", { date: kickoff(field.lockAt) }) : t("pools.statusOpenNoDate")) : t("pools.statusWaiting");
-  const next = encodeURIComponent(href("/pools"));
+  const next = encodeURIComponent(href(squaresView ? `/pools?type=squares${initialGameId ? `&game=${initialGameId}` : ""}` : "/pools"));
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -46,9 +54,25 @@ export default async function PoolsPage() {
 
       <section className="card yardlines relative overflow-hidden">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{t("pools.eyebrow")}</p>
-        <h1 className="mt-2 font-display text-4xl font-bold text-brand-text sm:text-5xl">{t("pools.title")}</h1>
-        <p className="mt-3 max-w-2xl text-base text-brand-muted sm:text-lg">{t("pools.lead")}</p>
-        <p className="mt-4 inline-flex rounded-xl bg-brand-surface2 px-4 py-2 text-sm text-brand-text ring-1 ring-brand-border">{status}</p>
+        <h1 className="mt-2 font-display text-4xl font-bold text-brand-text sm:text-5xl">{squaresView ? t("pools.squaresHeroTitle") : t("pools.title")}</h1>
+        <p className="mt-3 max-w-2xl text-base text-brand-muted sm:text-lg">{squaresView ? t("pools.squaresHeroLead") : t("pools.lead")}</p>
+        {squaresView ? null : <p className="mt-4 inline-flex rounded-xl bg-brand-surface2 px-4 py-2 text-sm text-brand-text ring-1 ring-brand-border">{status}</p>}
+      </section>
+
+      <section aria-labelledby="pool-types" className="space-y-3">
+        <h2 id="pool-types" className="sr-only">{t("pools.typesTitle")}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            { id: "bracket", active: !squaresView, title: t("pools.typeBracket"), body: t("pools.bracketCardBody"), link: "/pools#create-pool" },
+            { id: "squares", active: squaresView, title: t("pools.typeSquares"), body: t("pools.squaresCardBody"), link: "/pools?type=squares#create-pool" },
+          ] as const).map((card) => (
+            <Link key={card.id} href={card.link} aria-current={card.active ? "true" : undefined} className={`card flex flex-col gap-1 transition hover:border-brand-gold/60 ${card.active ? "border-brand-gold/70" : ""}`}>
+              <span className="font-display text-lg font-bold text-brand-text">{card.title}</span>
+              <span className="text-sm text-brand-muted">{card.body}</span>
+              <span className="mt-1 text-sm font-semibold text-brand-gold">{t("pools.typeStart")} →</span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {mine.length ? (
@@ -60,7 +84,7 @@ export default async function PoolsPage() {
                 <Link href={`/pools/${pool.code}`} className="card flex flex-col gap-1 transition hover:border-brand-gold/60">
                   <span className="font-semibold text-brand-text">{pool.name}</span>
                   <span className="text-sm text-brand-muted">
-                    {pool._count.members === 1 ? t("pools.membersOne") : t("pools.membersCount", { count: pool._count.members })} · {submittedAt ? t("pools.bracketDone") : t("pools.bracketOpen")}
+                    {pool._count.members === 1 ? t("pools.membersOne") : t("pools.membersCount", { count: pool._count.members })} · {pool.type === "SQUARES" ? t("pools.typeSquares") : submittedAt ? t("pools.bracketDone") : t("pools.bracketOpen")}
                   </span>
                 </Link>
               </li>
@@ -70,9 +94,16 @@ export default async function PoolsPage() {
       ) : null}
 
       <section aria-labelledby="create-pool" className="card space-y-4">
-        <h2 id="create-pool" className="font-display text-2xl font-bold text-brand-text">{t("pools.createTitle")}</h2>
+        <h2 id="create-pool" className="scroll-mt-24 font-display text-2xl font-bold text-brand-text">{t("pools.createTitle")}</h2>
         {session ? (
-          <PoolCreateForm canCreate={owned < poolLimits(plus.active).pools} salesOpen={salesOpen} />
+          <PoolCreateForm
+            key={`${squaresView ? "squares" : "bracket"}:${initialGameId ?? ""}`}
+            canCreate={owned < poolLimits(plus.active).pools}
+            salesOpen={salesOpen}
+            games={games}
+            initialType={squaresView ? "SQUARES" : "BRACKET"}
+            initialGameId={initialGameId}
+          />
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-brand-muted">{t("pools.createSignedOut")}</p>

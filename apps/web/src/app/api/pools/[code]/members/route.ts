@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@sbgg/db";
 import { getSession } from "@/lib/session";
+import { releaseOpenSquares } from "@/lib/squares";
 import { sameOrigin } from "@/lib/plus/http";
 import { loadPlusStatus } from "@/lib/plus/membership";
 import { getPool, poolLimits } from "@/lib/pools";
@@ -28,5 +29,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ c
   if (!pool) return NextResponse.json({ error: "Pool not found", code: "NOT_FOUND" }, { status: 404 });
   if (pool.ownerId === session.user.id) return NextResponse.json({ error: "Organizers delete the pool instead", code: "OWNER" }, { status: 409 });
   await prisma.poolMember.deleteMany({ where: { poolId: pool.id, userId: session.user.id } });
+  await releaseOpenSquares(pool.id, session.user.id);
   return NextResponse.json({ ok: true });
 }

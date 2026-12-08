@@ -15,6 +15,7 @@ import {
   type AlertTeamRef,
 } from "@sbgg/core";
 import { Prisma, prisma } from "@sbgg/db";
+import { sendSquaresUpdates } from "./squares";
 
 const MINUTE = 60_000;
 export const KICKOFF_LEAD_MINUTES = 15;
@@ -344,6 +345,8 @@ export function startAlertFeed(): () => void {
       }
       const result = await dispatchAlerts(now);
       if (result.sent || result.failed) console.info("[alerts] sent", result);
+      const squares = await sendSquaresUpdates(now);
+      if (squares.sent) console.info("[alerts] squares updates", squares);
     } catch (error) {
       console.warn("[alerts] cycle failed", error instanceof Error ? error.message : error);
     } finally {

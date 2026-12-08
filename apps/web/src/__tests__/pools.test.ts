@@ -45,7 +45,7 @@ const request = (body?: unknown, origin: string | null = "https://superbowl.gg")
   new Request(`https://superbowl.gg/api/pools/${CODE}`, { method: "POST", headers: { "Content-Type": "application/json", ...(origin ? { origin } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
 const params = { params: Promise.resolve({ code: CODE }) };
 const member = (userId: string) => ({ userId, picks: null, tiebreaker: null, submittedAt: null, paid: false, paymentNote: null, joinedAt: new Date(), user: { id: userId, name: userId, profile: null } });
-const pool = (members: string[], ownerId = "owner") => ({ id: "p1", code: CODE, season: 2026, name: "Office", ownerId, color: null, scoring: DEFAULT_BRACKET_SCORING, description: null, owner: { id: ownerId, name: "Owner", profile: null }, members: members.map(member) });
+const pool = (members: string[], ownerId = "owner") => ({ id: "p1", code: CODE, type: "BRACKET", season: 2026, name: "Office", ownerId, color: null, scoring: DEFAULT_BRACKET_SCORING, description: null, owner: { id: ownerId, name: "Owner", profile: null }, members: members.map(member) });
 const field = (final: boolean, lockAt: Date | null) => ({ season: 2026, seeds: FIELD, final, lockAt, updatedAt: new Date() });
 
 beforeEach(() => {

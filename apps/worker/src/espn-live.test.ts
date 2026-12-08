@@ -15,6 +15,12 @@ describe("ESPN scoreboard parser", () => {
     expect(["pre", "in", "post"]).toContain(first.state);
   });
 
+  it("reads points per quarter for squares pools", () => {
+    const [saintsBengals, giantsColts] = parseScoreboard(fixture("espn-scoreboard.json"));
+    expect(saintsBengals!.lines).toEqual({ home: [6, 3, 3, 7], away: [0, 0, 3, 6] });
+    expect(giantsColts!.lines).toEqual({ home: [7, 16, 0, 7], away: [6, 14, 0, 14] });
+  });
+
   it("reads live situations with yard line measured from the home goal line", () => {
     const live = parseScoreboard({ events: [{ id: "1", competitions: [{ date: "2026-12-06T18:00Z", status: { type: { state: "in" }, period: 3, displayClock: "8:42" }, competitors: [
       { homeAway: "home", score: "17", team: { id: "4", displayName: "Cincinnati Bengals" } }, { homeAway: "away", score: "10", team: { id: "18", displayName: "New Orleans Saints" } }],

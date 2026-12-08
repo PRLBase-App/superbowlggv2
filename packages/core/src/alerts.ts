@@ -336,6 +336,28 @@ export function poolReminderMessage(locale: AlertLocale, input: { pool: string; 
   return { text: fill(copy.text, { pool: escapeTelegramHtml(input.pool), hours: input.hours }), url: input.url, button: copy.button };
 }
 
+const SQUARES_TEXT: Record<AlertLocale, { drawn: string; winner: string; reverse: string; nobody: string; button: string; periods: Record<"Q1" | "HALF" | "Q3" | "FINAL", string> }> = {
+  en: { drawn: "🎲 <b>The numbers are in for {pool}.</b> Your squares now have their digits. Good luck!", winner: "🏈 <b>{pool} · {period}</b>\n{score}\nWinner: <b>{name}</b>", reverse: "Reverse: <b>{name}</b>", nobody: "unclaimed square", button: "Open the board", periods: { Q1: "End of Q1", HALF: "Halftime", Q3: "End of Q3", FINAL: "Final" } },
+  es: { drawn: "🎲 <b>Ya hay números en {pool}.</b> Tus casillas ya tienen sus dígitos. ¡Suerte!", winner: "🏈 <b>{pool} · {period}</b>\n{score}\nGana: <b>{name}</b>", reverse: "Inverso: <b>{name}</b>", nobody: "casilla libre", button: "Abrir el tablero", periods: { Q1: "Fin del 1.er cuarto", HALF: "Medio tiempo", Q3: "Fin del 3.er cuarto", FINAL: "Final" } },
+  pt: { drawn: "🎲 <b>Os números de {pool} saíram.</b> Seus quadrados já têm os dígitos. Boa sorte!", winner: "🏈 <b>{pool} · {period}</b>\n{score}\nVencedor: <b>{name}</b>", reverse: "Inverso: <b>{name}</b>", nobody: "quadrado livre", button: "Abrir o tabuleiro", periods: { Q1: "Fim do 1º quarto", HALF: "Intervalo", Q3: "Fim do 3º quarto", FINAL: "Final" } },
+  fr: { drawn: "🎲 <b>Les numéros de {pool} sont tirés.</b> Vos cases ont maintenant leurs chiffres. Bonne chance !", winner: "🏈 <b>{pool} · {period}</b>\n{score}\nGagnant : <b>{name}</b>", reverse: "Inversé : <b>{name}</b>", nobody: "case libre", button: "Ouvrir la grille", periods: { Q1: "Fin du 1er quart", HALF: "Mi-temps", Q3: "Fin du 3e quart", FINAL: "Final" } },
+  de: { drawn: "🎲 <b>Die Zahlen für {pool} sind gezogen.</b> Deine Kästchen haben jetzt ihre Ziffern. Viel Glück!", winner: "🏈 <b>{pool} · {period}</b>\n{score}\nGewinner: <b>{name}</b>", reverse: "Umgekehrt: <b>{name}</b>", nobody: "freies Kästchen", button: "Board öffnen", periods: { Q1: "Ende Q1", HALF: "Halbzeit", Q3: "Ende Q3", FINAL: "Endstand" } },
+};
+
+export function squaresDrawnMessage(locale: AlertLocale, input: { pool: string; url: string }): FormattedAlert {
+  const copy = SQUARES_TEXT[locale];
+  return { text: fill(copy.drawn, { pool: escapeTelegramHtml(input.pool) }), url: input.url, button: copy.button };
+}
+
+/** Quarter winner of a squares pool. `score` is plain text like "Chiefs 10 – 49ers 3"; names are escaped here. */
+export function squaresWinnerMessage(locale: AlertLocale, input: { pool: string; period: "Q1" | "HALF" | "Q3" | "FINAL"; score: string; winner: string | null; reverse?: string | null; url: string }): FormattedAlert {
+  const copy = SQUARES_TEXT[locale];
+  const name = (value: string | null) => escapeTelegramHtml(value ?? copy.nobody);
+  let text = fill(copy.winner, { pool: escapeTelegramHtml(input.pool), period: copy.periods[input.period], score: escapeTelegramHtml(input.score), name: name(input.winner) });
+  if (input.reverse !== undefined) text += `\n${fill(copy.reverse, { name: name(input.reverse) })}`;
+  return { text, url: input.url, button: copy.button };
+}
+
 // ─── Bot API ───
 
 export interface TelegramResult<T = unknown> { ok: boolean; result?: T; error_code?: number; description?: string; parameters?: { retry_after?: number } }

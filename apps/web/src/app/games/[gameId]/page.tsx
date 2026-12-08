@@ -17,6 +17,7 @@ import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
 import { RegionPartnerOffers } from "@/components/trade-actions";
 import { PoolPromo } from "@/components/pool-promo";
+import { squaresWindow } from "@/lib/squares";
 import { Breadcrumbs } from "@/components/seo-shell";
 import { LiveCenter } from "@/components/live-center";
 import { getLiveCenterState } from "@/lib/live-state";
@@ -184,7 +185,7 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
               heading={`Play ${game.awayTeam.shortName} vs ${game.homeTeam.shortName} picks & odds`}
             />
           </div>
-          {game.status !== "FINAL" ? <PoolPromo /> : null}
+          {game.status === "SCHEDULED" && game.league.slug === "NFL" && squaresWindow(game.scheduledAt) ? <PoolPromo squaresGameId={game.id} /> : game.status !== "FINAL" ? <PoolPromo /> : null}
           {/* predictions tab */}
           <section>
             <SectionTitle sub="Community picks on this game">Predictions</SectionTitle>

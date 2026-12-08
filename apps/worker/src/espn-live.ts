@@ -28,6 +28,8 @@ export interface EspnScoreboardEvent {
   awayScore: number | null;
   period: number | null;
   clock: string | null;
+  /** Points per period (overtime included), when ESPN lists them. */
+  lines: { home: number[]; away: number[] } | null;
   broadcast: string | null;
   situation: {
     down: number | null;
@@ -56,6 +58,13 @@ export function parseScoreboard(payload: unknown): EspnScoreboardEvent[] {
     const names = arr(competition.broadcasts).flatMap((b) => arr(obj(b).names)).map(str).filter(Boolean) as string[];
     const situation = obj(competition.situation);
     const lastPlay = obj(situation.lastPlay);
+    const lineScores = (side: Record<string, unknown>) => arr(side.linescores).map(obj)
+      .map((row, index) => ({ period: num(row.period) ?? index + 1, points: num(row.value) }))
+      .sort((a, b) => a.period - b.period)
+      .map((row) => row.points);
+    const homeLines = lineScores(home);
+    const awayLines = lineScores(away);
+    const linesValid = homeLines.length > 0 && homeLines.length === awayLines.length && [...homeLines, ...awayLines].every((points) => points !== null && Number.isInteger(points) && points >= 0);
     events.push({
       eventId,
       startsAt,
@@ -67,6 +76,7 @@ export function parseScoreboard(payload: unknown): EspnScoreboardEvent[] {
       awayScore: num(away.score),
       period: num(obj(competition.status).period),
       clock: str(obj(competition.status).displayClock),
+      lines: linesValid ? { home: homeLines as number[], away: awayLines as number[] } : null,
       broadcast: names.length ? [...new Set(names)].join(", ") : str(competition.broadcast),
       situation: Object.keys(situation).length ? {
         down: num(situation.down),
@@ -177,9 +187,13 @@ export async function syncEspnScoreboard(now = new Date()): Promise<{ processed:
     if (!homeTeamId || !awayTeamId) continue;
     const game = await prisma.game.findFirst({
       where: { homeTeamId, awayTeamId, scheduledAt: { gte: new Date(event.startsAt.getTime() - 36 * 3_600_000), lte: new Date(event.startsAt.getTime() + 36 * 3_600_000) } },
-      select: { id: true, espnEventId: true, broadcast: true, status: true, homeScore: true, awayScore: true, quarter: true, clock: true },
+      select: { id: true, espnEventId: true, broadcast: true, status: true, homeScore: true, awayScore: true, quarter: true, clock: true, lineScores: true },
     });
     if (!game) continue;
+    // Quarter-by-quarter points (squares pools score from them), also after another feed already marked the game final.
+    if ((event.state === "in" || event.state === "post") && event.lines && JSON.stringify(game.lineScores) !== JSON.stringify(event.lines)) {
+      await prisma.game.update({ where: { id: game.id }, data: { lineScores: event.lines } });
+    }
     // ESPN is usually first to flip games live/final; use it when our score feed lags behind.
     if ((event.state === "in" || event.state === "post") && event.homeScore !== null && event.awayScore !== null && game.status !== "FINAL") {
       const status = event.state === "in" ? "LIVE" : "FINAL";

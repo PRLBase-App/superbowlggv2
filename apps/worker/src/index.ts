@@ -15,6 +15,7 @@ import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./es
 import { syncHistoricalGames } from "./historical-games";
 import { syncPlayoffField } from "./playoff-field";
 import { sendPoolReminders } from "./pool-reminders";
+import { autoDrawSquares, resolveSuperBowlBoards } from "./squares";
 import { detectGameAlerts, detectSeasonAlerts, dispatchAlerts, startAlertFeed } from "./alerts";
 import {
   processReferrals,
@@ -225,12 +226,18 @@ async function runDue(): Promise<JobResult[]> {
       const field = await syncPlayoffField();
       lastPlayoffField = Date.now();
       if (field.error) console.warn("[pools] playoff field", field.error);
+      const resolved = await resolveSuperBowlBoards();
+      if (resolved) console.info("[pools] super bowl squares boards linked", resolved);
     } catch (error) { console.error("[pools] playoff field failed", error instanceof Error ? error.message : error); }
   }
   try {
     const reminded = await sendPoolReminders();
     if (reminded.sent) console.info("[pools] reminders", reminded);
   } catch (error) { console.error("[pools] reminders failed", error instanceof Error ? error.message : error); }
+  try {
+    const drawn = await autoDrawSquares();
+    if (drawn) console.info("[pools] squares numbers drawn", drawn);
+  } catch (error) { console.error("[pools] squares draw failed", error instanceof Error ? error.message : error); }
   if (Date.now() - lastEditorialWrite >= 30 * MINUTE) {
     try {
       const written = await runEditorialWriter(Number(process.env.EDITORIAL_WRITE_LIMIT ?? 10));
@@ -338,6 +345,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   history: async () => syncHistoricalGames(),
   "playoff-field": async () => syncPlayoffField(),
   "pool-reminders": async () => ({ processed: (await sendPoolReminders()).sent }),
+  squares: async () => ({ processed: (await resolveSuperBowlBoards()) + (await autoDrawSquares()) }),
   alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),
 };
 
