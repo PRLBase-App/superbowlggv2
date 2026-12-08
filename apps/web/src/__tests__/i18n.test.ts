@@ -22,6 +22,10 @@ describe("i18n routing", () => {
     expect(isLocalizedPath("/nfl/teams/dallas-cowboys/schedule")).toBe(true);
     expect(isLocalizedPath("/nfl/week/7")).toBe(true);
     expect(isLocalizedPath("/nfl/week/7/predictions")).toBe(false);
+    expect(isLocalizedPath("/super-bowl")).toBe(true);
+    expect(isLocalizedPath("/super-bowl/squares")).toBe(true);
+    expect(isLocalizedPath("/super-bowl/odds")).toBe(true);
+    expect(isLocalizedPath("/super-bowl/prop-bets")).toBe(false);
     expect(isLocalizedPath("/nfl/players/patrick-mahomes")).toBe(false);
     expect(isLocalizedPath("/blog/some-post")).toBe(false);
     expect(isLocalizedPath("/nfl/schedule?type=pre&week=2")).toBe(true);

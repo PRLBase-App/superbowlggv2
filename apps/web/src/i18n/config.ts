@@ -25,6 +25,8 @@ const LOCALIZED_ROUTES: RegExp[] = [
   /^\/nfl\/teams\/[a-z0-9-]+\/schedule$/,
   /^\/nfl\/teams\/[a-z0-9-]+\/roster$/,
   /^\/nfl\/week\/\d{1,2}$/,
+  /^\/super-bowl$/,
+  /^\/super-bowl\/(winners|history|odds|schedule|squares)$/,
   /^\/nfl\/standings$/,
   /^\/nfl\/scores$/,
   /^\/nfl\/schedule$/,

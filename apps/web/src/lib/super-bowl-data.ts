@@ -87,3 +87,10 @@ export function superBowlChampionships(): { team: string; count: number }[] {
   }
   return [...counts.entries()].map(([team, count]) => ({ team, count })).sort((a, b) => b.count - a.count);
 }
+
+/** Roman numeral for a Super Bowl number (1–89), e.g. 60 → "LX". */
+export function superBowlRoman(value: number): string {
+  let out = "";
+  for (const [n, r] of [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]] as const) while (value >= n) { out += r; value -= n; }
+  return out;
+}

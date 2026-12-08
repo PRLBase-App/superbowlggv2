@@ -1,48 +1,49 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
-import { SUPER_BOWLS } from "@/lib/super-bowl-data";
+import { SUPER_BOWLS, superBowlRoman } from "@/lib/super-bowl-data";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { faqJsonLd } from "@/lib/answers";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = buildPageMetadata({
-  title: ["Super Bowl History: Every Game, Score", " & MVP Since 1967"],
-  description: "Complete Super Bowl history from Super Bowl I (1967) to Super Bowl LX (2026) and LXI (2027): every winner, final score, losing team, MVP & host stadium.",
-  canonical: "/super-bowl/history",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
+  return buildPageMetadata({
+    title: [t("sbHist.metaTitle"), t("sbHist.metaTitleSuffix")],
+    description: t("sbHist.metaDescription"),
+    canonical: "/super-bowl/history",
+    locale,
+  });
+}
 
-const HISTORY_FAQ = [
-  {
-    question: "When was the first Super Bowl played?",
-    answer: "Super Bowl I was played on January 15, 1967 at the Los Angeles Memorial Coliseum, where the Green Bay Packers defeated the Kansas City Chiefs 35–10.",
-  },
-  {
-    question: "Who won the most recent Super Bowl?",
-    answer: "Super Bowl LX (2026) is the most recently completed championship, with Super Bowl LXI scheduled for February 14, 2027 at SoFi Stadium in Inglewood, CA.",
-  },
-];
 
 export const revalidate = 3600;
 
 export default async function SuperBowlHistoryPage() {
+  const { t } = await getI18n();
+  const last = [...SUPER_BOWLS].reverse().find((sb) => sb.winner !== "TBD");
+  const HISTORY_FAQ = [
+    { question: t("sbHist.faq1Q"), answer: t("sbHist.faq1A") },
+    ...(last ? [{ question: t("sbHist.faq2Q"), answer: t("sbHist.faq2A", { winner: last.winner, loser: last.loser, score: last.score, year: last.year, last: `Super Bowl ${superBowlRoman(last.number)}`, next: `Super Bowl ${superBowlRoman(last.number + 1)}` }) }] : []),
+  ];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(HISTORY_FAQ)).replace(/</g, "\\u003c") }} />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Super Bowl", href: "/super-bowl" }, { label: "History" }]} />
-      <SeoHubShell title="Super Bowl History" description="Every Super Bowl from I (1967) to the present: winners, scores, MVPs and venues.">
-        <p className="mb-4 text-sm text-brand-muted">Browse the <Link href="/super-bowl/winners" className="font-semibold text-brand-primary hover:underline">complete winners list</Link>, explore <Link href="/super-bowl/records" className="font-semibold text-brand-primary hover:underline">championship records</Link>, or check the <Link href="/super-bowl/schedule" className="font-semibold text-brand-primary hover:underline">next Super Bowl schedule</Link>.</p>
+      <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("sb.superBowl"), href: "/super-bowl" }, { label: t("sb.link.history") }]} />
+      <SeoHubShell title={t("sbHist.title")} description={t("sbHist.description")}>
+        <p className="mb-4 text-sm text-brand-muted"><Link href="/super-bowl/winners" className="font-semibold text-brand-primary hover:underline">{t("sbHist.winnersList")}</Link> · <Link href="/super-bowl/records" className="font-semibold text-brand-primary hover:underline">{t("sbHist.recordsLink")}</Link> · <Link href="/super-bowl/schedule" className="font-semibold text-brand-primary hover:underline">{t("sbHist.scheduleLink")}</Link></p>
         <div className="overflow-x-auto rounded-xl border border-brand-border">
           <table className="w-full min-w-[620px] text-sm">
             <thead className="bg-brand-surface">
               <tr>
                 <th className="table-head px-4 py-2.5">SB</th>
-                <th className="table-head px-4 py-2.5">Year</th>
-                <th className="table-head px-4 py-2.5">Winner</th>
-                <th className="table-head px-4 py-2.5">Score</th>
-                <th className="table-head px-4 py-2.5">Loser</th>
+                <th className="table-head px-4 py-2.5">{t("sbHist.year")}</th>
+                <th className="table-head px-4 py-2.5">{t("sbHist.winner")}</th>
+                <th className="table-head px-4 py-2.5">{t("sbHist.score")}</th>
+                <th className="table-head px-4 py-2.5">{t("sbHist.loser")}</th>
                 <th className="table-head hidden px-4 py-2.5 lg:table-cell">MVP</th>
-                <th className="table-head hidden px-4 py-2.5 xl:table-cell">Venue</th>
+                <th className="table-head hidden px-4 py-2.5 xl:table-cell">{t("sbHist.venue")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border">

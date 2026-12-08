@@ -8,24 +8,27 @@ import {
   encodeSquaresState,
   shuffleDigits,
 } from "@/lib/super-bowl-tools";
+import { useI18n } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/messages/en";
 
 const STORAGE_KEY = "sbgg.superbowl-lxi-squares.v1";
 
 export function SuperBowlSquaresBoard() {
+  const { t, tag } = useI18n();
   const headingId = useId();
   const topTeamId = useId();
   const leftTeamId = useId();
   const playerId = useId();
   const priceId = useId();
 
-  const [topTeam, setTopTeam] = useState("AFC Champion");
-  const [leftTeam, setLeftTeam] = useState("NFC Champion");
+  const [topTeam, setTopTeam] = useState(() => t("ui.sqTool.afc"));
+  const [leftTeam, setLeftTeam] = useState(() => t("ui.sqTool.nfc"));
   const [activePlayer, setActivePlayer] = useState("");
   const [pricePerSquare, setPricePerSquare] = useState("10");
   const [topDigits, setTopDigits] = useState<Array<number | null>>(() => Array(10).fill(null));
   const [leftDigits, setLeftDigits] = useState<Array<number | null>>(() => Array(10).fill(null));
   const [cells, setCells] = useState<string[]>(() => Array(100).fill(""));
-  const [statusMessage, setStatusMessage] = useState<string>("");
+  const [statusMessage, setStatusMessage] = useState<MessageKey | "">("");
   const [copied, setCopied] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
@@ -44,7 +47,7 @@ export function SuperBowlSquaresBoard() {
           setLeftDigits(fromHash.leftDigits);
           setCells(fromHash.cells);
           setPricePerSquare(String(fromHash.price));
-          setStatusMessage("Loaded shared Squares board from link.");
+          setStatusMessage("ui.sqTool.loaded");
           setHydrated(true);
           return;
         }
@@ -113,20 +116,20 @@ export function SuperBowlSquaresBoard() {
   function handleRandomizeDigits() {
     setTopDigits(shuffleDigits());
     setLeftDigits(shuffleDigits());
-    setStatusMessage("Randomized 0–9 numbers for both teams.");
+    setStatusMessage("ui.sqTool.randomized");
   }
 
   function handleClearDigits() {
     setTopDigits(Array(10).fill(null));
     setLeftDigits(Array(10).fill(null));
-    setStatusMessage("Cleared row and column numbers.");
+    setStatusMessage("ui.sqTool.cleared");
   }
 
   function handleResetBoard() {
     setCells(Array(100).fill(""));
     setTopDigits(Array(10).fill(null));
     setLeftDigits(Array(10).fill(null));
-    setStatusMessage("Reset all 100 squares and numbers.");
+    setStatusMessage("ui.sqTool.reset");
   }
 
   async function handleCopyShareLink() {
@@ -143,10 +146,10 @@ export function SuperBowlSquaresBoard() {
       window.history.replaceState(null, "", `#board=${encoded}`);
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setStatusMessage("Copied shareable board link to clipboard.");
+      setStatusMessage("ui.sqTool.copied");
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      setStatusMessage("Could not copy automatically — copy the URL from your browser address bar.");
+      setStatusMessage("ui.sqTool.copyFail");
     }
   }
 
@@ -158,7 +161,7 @@ export function SuperBowlSquaresBoard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={topTeamId} className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
-              Top team (Columns)
+              {t("ui.sqTool.topLabel")}
             </label>
             <input
               id={topTeamId}
@@ -172,7 +175,7 @@ export function SuperBowlSquaresBoard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={leftTeamId} className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
-              Side team (Rows)
+              {t("ui.sqTool.sideLabel")}
             </label>
             <input
               id={leftTeamId}
@@ -186,14 +189,14 @@ export function SuperBowlSquaresBoard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={playerId} className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
-              Name to assign on click
+              {t("ui.sqTool.nameLabel")}
             </label>
             <input
               id={playerId}
               name="activePlayer"
               type="text"
               maxLength={20}
-              placeholder="e.g. Alex (leave blank to erase)"
+              placeholder={t("ui.sqTool.namePlaceholder")}
               value={activePlayer}
               onChange={(e) => setActivePlayer(e.target.value)}
               className="min-h-12 rounded-xl border border-brand-border bg-brand-surface2 px-3 text-base text-brand-text"
@@ -201,7 +204,7 @@ export function SuperBowlSquaresBoard() {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={priceId} className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
-              Points / entry per square
+              {t("ui.sqTool.priceLabel")}
             </label>
             <input
               id={priceId}
@@ -218,50 +221,50 @@ export function SuperBowlSquaresBoard() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={handleRandomizeDigits} className="btn-primary min-h-12 inline-flex items-center gap-2 text-sm">
             <Shuffle className="h-4 w-4" aria-hidden="true" />
-            {digitsDrawn ? "Re-shuffle 0–9 numbers" : "Draw random 0–9 numbers"}
+            {digitsDrawn ? t("ui.sqTool.reshuffle") : t("ui.sqTool.draw")}
           </button>
           {digitsDrawn ? (
             <button type="button" onClick={handleClearDigits} className="btn-secondary min-h-12 text-sm">
-              Hide numbers
+              {t("ui.sqTool.hide")}
             </button>
           ) : null}
           <button type="button" onClick={() => void handleCopyShareLink()} className="btn-secondary min-h-12 inline-flex items-center gap-2 text-sm">
             {copied ? <Check className="h-4 w-4 text-brand-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-            {copied ? "Link copied" : "Copy shareable link"}
+            {copied ? t("ui.sqTool.linkCopied") : t("ui.sqTool.copyLink")}
           </button>
           <button type="button" onClick={() => window.print()} className="btn-secondary min-h-12 inline-flex items-center gap-2 text-sm">
             <Printer className="h-4 w-4" aria-hidden="true" />
-            Print / Save PDF
+            {t("ui.sqTool.print")}
           </button>
           <button type="button" onClick={handleResetBoard} className="btn-secondary min-h-12 inline-flex items-center gap-2 text-sm text-brand-danger">
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            Clear board
+            {t("ui.sqTool.clear")}
           </button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-brand-muted">
           <p>
-            <strong className="text-brand-text">{claimedCount}/100</strong> squares claimed · Type a guest&apos;s name above and tap squares to assign, or leave blank to print an empty sheet.
+            <strong className="text-brand-text">{t("ui.sqTool.claimed", { count: claimedCount })}</strong> · {t("ui.sqTool.claimedHint")}
           </p>
           <p role="status" aria-live="polite" className="font-medium text-brand-primary">
-            {statusMessage}
+            {statusMessage ? t(statusMessage) : null}
           </p>
         </div>
       </div>
 
       {/* Payout summary */}
       {numericPrice > 0 ? (
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Quarter payout breakdown">
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label={t("ui.sqTool.payouts")}>
           {[
-            { label: "Full 100-square pool", value: payouts.totalPot, sub: `${payouts.collected} from ${claimedCount} claimed` },
-            { label: "Q1 (20%)", value: payouts.q1, sub: "End of 1st quarter" },
-            { label: "Halftime (20%)", value: payouts.half, sub: "End of 2nd quarter" },
-            { label: "Q3 (20%)", value: payouts.q3, sub: "End of 3rd quarter" },
-            { label: "Final Score (40%)", value: payouts.final, sub: "Includes overtime" },
+            { label: t("ui.sqTool.pot"), value: payouts.totalPot, sub: t("ui.sqTool.potSub", { collected: payouts.collected.toLocaleString(tag), count: claimedCount }) },
+            { label: t("ui.sqTool.q1"), value: payouts.q1, sub: t("ui.sqTool.q1Sub") },
+            { label: t("ui.sqTool.half"), value: payouts.half, sub: t("ui.sqTool.halfSub") },
+            { label: t("ui.sqTool.q3"), value: payouts.q3, sub: t("ui.sqTool.q3Sub") },
+            { label: t("ui.sqTool.final"), value: payouts.final, sub: t("ui.sqTool.finalSub") },
           ].map((item) => (
             <div key={item.label} className="card !p-3.5">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">{item.label}</p>
-              <p className="scoreboard-num mt-1 text-2xl text-brand-text">{item.value.toLocaleString("en-US")}</p>
+              <p className="scoreboard-num mt-1 text-2xl text-brand-text">{item.value.toLocaleString(tag)}</p>
               <p className="text-xs text-brand-muted">{item.sub}</p>
             </div>
           ))}
@@ -272,9 +275,9 @@ export function SuperBowlSquaresBoard() {
       <div className="print-sheet card !p-4 sm:!p-5">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id={headingId} className="font-display text-xl font-bold text-brand-text">
-            Super Bowl LXI Squares · {topTeam || "AFC Champion"} vs {leftTeam || "NFC Champion"}
+            {t("ui.sqTool.gridTitle", { top: topTeam || t("ui.sqTool.afc"), left: leftTeam || t("ui.sqTool.nfc") })}
           </h2>
-          <p className="text-xs text-brand-muted">superbowl.gg/super-bowl/squares · Feb 14, 2027</p>
+          <p className="text-xs text-brand-muted">superbowl.gg/super-bowl/squares · {new Date("2027-02-14T12:00:00Z").toLocaleDateString(tag, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</p>
         </div>
 
         <div
@@ -285,7 +288,7 @@ export function SuperBowlSquaresBoard() {
         >
           <table className="w-full min-w-[740px] border-separate border-spacing-0 text-center text-xs">
             <caption className="sr-only">
-              10 by 10 Super Bowl LXI Squares grid for {topTeam} across the top and {leftTeam} down the left.
+              {t("ui.sqTool.caption", { top: topTeam, left: leftTeam })}
             </caption>
             <thead>
               <tr>
@@ -295,15 +298,15 @@ export function SuperBowlSquaresBoard() {
                   rowSpan={2}
                   className="sticky left-0 top-0 z-20 border-b border-r border-brand-border bg-brand-nav p-2 text-left text-[11px] font-bold uppercase tracking-wide text-white"
                 >
-                  <div>{topTeam || "Top"} →</div>
-                  <div className="mt-1 text-white/75">{leftTeam || "Left"} ↓</div>
+                  <div>{topTeam || t("ui.sqTool.top")} →</div>
+                  <div className="mt-1 text-white/75">{leftTeam || t("ui.sqTool.left")} ↓</div>
                 </th>
                 <th
                   scope="colgroup"
                   colSpan={10}
                   className="border-b border-brand-border bg-brand-primary/15 px-2 py-2 font-display text-sm font-bold uppercase tracking-wider text-brand-text"
                 >
-                  {topTeam || "AFC Champion"} (Last digit of score)
+                  {t("ui.sqTool.lastDigitScore", { team: topTeam || t("ui.sqTool.afc") })}
                 </th>
               </tr>
               <tr>
@@ -328,7 +331,7 @@ export function SuperBowlSquaresBoard() {
                       className="w-8 border-r border-brand-border bg-brand-secondary/15 px-1 py-2 font-display text-xs font-bold uppercase tracking-wider text-brand-text"
                     >
                       <span className="inline-block [writing-mode:vertical-rl] rotate-180">
-                        {leftTeam || "NFC Champion"} (Last digit)
+                        {t("ui.sqTool.lastDigit", { team: leftTeam || t("ui.sqTool.nfc") })}
                       </span>
                     </th>
                   ) : null}
@@ -349,7 +352,7 @@ export function SuperBowlSquaresBoard() {
                         <button
                           type="button"
                           onClick={() => handleCellClick(index)}
-                          aria-label={`Row ${row + 1} column ${col + 1}${occupant ? `, claimed by ${occupant}` : ", empty square"}`}
+                          aria-label={occupant ? t("ui.sqTool.cellClaimed", { row: row + 1, col: col + 1, name: occupant }) : t("ui.sqTool.cellEmpty", { row: row + 1, col: col + 1 })}
                           className={`flex h-full min-h-12 w-full items-center justify-center px-1 text-[11px] font-semibold transition hover:bg-brand-primary/10 ${
                             occupant ? "bg-brand-primary/10 text-brand-text" : "bg-brand-surface text-brand-muted"
                           }`}
