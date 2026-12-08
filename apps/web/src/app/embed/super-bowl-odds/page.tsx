@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { EmbedFrame } from "@/components/embed-shell";
+import { getEmbedLicense } from "@/lib/widget-license";
 import { parseEmbedLimit, parseEmbedTheme } from "@/lib/embed";
 
 export const metadata: Metadata = {
@@ -17,9 +18,10 @@ function futuresCutoff(): Date {
 export default async function EmbedSuperBowlOddsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; limit?: string }>;
+  searchParams: Promise<{ theme?: string; key?: string; limit?: string }>;
 }) {
   const sp = await searchParams;
+  const license = await getEmbedLicense(sp.key);
   const theme = parseEmbedTheme(sp.theme);
   const limit = parseEmbedLimit(sp.limit, 8, 4, 12);
 
@@ -39,6 +41,7 @@ export default async function EmbedSuperBowlOddsPage({
 
   return (
     <EmbedFrame
+      license={license}
       theme={theme}
       title="Super Bowl LXI (2027) Favorites"
       badge="SB LXI Odds"

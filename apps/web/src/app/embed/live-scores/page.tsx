@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EmbedFrame } from "@/components/embed-shell";
+import { getEmbedLicense } from "@/lib/widget-license";
 import { EmbedLiveScores } from "@/components/embed-live-scores";
 import { parseEmbedLimit, parseEmbedScoresMode, parseEmbedTheme } from "@/lib/embed";
 import { getTickerItems } from "@/lib/ticker";
@@ -14,9 +15,10 @@ export const dynamic = "force-dynamic";
 export default async function EmbedLiveScoresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; limit?: string; mode?: string }>;
+  searchParams: Promise<{ theme?: string; key?: string; limit?: string; mode?: string }>;
 }) {
   const sp = await searchParams;
+  const license = await getEmbedLicense(sp.key);
   const theme = parseEmbedTheme(sp.theme);
   const limit = parseEmbedLimit(sp.limit, 6, 1, 12);
   const mode = parseEmbedScoresMode(sp.mode);
@@ -25,6 +27,7 @@ export default async function EmbedLiveScoresPage({
 
   return (
     <EmbedFrame
+      license={license}
       theme={theme}
       title="NFL Live Scoreboard & Odds"
       badge={hasLive ? undefined : "Live Slate"}

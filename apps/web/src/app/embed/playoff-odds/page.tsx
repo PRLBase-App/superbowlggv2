@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { EmbedFrame } from "@/components/embed-shell";
+import { getEmbedLicense } from "@/lib/widget-license";
 import { getStandings } from "@/lib/data";
 import { parseEmbedConference, parseEmbedLimit, parseEmbedTheme } from "@/lib/embed";
 import { currentNflSeasonYear } from "@/lib/season";
@@ -20,9 +21,10 @@ function futuresCutoff(): Date {
 export default async function EmbedPlayoffOddsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; conf?: string; limit?: string }>;
+  searchParams: Promise<{ theme?: string; key?: string; conf?: string; limit?: string }>;
 }) {
   const sp = await searchParams;
+  const license = await getEmbedLicense(sp.key);
   const theme = parseEmbedTheme(sp.theme);
   const conf = parseEmbedConference(sp.conf);
   const limit = parseEmbedLimit(sp.limit, 8, 4, 16);
@@ -79,6 +81,7 @@ export default async function EmbedPlayoffOddsPage({
 
   return (
     <EmbedFrame
+      license={license}
       theme={theme}
       title={`${year} NFL ${conf === "ALL" ? "Playoff Odds" : `${conf} Playoff Odds`}`}
       badge="Playoff Odds"

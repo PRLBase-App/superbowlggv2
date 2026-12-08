@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { prisma } from "@sbgg/db";
 import { EmbedFrame } from "@/components/embed-shell";
+import { getEmbedLicense } from "@/lib/widget-license";
 import { getSeason, getStandings } from "@/lib/data";
 import { parseEmbedConference, parseEmbedLimit, parseEmbedTheme } from "@/lib/embed";
 import { pct, sortStandings } from "@/lib/standings";
@@ -20,9 +21,10 @@ function futuresCutoff(): Date {
 export default async function EmbedStandingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; conf?: string; limit?: string }>;
+  searchParams: Promise<{ theme?: string; key?: string; conf?: string; limit?: string }>;
 }) {
   const sp = await searchParams;
+  const license = await getEmbedLicense(sp.key);
   const theme = parseEmbedTheme(sp.theme);
   const conf = parseEmbedConference(sp.conf);
   const limit = parseEmbedLimit(sp.limit, 8, 4, 16);
@@ -51,6 +53,7 @@ export default async function EmbedStandingsPage({
 
   return (
     <EmbedFrame
+      license={license}
       theme={theme}
       title={`${season?.year ?? ""} NFL ${conf === "ALL" ? "Standings" : `${conf} Standings`}`.trim()}
       badge="Standings"

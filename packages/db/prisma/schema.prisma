@@ -263,6 +263,7 @@ model User {
   stripeCustomerId String?        @unique
   memberships     Membership[]
   alertProfile    AlertProfile?
+  widgetLicense   WidgetLicense?
   ownedPools      Pool[]          @relation("PoolOwner")
   poolMemberships PoolMember[]
   poolMessages    PoolMessage[]
@@ -1917,6 +1918,21 @@ enum AlertType {
 }
 
 /// Telegram alerts for one account: the linked chat (via t.me/<bot>?start=<token>), alert types and pause state.
+/// SBGG+ widget license: embeds without superbowl.gg branding, in the member's color, on up to 3 domains.
+model WidgetLicense {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  /// Public id carried by licensed embed URLs (?key=…). Not a secret: branding only drops on the licensed domains.
+  key       String   @unique
+  /// Registrable hostnames without "www." (subdomains are covered).
+  domains   String[]
+  /// "#rrggbb" accent for licensed widgets; null keeps the default.
+  accent    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model AlertProfile {
   userId             String      @id
   /// Telegram private chat id (int64 as text); null until the account is linked.

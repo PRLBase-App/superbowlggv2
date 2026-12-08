@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@sbgg/db";
 import { EmbedFrame } from "@/components/embed-shell";
+import { getEmbedLicense } from "@/lib/widget-license";
 import { EmbedLiveGame } from "@/components/embed-live-game";
 import { getGameWithOdds } from "@/lib/data";
 import { parseEmbedTheme } from "@/lib/embed";
@@ -19,9 +20,10 @@ export default async function EmbedGamePage({
   searchParams,
 }: {
   params: Promise<{ gameId: string }>;
-  searchParams: Promise<{ theme?: string }>;
+  searchParams: Promise<{ theme?: string; key?: string }>;
 }) {
   const [{ gameId }, sp] = await Promise.all([params, searchParams]);
+  const license = await getEmbedLicense(sp.key);
   const theme = parseEmbedTheme(sp.theme);
 
   let resolvedId = gameId;
@@ -49,6 +51,7 @@ export default async function EmbedGamePage({
 
   return (
     <EmbedFrame
+      license={license}
       theme={theme}
       title={`${game.awayTeam.shortName} vs ${game.homeTeam.shortName}`}
       badge={game.status === "FINAL" ? "Final" : game.status === "SCHEDULED" ? "Matchup" : undefined}

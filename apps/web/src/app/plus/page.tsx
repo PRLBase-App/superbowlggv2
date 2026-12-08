@@ -17,7 +17,7 @@ const FEATURES: Array<{ key: string; when?: When }> = [
   { key: "predictor", when: "december" },
   { key: "bracket" },
   { key: "squares" },
-  { key: "widget", when: "january" },
+  { key: "widget" },
 ];
 
 const COMPARE: Array<{ key: string; free: MessageKey; plus: MessageKey }> = [

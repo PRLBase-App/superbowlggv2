@@ -32,6 +32,27 @@
   --font-display: "Oswald", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+ * Tailwind resolves the --color-brand-* tokens once at :root. Re-resolve them wherever a theme is set so a nested
+ * theme (embed widgets with ?theme=dark) and per-widget accents (SBGG+ widget license) take effect.
+ */
+[data-theme] {
+  --color-brand-bg: var(--sb-bg);
+  --color-brand-surface: var(--sb-surface);
+  --color-brand-surface2: var(--sb-surface-2);
+  --color-brand-border: var(--sb-border);
+  --color-brand-text: var(--sb-text);
+  --color-brand-muted: var(--sb-muted);
+  --color-brand-primary: var(--sb-primary);
+  --color-brand-secondary: var(--sb-secondary);
+  --color-brand-success: var(--sb-success);
+  --color-brand-danger: var(--sb-danger);
+  --color-brand-warning: var(--sb-warning);
+  --color-brand-gold: var(--sb-gold);
+  --color-brand-nav: var(--sb-nav);
+  --color-brand-on-primary: var(--sb-on-primary);
+}
+
 :root,
 [data-theme="LIGHT"] {
   color-scheme: light;
@@ -379,6 +400,9 @@ html[data-spoiler-free] .spoiler::after {
 html[data-spoiler-free] .spoiler > .spoiler-value { visibility: hidden; }
 html[data-spoiler-free] .spoiler-block > .spoiler-content { display: none; }
 html[data-spoiler-free] .spoiler-block > .spoiler-cover { display: flex; }
+
+/* SBGG+ widget license: the in-frame check (lib/embed.ts) sets this only on licensed domains. */
+html[data-embed-licensed] .embed-brand { display: none !important; }
 
 @media print {
   header,

@@ -59,10 +59,13 @@ export function WidgetConfigurator({
   games,
   initialWidget = "live-scores",
   initialGameId,
+  license = null,
 }: {
   games: WidgetGameOption[];
   initialWidget?: EmbedWidgetType;
   initialGameId?: string;
+  /** SBGG+ widget license with at least one domain: snippets can drop the branding. */
+  license?: { key: string; version: string } | null;
 }) {
   const [widget, setWidget] = useState<EmbedWidgetType>(initialWidget);
   const [theme, setTheme] = useState<EmbedTheme>("light");
@@ -72,6 +75,8 @@ export function WidgetConfigurator({
   const [gameId, setGameId] = useState<string>(initialGameId || games[0]?.id || "latest");
   const [height, setHeight] = useState<number>(DEFAULT_HEIGHT[initialWidget]);
   const [copied, setCopied] = useState(false);
+  const [unbranded, setUnbranded] = useState(true);
+  const licenseKey = license && unbranded ? license.key : undefined;
 
   function selectWidget(next: EmbedWidgetType) {
     setWidget(next);
@@ -88,11 +93,14 @@ export function WidgetConfigurator({
         mode,
         gameId: widget === "game" ? gameId : undefined,
         height,
+        licenseKey,
       }),
-    [widget, theme, limit, conf, mode, gameId, height],
+    [widget, theme, limit, conf, mode, gameId, height, licenseKey],
   );
 
-  // Relative preview URL works seamlessly in localhost, staging and production.
+  // Relative preview URL works seamlessly in localhost, staging and production. With a license, `v` changes with
+  // the license so the preview skips the edge cache right after a change (the embed code itself stays the same).
+  const licenseVersion = license?.version;
   const previewSrc = useMemo(
     () =>
       buildEmbedUrl({
@@ -103,8 +111,9 @@ export function WidgetConfigurator({
         mode,
         gameId: widget === "game" ? gameId : undefined,
         baseUrl: "",
-      }),
-    [widget, theme, limit, conf, mode, gameId],
+        licenseKey,
+      }) + (licenseKey && licenseVersion ? `&v=${encodeURIComponent(licenseVersion)}` : ""),
+    [widget, theme, limit, conf, mode, gameId, licenseKey, licenseVersion],
   );
 
   async function copyCode() {
@@ -272,6 +281,16 @@ export function WidgetConfigurator({
               className="w-full accent-brand-primary"
             />
           </label>
+
+          {license ? (
+            <label className="flex items-start gap-2 rounded-xl border border-brand-border bg-brand-surface2 p-3 text-sm text-brand-text">
+              <input type="checkbox" className="mt-1" checked={unbranded} onChange={(e) => setUnbranded(e.target.checked)} />
+              <span>
+                <span className="font-semibold">No superbowl.gg branding</span>
+                <span className="block text-xs text-brand-muted">Your SBGG+ widget license: applies on your licensed domains.</span>
+              </span>
+            </label>
+          ) : null}
 
           <div className="space-y-2 border-t border-brand-border pt-4">
             <div className="flex items-center justify-between gap-2">

@@ -31,6 +31,69 @@ export interface BuildEmbedUrlOptions {
   gameId?: string;
   mode?: EmbedScoresMode;
   baseUrl?: string;
+  /** SBGG+ widget license key: unbranded on the licensed domains. */
+  licenseKey?: string;
+}
+
+/* ---------- SBGG+ widget license ---------- */
+
+export const MAX_LICENSE_DOMAINS = 3;
+/** Public license id in embed URLs (?key=…). */
+export const EMBED_LICENSE_KEY = /^[A-Za-z0-9_-]{16,32}$/;
+
+/** Two-label public suffixes ("co.uk", "com.br") a license may not claim as a whole. */
+const SHARED_SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "gov", "ltd", "me", "net", "nom", "or", "org", "plc", "sch"]);
+
+/**
+ * Turns what a member types ("https://www.Example.com/blog", "*.example.com", "bücher.de") into the hostname a
+ * license covers ("example.com", "xn--bcher-kva.de"), or null when it cannot be licensed.
+ */
+export function normalizeLicenseDomain(input: string): string | null {
+  const raw = input.trim().toLowerCase().replace(/^\*\./, "");
+  if (!raw || raw.length > 260) return null;
+  let host: string;
+  try {
+    host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(raw) ? raw : `https://${raw}`).hostname;
+  } catch {
+    return null;
+  }
+  host = host.replace(/\.$/, "").replace(/^www\./, "");
+  const labels = host.split(".");
+  if (labels.length < 2 || host.length > 253) return null;
+  if (!labels.every((label) => /^(?!-)[a-z0-9-]{1,63}(?<!-)$/.test(label))) return null;
+  if (/^\d+$/.test(labels.at(-1)!)) return null; // IP addresses
+  if (labels.length === 2 && SHARED_SECOND_LEVEL.has(labels[0]!)) return null;
+  if (host === "superbowl.gg" || host.endsWith(".superbowl.gg")) return null;
+  return host;
+}
+
+/** A licensed domain covers itself and every subdomain. */
+export function licensedHost(host: string, domains: readonly string[]): boolean {
+  const value = host.trim().toLowerCase().replace(/\.$/, "");
+  return Boolean(value) && domains.some((domain) => value === domain || value.endsWith(`.${domain}`));
+}
+
+export function parseEmbedAccent(value?: string | null): string | null {
+  return value && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
+}
+
+/** Readable text color on top of an accent (buttons and badges use it). */
+export function accentForeground(accent: string): string {
+  const [r, g, b] = [1, 3, 5].map((index) => {
+    const channel = Number.parseInt(accent.slice(index, index + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.36 ? "#131520" : "#ffffff";
+}
+
+/**
+ * Runs first inside a licensed widget: drops the superbowl.gg branding only when the page that frames it is on a
+ * licensed domain (or superbowl.gg itself, for previews). The HTML is the same for every site, so edge caches stay
+ * correct; a site that blocks scripts in the frame keeps the branding.
+ */
+export function embedLicenseScript(domains: readonly string[]): string {
+  const list = JSON.stringify(domains).replace(/</g, "\\u003c");
+  return `(function(){try{if(window.top===window.self)return;var d=${list},o=location.hostname,p="",a=location.ancestorOrigins;if(a&&a.length)p=new URL(a[0]).hostname;else if(document.referrer)p=new URL(document.referrer).hostname;p=p.toLowerCase();if(p&&(p===o||d.some(function(x){return p===x||p.slice(-x.length-1)==="."+x})))document.documentElement.setAttribute("data-embed-licensed","")}catch(e){}})();`;
 }
 
 export function buildEmbedUrl(opts: BuildEmbedUrlOptions): string {
@@ -64,6 +127,7 @@ export function buildEmbedUrl(opts: BuildEmbedUrlOptions): string {
       break;
   }
 
+  if (opts.licenseKey) params.set("key", opts.licenseKey);
   const query = params.toString();
   return `${base}${path}${query ? `?${query}` : ""}`;
 }
@@ -125,10 +189,11 @@ export function buildEmbedSnippet(opts: BuildEmbedUrlOptions & { width?: string;
   const meta = metaByWidget[opts.widget];
   const attributionHref = `${base}${meta.path}`;
   const attributionLabel = meta.label;
-  const html = [
-    `<iframe src="${escapeHtmlAttr(src)}" title="${escapeHtmlAttr(meta.title)}" width="${escapeHtmlAttr(width)}" height="${height}" style="border:0;border-radius:16px;overflow:hidden;width:100%;max-width:680px;" loading="lazy"></iframe>`,
-    `<p style="margin:6px 0 0;font:12px/1.4 system-ui,sans-serif;color:#64748b;">Powered by <a href="${escapeHtmlAttr(attributionHref)}" target="_blank" rel="noopener">${attributionLabel}</a></p>`,
-  ].join("\n");
+  const iframe = `<iframe src="${escapeHtmlAttr(src)}" title="${escapeHtmlAttr(meta.title)}" width="${escapeHtmlAttr(width)}" height="${height}" style="border:0;border-radius:16px;overflow:hidden;width:100%;max-width:680px;" loading="lazy"></iframe>`;
+  // Licensed widgets (SBGG+) come without the attribution line.
+  const html = opts.licenseKey
+    ? iframe
+    : [iframe, `<p style="margin:6px 0 0;font:12px/1.4 system-ui,sans-serif;color:#64748b;">Powered by <a href="${escapeHtmlAttr(attributionHref)}" target="_blank" rel="noopener">${attributionLabel}</a></p>`].join("\n");
 
   return { src, attributionHref, attributionLabel, html };
 }

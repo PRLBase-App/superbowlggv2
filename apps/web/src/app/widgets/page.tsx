@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { prisma } from "@sbgg/db";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { WidgetConfigurator, type WidgetGameOption } from "@/components/widget-configurator";
+import { WidgetLicensePanel } from "@/components/widget-license-panel";
+import Link from "@/components/link";
+import { getSession } from "@/lib/session";
+import { getPlusStatus } from "@/lib/plus/membership";
+import { plusSalesOpen } from "@/lib/plus/availability";
+import { getOwnWidgetLicense } from "@/lib/widget-license";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { faqJsonLd } from "@/lib/answers";
 import type { EmbedWidgetType } from "@/lib/embed";
@@ -26,6 +32,10 @@ const FAQ = [
     answer: "Yes. The Live NFL Scores widget polls every 15 seconds and the Single Live Game tracker polls every 20 seconds for updated scores, quarter, game clock, latest play updates and live prediction-market probabilities.",
   },
   {
+    question: "Can I remove the Superbowl.gg branding or use my own colors?",
+    answer: "Yes, with the SBGG+ widget license. Add up to 3 domains (subdomains included) and an optional accent color, then copy the licensed code: on those sites the widgets show no Superbowl.gg logo, footer link or \"Powered by\" line. The free widgets stay free with branding.",
+  },
+  {
     question: "Do the widgets support dark mode and mobile screens?",
     answer: "Yes. Switch between Light and Dark themes using the configurator or ?theme=dark in the iframe URL. Every widget uses responsive layouts that fit sidebars, blog posts and mobile viewports.",
   },
@@ -44,6 +54,10 @@ export default async function WidgetsPage({
     sp.widget && VALID_WIDGETS.has(sp.widget as EmbedWidgetType)
       ? (sp.widget as EmbedWidgetType)
       : "live-scores";
+
+  const session = await getSession();
+  const plus = session ? (await getPlusStatus(session.user.id)).active : false;
+  const license = session && plus ? await getOwnWidgetLicense(session.user.id) : null;
 
   const games = await prisma.game.findMany({
     where: { season: { year }, seasonType: { not: "PRE" } },
@@ -93,7 +107,17 @@ export default async function WidgetsPage({
           games={sortedGames}
           initialWidget={initialWidget}
           initialGameId={sp.gameId}
+          license={license?.domains.length ? { key: license.key, version: `${license.accent ?? ""}${license.domains.join(",")}`.replace(/[^a-z0-9]/gi, "").slice(0, 40) || "1" } : null}
         />
+
+        {plus ? (
+          <WidgetLicensePanel initial={license ? { domains: license.domains, accent: license.accent } : null} />
+        ) : plusSalesOpen() ? (
+          <p className="card text-sm text-brand-muted">
+            <span className="font-semibold text-brand-text">Running a team site or newsletter?</span> The SBGG+ widget license removes the superbowl.gg branding and puts the widgets in your colors on up to 3 domains.{" "}
+            <Link href="/plus" className="font-semibold text-brand-primary underline">See SBGG+</Link>
+          </p>
+        ) : null}
 
         <section className="space-y-2">
           <h2 className="font-display text-xl font-semibold text-brand-text">Embeddable NFL Widget FAQ</h2>
