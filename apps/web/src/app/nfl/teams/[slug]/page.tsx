@@ -17,6 +17,7 @@ import { faqJsonLd, recordText, teamSnapshot } from "@/lib/answers";
 import { gamesBehind, sortStandings } from "@/lib/standings";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { PlusPromo } from "@/components/plus-promo";
 import { getPlayoffOddsBoard, oddsPercent } from "@/lib/playoff-odds";
 import { getI18n } from "@/i18n/server";
 
@@ -249,6 +250,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             <div className="space-y-2">{snapshot.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}</div>
           </section>
         ) : null}
+        <PlusPromo variant="team" team={team.shortName} className="mt-8" />
         <RelatedNflHubs context="team" excludeHref={`/nfl/teams/${team.slug}`} />
       </SeoHubShell>
     </>

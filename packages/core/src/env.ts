@@ -47,6 +47,18 @@ const serverEnvSchema = z.object({
   GEOIP_API_KEY: optionalString,
   AI_PROVIDER: z.enum(["none", "openai", "anthropic"]).default("none"),
   AI_API_KEY: optionalString,
+  // SBGG+ billing. Keys stay server-side; price/plan ids come from scripts/setup-plus-billing.ts.
+  STRIPE_SECRET_KEY: optionalString,
+  STRIPE_WEBHOOK_SECRET: optionalString,
+  STRIPE_PRICE_PLUS_ANNUAL: optionalString,
+  STRIPE_PRICE_PLUS_LIFETIME: optionalString,
+  STRIPE_PORTAL_CONFIGURATION_ID: optionalString,
+  STRIPE_TAX_ENABLED: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("false")),
+  PAYPAL_ENV: z.preprocess(emptyToUndefined, z.enum(["live", "sandbox"]).default("live")),
+  PAYPAL_CLIENT_ID: optionalString,
+  PAYPAL_CLIENT_SECRET: optionalString,
+  PAYPAL_WEBHOOK_ID: optionalString,
+  PAYPAL_PLAN_PLUS_ANNUAL: optionalString,
 }).superRefine((configuration, context) => {
   if (Boolean(configuration.AUTH_GOOGLE_ID) !== Boolean(configuration.AUTH_GOOGLE_SECRET)) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["AUTH_GOOGLE_ID"], message: "Google OAuth requires both AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET" });

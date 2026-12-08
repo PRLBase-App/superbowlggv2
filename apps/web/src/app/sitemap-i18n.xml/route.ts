@@ -15,6 +15,7 @@ const HUBS: Page[] = [
   { path: "/nfl/playoffs/eliminated", changefreq: "daily", priority: 0.7 },
   { path: "/nfl/playoff-predictor", changefreq: "daily", priority: 0.7 },
   { path: "/nfl/draft-order", changefreq: "daily", priority: 0.6 },
+  { path: "/plus", changefreq: "weekly", priority: 0.6 },
 ];
 
 /** Translated pages (es, pt, fr, de) with hreflang alternates. English URLs stay in their own sitemaps. */

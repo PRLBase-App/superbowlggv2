@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { PlusPromo } from "@/components/plus-promo";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { EmptyState } from "@/components/ui";
 import { StandingsTable } from "@/components/standings-table";
@@ -114,6 +115,7 @@ export default async function NflStandingsPage() {
             {summary.faq.map((item) => <details key={item.question} className="card"><summary className="cursor-pointer font-semibold text-brand-text">{item.question}</summary><p className="mt-2 text-sm text-brand-muted">{item.answer}</p></details>)}
           </section>
         ) : null}
+        {!historical ? <PlusPromo variant="standings" /> : null}
         <RelatedNflHubs context="standings" excludeHref="/nfl/standings" />
       </SeoHubShell>
     </>

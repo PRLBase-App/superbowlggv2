@@ -32,7 +32,7 @@ const MOBILE_NAV: { href: string; label: MessageKey; icon: ComponentType<{ class
   { href: "/wallet", label: "ui.nav.profile", icon: UserRound },
 ];
 
-export function SiteHeader({ user }: { user: SessionUserView | null }) {
+export function SiteHeader({ user, plus = false, plusOpen = false }: { user: SessionUserView | null; plus?: boolean; plusOpen?: boolean }) {
   const pathname = splitLocalePath(usePathname() ?? "/").path;
   const router = useRouter();
   const { t } = useI18n();
@@ -81,6 +81,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
 
           <div className="flex items-center gap-2">
             <button type="button" className="hidden h-11 w-11 items-center justify-center rounded-lg text-white/75 transition hover:bg-white/10 md:flex min-[1280px]:hidden" onClick={() => setCompactOpen((open) => !open)} aria-expanded={compactOpen} aria-controls="compact-primary-navigation" aria-label={t("ui.header.toggleNav")}>{compactOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            {plus || !plusOpen ? null : <Link href="/plus" className="hidden min-h-9 items-center rounded-lg border border-[#ffd36a]/50 px-2.5 text-xs font-black tracking-wide text-[#ffd36a] transition hover:bg-[#ffd36a]/10 sm:inline-flex">{t("ui.header.plus")}</Link>}
             <ThemeToggle authenticated={Boolean(user)} />
             <Link href="/search" className="flex h-11 w-11 items-center justify-center rounded-lg text-white/65 transition hover:bg-white/10 hover:text-white" aria-label={t("ui.header.search")}><Search className="h-5 w-5" /></Link>
             {user ? (
@@ -93,6 +94,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
                   <button onClick={() => setMenuOpen((open) => !open)} className="flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/8 px-2.5 text-sm font-medium text-white transition hover:bg-white/12" aria-expanded={menuOpen} aria-label={t("ui.header.accountMenu")}>
                     <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brand-primary text-xs font-bold text-brand-on-primary">{(user.name ?? user.email)[0]?.toUpperCase()}</span>
                     <span className="hidden max-w-20 truncate lg:block min-[1450px]:max-w-28">{user.name ?? user.username ?? user.email}</span>
+                    {plus ? <span className="rounded bg-[#ffd36a] px-1 py-0.5 text-[10px] font-black leading-none text-[#131520]" title={t("ui.header.plusMember")}>PLUS</span> : null}
                   </button>
                   {menuOpen ? (
                     <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-brand-border bg-brand-surface p-1.5 text-brand-text shadow-2xl">
@@ -101,6 +103,7 @@ export function SiteHeader({ user }: { user: SessionUserView | null }) {
                       <Link href="/funds" className="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{t("ui.header.funds")}</Link>
                       <Link href="/wallet" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{t("ui.header.coins")}</Link>
                       <Link href="/achievements" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{t("ui.header.achievements")}</Link>
+                      {plus || plusOpen ? <Link href={plus ? "/settings#membership" : "/plus"} className="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{plus ? t("ui.header.membership") : t("ui.header.plus")}</Link> : null}
                       <Link href="/settings" className="block rounded-xl px-3 py-2 text-sm hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{t("ui.header.settings")}</Link>
                       {user.isAdmin ? <Link href="/admin" className="block rounded-xl px-3 py-2 text-sm text-brand-secondary hover:bg-brand-surface2" onClick={() => setMenuOpen(false)}>{t("ui.header.admin")}</Link> : null}
                       <button onClick={() => void signOut()} disabled={signingOut} className="mt-1 block min-h-11 w-full rounded-xl px-3 py-2 text-left text-sm text-brand-danger hover:bg-brand-danger/10 disabled:opacity-60">{signingOut ? t("ui.header.signingOut") : t("ui.header.signOut")}</button>

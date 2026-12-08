@@ -30,6 +30,8 @@ const LOCALIZED_ROUTES: RegExp[] = [
   /^\/nfl\/playoff-predictor$/,
   /^\/nfl\/draft-order$/,
   /^\/nfl\/teams\/[a-z0-9-]+$/,
+  /^\/plus$/,
+  /^\/plus\/success$/,
 ];
 
 export function isLocalizedPath(path: string): boolean {

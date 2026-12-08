@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, ShieldCheck } from "lucide-react";
 import { buildAffiliateGoHref, type PublicAffiliateOffer } from "@/lib/affiliate-offers";
+import { usePlus } from "@/components/plus-context";
 import { trackEvent } from "@/lib/pick-store";
 
 interface AffiliatePayload {
@@ -112,7 +113,8 @@ export function UsPartnerOffers({
   polymarketEligible?: boolean;
 }) {
   const { loaded, country, offers } = useVisitorAffiliateOffers();
-  if (!loaded || (hideWhenPolymarketEligible && polymarketEligible)) return null;
+  const plus = usePlus();
+  if (plus || !loaded || (hideWhenPolymarketEligible && polymarketEligible)) return null;
   const visible = offers.slice(0, max);
   if (!visible.length) return null;
 

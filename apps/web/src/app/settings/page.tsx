@@ -6,12 +6,14 @@ import { SectionTitle } from "@/components/ui";
 import { ProfileForm } from "@/components/profile-form";
 import { ThemeSelector } from "@/components/theme-selector";
 import { WalletLinkerLauncher } from "@/components/wallet-linker-launcher";
+import { MembershipPanel } from "@/components/membership-panel";
+import { loadPlusStatus } from "@/lib/plus/membership";
 
 export const metadata: Metadata = { title: "Settings", description: "Manage your Superbowl.gg profile and account." };
 
 export default async function SettingsPage() {
   const session = await requireSession();
-  const [profile, teams, favorites, prefs, walletFlag, wallets, dflowConnections] = await Promise.all([
+  const [profile, teams, favorites, prefs, walletFlag, wallets, dflowConnections, plus, billing] = await Promise.all([
     prisma.profile.findUnique({ where: { userId: session.user.id } }),
     getTeams(),
     prisma.userFavoriteTeam.findMany({ where: { userId: session.user.id } }),
@@ -19,13 +21,27 @@ export default async function SettingsPage() {
     prisma.featureFlag.findUnique({ where: { key: "wallet.connect" }, select: { enabled: true } }),
     prisma.connectedWallet.findMany({ where: { userId: session.user.id, revokedAt: null }, select: { id: true, chain: true, address: true, verifiedAt: true }, orderBy: { verifiedAt: "desc" } }),
     prisma.tradingConnection.findMany({ where: { userId: session.user.id, revokedAt: null }, select: { walletId: true, provider: true, eligibilityStatus: true } }),
+    loadPlusStatus(session.user.id),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { stripeCustomerId: true } }),
   ]);
+  const membership = plus.membership;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <SectionTitle sub="Public profile, account security and notification preferences">
+      <SectionTitle sub="Membership, public profile, account security and notification preferences">
         <span className="text-brand-text">Settings</span>
       </SectionTitle>
+      <MembershipPanel
+        membership={{
+          active: plus.active,
+          plan: membership?.plan ?? null,
+          provider: membership?.provider ?? null,
+          status: membership?.status ?? null,
+          periodEnd: membership?.currentPeriodEnd ? membership.currentPeriodEnd.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }) : null,
+          renewing: Boolean(membership && membership.plan === "ANNUAL" && (membership.status === "ACTIVE" || membership.status === "PAST_DUE") && !membership.cancelAtPeriodEnd),
+          hasCardBilling: Boolean(billing?.stripeCustomerId && membership?.provider === "STRIPE"),
+        }}
+      />
       <ThemeSelector initialTheme={session.user.themePreference} />
       {walletFlag?.enabled && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <WalletLinkerLauncher initialWallets={wallets} initialDflowStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "DFLOW").map((row) => [row.walletId, row.eligibilityStatus]))} initialPolymarketStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "POLYMARKET").map((row) => [row.walletId, row.eligibilityStatus]))} /> : null}
       <ProfileForm

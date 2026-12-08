@@ -5,6 +5,7 @@ import { brand } from "@sbgg/core";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import type { MessageKey } from "@/i18n/messages";
 import { getI18n } from "@/i18n/server";
+import { plusSalesOpen } from "@/lib/plus/availability";
 
 type FooterLink = { href: string; label: MessageKey };
 
@@ -25,6 +26,7 @@ const NFL_LINKS: FooterLink[] = [
 ];
 
 const COMMUNITY_LINKS: FooterLink[] = [
+  { href: "/plus", label: "footer.link.plus" },
   { href: "/predict", label: "footer.link.predict" },
   { href: "/games", label: "footer.link.games" },
   { href: "/predictions", label: "footer.link.predictions" },
@@ -97,7 +99,7 @@ export async function SiteFooter() {
           </nav>
           <nav aria-label={t("footer.community")}>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/45">{t("footer.community")}</p>
-            {COMMUNITY_LINKS.map((link) => <Link key={link.href} href={link.href} className="block py-1.5 text-sm text-white/65 transition hover:text-white">{t(link.label)}</Link>)}
+            {COMMUNITY_LINKS.filter((link) => link.href !== "/plus" || plusSalesOpen()).map((link) => <Link key={link.href} href={link.href} className="block py-1.5 text-sm text-white/65 transition hover:text-white">{t(link.label)}</Link>)}
           </nav>
           <nav aria-label={t("footer.policies")}>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/45">{t("footer.policies")}</p>

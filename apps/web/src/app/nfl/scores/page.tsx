@@ -13,6 +13,7 @@ import { sideMarketsFor } from "@/lib/ticker";
 import { prisma } from "@sbgg/db";
 import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { PlusPromo } from "@/components/plus-promo";
 import { getI18n } from "@/i18n/server";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
@@ -179,6 +180,7 @@ export default async function NflScoresPage() {
             ))}
           </div>
         </section>
+        <PlusPromo variant="scores" />
         <RelatedNflHubs context="scores" excludeHref="/nfl/scores" />
       </SeoHubShell>
     </>

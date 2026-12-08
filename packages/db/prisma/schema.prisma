@@ -257,6 +257,9 @@ model User {
   tradingConnections TradingConnection[]
   tradeIntents TradeIntent[]
   fundsOperations FundsOperation[]
+  /// Stripe customer for SBGG+ (one per user; the account may be shared with other brands).
+  stripeCustomerId String?        @unique
+  memberships     Membership[]
 
   @@index([email])
   @@index([role])
@@ -1817,4 +1820,69 @@ model HistoricalGame {
   @@index([awayTeamId, homeTeamId])
   @@index([homeTeamId, awayTeamId])
   @@index([season])
+}
+
+enum MembershipPlan {
+  ANNUAL
+  LIFETIME
+}
+
+enum MembershipStatus {
+  /// Checkout started, payment not confirmed.
+  PENDING
+  ACTIVE
+  /// Renewal failed; access continues while the provider retries.
+  PAST_DUE
+  /// Auto-renew stopped or subscription ended; access lasts until currentPeriodEnd.
+  CANCELED
+  EXPIRED
+  REFUNDED
+}
+
+enum BillingProvider {
+  STRIPE
+  PAYPAL
+  MANUAL
+}
+
+/// SBGG+ membership. One row per purchase: Stripe subscription / payment intent, PayPal subscription / order.
+model Membership {
+  id                 String           @id @default(cuid())
+  userId             String
+  plan               MembershipPlan
+  status             MembershipStatus @default(PENDING)
+  provider           BillingProvider
+  /// Stripe subscription id (annual) or payment intent id (lifetime); PayPal subscription id or order id.
+  providerRef        String
+  providerCustomerId String?
+  amountCents        Int
+  currency           String           @default("usd")
+  /// End of the paid term for ANNUAL; null for LIFETIME.
+  currentPeriodEnd   DateTime?
+  cancelAtPeriodEnd  Boolean          @default(false)
+  /// When the buyer agreed to immediate access and the loss of the EU withdrawal right for digital content.
+  consentAt          DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerRef])
+  @@index([userId, status])
+}
+
+/// Provider webhook events: replay protection and audit trail.
+model BillingEvent {
+  id           String          @id @default(cuid())
+  provider     BillingProvider
+  eventId      String
+  type         String
+  /// processing | completed
+  status       String          @default("processing")
+  userId       String?
+  membershipId String?
+  processedAt  DateTime        @default(now())
+  createdAt    DateTime        @default(now())
+
+  @@unique([provider, eventId])
+  @@index([userId])
 }

@@ -8,6 +8,9 @@ import { SiteFooter } from "@/components/footer";
 import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
 import { THEME_BOOT_SCRIPT } from "@/components/theme-toggle";
 import { getSessionUser } from "@/lib/session";
+import { getPlusStatus } from "@/lib/plus/membership";
+import { plusSalesOpen } from "@/lib/plus/availability";
+import { PlusProvider } from "@/components/plus-context";
 import { brand, env } from "@sbgg/core";
 import { HREFLANG, LOCALE_COOKIE, isLocalizedPath } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -94,6 +97,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     );
   }
   const user = await getSessionUser();
+  const plus = (await getPlusStatus(user?.id)).active;
+  const plusOpen = plusSalesOpen();
   const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
   // Translated pages get their canonical and hreflang from page metadata.
   const canonical = locale === "en" && HUB_CANONICAL_PATHS.has(pathname) ? `https://${brand.domain}${pathname}` : null;
@@ -129,10 +134,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-brand-bg text-brand-text">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <I18nProvider locale={locale} messages={clientMessages(locale)}>
-          <SiteHeader user={user} />
+          <PlusProvider active={plus} open={plusOpen}>
+          <SiteHeader user={user} plus={plus} plusOpen={plusOpen} />
           <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
           <SiteFooter />
           <PendingPicksPublisher authenticated={Boolean(user)} />
+          </PlusProvider>
         </I18nProvider>
       </body>
       {googleAnalyticsId ? <AnalyticsLoader gaId={googleAnalyticsId} /> : null}
