@@ -7,6 +7,11 @@ import { editorialSeedArticles } from "../../../../packages/db/prisma/blog-seed"
 import { generateMetadata as weekMetadata } from "../app/nfl/week/[week]/page";
 import { generateMetadata as predictionsMetadata } from "../app/nfl/week/[week]/predictions/page";
 
+vi.mock("@/i18n/server", async () => {
+  const { makeI18n } = await import("@/i18n/translate");
+  return { getI18n: async () => makeI18n("en"), getLocale: async () => "en" };
+});
+
 // Metadata requires no provider/DB access; fail the test if it accidentally does.
 vi.mock("../lib/data", () => ({
   getGames: vi.fn(() => { throw new Error("Metadata must not query data"); }),

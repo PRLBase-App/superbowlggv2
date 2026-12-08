@@ -1,12 +1,12 @@
 import Link from "@/components/link";
 import { ArrowRight, Radio } from "lucide-react";
 import { TradeActions } from "@/components/trade-actions";
-import { kickoffDisplay } from "@sbgg/core";
 import { TeamBadge } from "@/components/ui";
 import { Spoiler } from "@/components/spoiler";
 import { americanOdds } from "@/lib/quick-pick";
 import type { SlateGame, SlateTeam } from "@/lib/prediction-data";
 import type { SideMarket } from "@/lib/ticker";
+import { getI18n } from "@/i18n/server";
 
 function sideFor(team: SlateTeam, sides: SideMarket[]) {
   const names = [team.shortName, team.name, team.abbreviation].map((name) => name.toLowerCase());
@@ -17,7 +17,8 @@ function sideFor(team: SlateTeam, sides: SideMarket[]) {
  * Scoreboard card with sportsbook moneyline and Polymarket prices for both teams, plus the two money
  * actions: trade this game (in-app, crypto) and open/fund an account.
  */
-export function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame; sides: SideMarket[]; quarter?: number | null; clock?: string | null }) {
+export async function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame; sides: SideMarket[]; quarter?: number | null; clock?: string | null }) {
+  const { t, kickoff } = await getI18n();
   const live = game.status === "LIVE";
   const rows = [
     { team: game.away, score: game.awayScore, odds: game.quick.away?.price ?? null },
@@ -28,12 +29,12 @@ export function GameOddsCard({ game, sides, quarter, clock }: { game: SlateGame;
   return (
     <article className={`card flex min-w-0 flex-col gap-3 !p-4 ${live ? "ring-1 ring-brand-danger/40" : ""}`}>
       <Link href={`/games/${game.id}${live ? "#live-center" : ""}`} className="flex items-center justify-between gap-2 text-xs font-semibold text-brand-muted hover:text-brand-text">
-        {live ? <span className="flex items-center gap-1 text-brand-danger"><Radio className="h-3.5 w-3.5" />LIVE · Q{quarter ?? "–"} {clock ?? ""}</span> : <span>{kickoffDisplay(game.scheduledAt)}</span>}
-        <span className="flex items-center gap-0.5">Game center<ArrowRight className="h-3.5 w-3.5" /></span>
+        {live ? <span className="flex items-center gap-1 text-brand-danger"><Radio className="h-3.5 w-3.5" />{t("common.live").toUpperCase()} · Q{quarter ?? "–"} {clock ?? ""}</span> : <span>{kickoff(game.scheduledAt)}</span>}
+        <span className="flex items-center gap-0.5">{t("oddsCard.gameCenter")}<ArrowRight className="h-3.5 w-3.5" /></span>
       </Link>
       <div className="space-y-2">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 text-[11px] font-semibold uppercase tracking-wide text-brand-muted">
-          <span>Team</span><span className="w-14 text-right">Odds</span><span className="w-16 text-right">Polymarket</span>
+          <span>{t("oddsCard.team")}</span><span className="w-14 text-right">{t("oddsCard.odds")}</span><span className="w-16 text-right">Polymarket</span>
         </div>
         {rows.map(({ team, score, odds }) => {
           const market = sideFor(team, sides);

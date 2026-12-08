@@ -3,49 +3,52 @@ import Link from "@/components/link";
 import { SeoHubShell, Breadcrumbs } from "@/components/seo-shell";
 import { Card, TeamBadge, Badge, EmptyState } from "@/components/ui";
 import { getGames, getStandings, getSeason, getInjuries } from "@/lib/data";
-import { kickoffDisplay } from "@sbgg/core";
 import { GameOddsCard } from "@/components/game-odds-card";
 import { getSlateGames } from "@/lib/prediction-data";
 import { sideMarketsFor } from "@/lib/ticker";
-import { currentNflSeasonYear, nflSeasonLabel } from "@/lib/season";
+import { currentNflSeasonYear } from "@/lib/season";
 import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { getI18n } from "@/i18n/server";
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
   return buildPageMetadata({
-    title: [`NFL Today (${easternDay()}): Scores, Schedule`, ", Standings & Odds"],
-    description: "Complete 2026 NFL hub: live scores, TV schedule, AFC & NFC standings, playoff picture, odds, player stat leaders, rosters and injury reports.",
+    title: [t("nflHub.metaTitle", { day: easternDay(new Date(), locale) }), t("nflHub.metaTitleSuffix")],
+    description: t("nflHub.metaDescription", { year: currentNflSeasonYear() }),
     canonical: "/nfl",
+    locale,
   });
 }
 
 export const revalidate = 60;
 
 export default async function NflHubPage() {
-  const [games, standings, season, injuries] = await Promise.all([getGames({ status: "SCHEDULED", limit: 12 }), getStandings(), getSeason(), getInjuries()]);
+  const [games, standings, season, injuries, { t, kickoff }] = await Promise.all([getGames({ status: "SCHEDULED", limit: 12 }), getStandings(), getSeason(), getInjuries(), getI18n()]);
   const oddsIds = games.slice(0, 6).map((game) => game.id);
   const [slate, sideMarkets] = await Promise.all([getSlateGames({ gameIds: oddsIds }), sideMarketsFor(oddsIds)]);
   const slateById = new Map(slate.map((game) => [game.id, game]));
   const week = season?.currentWeek ?? 1;
-  const label = season ? nflSeasonLabel(season.year) : `${currentNflSeasonYear()} NFL season`;
+  const year = season?.year ?? currentNflSeasonYear();
+  const label = t("common.seasonLabel", { year });
 
   const links = [
-    { href: "/nfl/schedule", label: "Schedule" },
-    { href: "/nfl/scores", label: "Scores" },
-    { href: "/nfl/news", label: "News" },
-    { href: "/blog", label: "Analysis" },
-    { href: "/nfl/standings", label: "Standings" },
-    { href: "/nfl/predictions", label: "Predictions" },
-    { href: "/nfl/odds", label: "Odds" },
-    { href: "/nfl/odds-calculator", label: "Odds Calculator" },
-    { href: "/nfl/matchups", label: "Matchups" },
-    { href: "/nfl/tv-schedule", label: "TV Schedule" },
-    { href: "/nfl/stats", label: "Stats" },
-    { href: "/nfl/teams", label: "Teams" },
-    { href: "/nfl/players", label: "Players" },
-    { href: "/nfl/injuries", label: "Injuries" },
-    { href: "/nfl/week/1", label: "Weeks" },
-    { href: "/nfl/playoffs", label: "Playoffs" },
-    { href: "/nfl/power-rankings", label: "Power Rankings" },
+    { href: "/nfl/schedule", label: t("common.schedule") },
+    { href: "/nfl/scores", label: t("common.scores") },
+    { href: "/nfl/news", label: t("nflHub.link.news") },
+    { href: "/blog", label: t("nflHub.link.analysis") },
+    { href: "/nfl/standings", label: t("common.standings") },
+    { href: "/nfl/predictions", label: t("nflHub.link.predictions") },
+    { href: "/nfl/odds", label: t("nflHub.link.odds") },
+    { href: "/nfl/odds-calculator", label: t("nflHub.link.calculator") },
+    { href: "/nfl/matchups", label: t("nflHub.link.matchups") },
+    { href: "/nfl/tv-schedule", label: t("common.tvSchedule") },
+    { href: "/nfl/stats", label: t("nflHub.link.stats") },
+    { href: "/nfl/teams", label: t("common.teams") },
+    { href: "/nfl/players", label: t("nflHub.link.players") },
+    { href: "/nfl/injuries", label: t("nflHub.link.injuries") },
+    { href: "/nfl/week/1", label: t("nflHub.link.weeks") },
+    { href: "/nfl/playoffs", label: t("common.playoffs") },
+    { href: "/nfl/power-rankings", label: t("nflHub.link.powerRankings") },
   ];
 
   const nflSchema = {
@@ -58,11 +61,11 @@ export default async function NflHubPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(nflSchema) }} />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL" }]} />
-      <SeoHubShell title={`${currentNflSeasonYear()} NFL`} description={`The complete ${label}: current news, schedules, scores, standings, odds, community predictions and analytics in one place. Week ${week} is featured below.`} links={links}>
+      <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("common.nfl") }]} />
+      <SeoHubShell title={`${year} NFL`} description={t("nflHub.description", { label, week })} links={links}>
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
-            <h2 className="font-display mb-3 text-xl font-semibold">Upcoming games (Week {week})</h2>
+            <h2 className="font-display mb-3 text-xl font-semibold">{t("nflHub.upcoming", { week })}</h2>
             {games.length ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {games.slice(0, 6).map((g) => {
@@ -76,13 +79,13 @@ export default async function NflHubPage() {
                       <span className="text-xs text-brand-muted">@</span>
                       <TeamBadge abbr={g.homeTeam.abbreviation} name={g.homeTeam.shortName ?? g.homeTeam.name} color={g.homeTeam.primaryColor} logoUrl={g.homeTeam.logoUrl} size="sm" />
                     </div>
-                    <p className="mt-2 text-xs text-brand-muted">{kickoffDisplay(g.scheduledAt)}</p>
+                    <p className="mt-2 text-xs text-brand-muted">{kickoff(g.scheduledAt)}</p>
                   </Link>
                 ))}
               </div>
-            ) : <EmptyState title="The 2026 schedule is synchronizing" body="Historical games are not substituted for the current season." />}
+            ) : <EmptyState title={t("nflHub.syncTitle", { year })} body={t("nflHub.syncBody")} />}
             {injuries.length ? <>
-              <h2 className="font-display mb-3 mt-8 text-xl font-semibold">{currentNflSeasonYear()} injury watch</h2>
+              <h2 className="font-display mb-3 mt-8 text-xl font-semibold">{t("nflHub.injuries", { year })}</h2>
               <div className="grid gap-2 sm:grid-cols-2">
                 {injuries.slice(0, 6).map((i) => (
                   <Card key={i.id} className="!p-3">
@@ -97,7 +100,7 @@ export default async function NflHubPage() {
             </> : null}
           </section>
           <aside>
-            <h2 className="font-display mb-3 text-xl font-semibold">Standings snapshot</h2>
+            <h2 className="font-display mb-3 text-xl font-semibold">{t("nflHub.standings")}</h2>
             <div className="space-y-2">
               {standings.slice(0, 10).map((s) => (
                 <Link key={s.id} href={`/nfl/teams/${s.team.slug}`} className="card card-hover flex items-center justify-between !p-3 text-sm">
@@ -107,7 +110,10 @@ export default async function NflHubPage() {
               ))}
             </div>
             <p className="mt-4 text-sm text-brand-muted">
-              Community predictions settle automatically — check the <Link href="/leaderboard" className="text-brand-primary hover:underline">leaderboard</Link> for the best predictors. New to picking? Start with <Link href="/nfl/predictions" className="text-brand-primary hover:underline">NFL predictions and picks</Link> or see how the <Link href="/nfl/playoffs" className="text-brand-primary hover:underline">playoff race</Link> shapes each matchup.
+              {t("nflHub.community")}{" "}
+              <Link href="/leaderboard" className="text-brand-primary hover:underline">{t("nflHub.leaderboard")}</Link> ·{" "}
+              <Link href="/nfl/predictions" className="text-brand-primary hover:underline">{t("nflHub.picks")}</Link> ·{" "}
+              <Link href="/nfl/playoffs" className="text-brand-primary hover:underline">{t("nflHub.race")}</Link>
             </p>
           </aside>
         </div>

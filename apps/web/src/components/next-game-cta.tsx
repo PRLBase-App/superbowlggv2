@@ -29,22 +29,22 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
     select: { id: true },
   });
   if (!next) return null;
-  const [user, [game], markets] = await Promise.all([getSessionUser(), getSlateGames({ gameIds: [next.id], now }), marketsFor([next.id], now)]);
+  const [user, [game], markets, { t, tag }] = await Promise.all([getSessionUser(), getSlateGames({ gameIds: [next.id], now }), marketsFor([next.id], now), getI18n()]);
   if (!game) return null;
   const market = markets.get(game.id);
   const live = game.status === "LIVE";
-  const title = heading ?? (live ? "Live now" : game.seasonType === "POST" ? "Next playoff game" : `Next game · Week ${game.week}`);
+  const title = heading ?? (live ? t("nextGame.liveNow") : game.seasonType === "POST" ? t("nextGame.playoff") : t("nextGame.week", { week: game.week }));
 
   return (
     <>
       <section className="card mb-6 overflow-hidden !p-0" aria-label={title}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-surface2 px-4 py-2.5">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-brand-primary">{live ? <Radio className="h-4 w-4 text-brand-danger" /> : null}{title}</p>
-          <p className="text-xs font-semibold text-brand-muted">{live ? <>{game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : kickoff(game.scheduledAt)}</p>
+          <p className="text-xs font-semibold text-brand-muted">{live ? <>{game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : kickoff(game.scheduledAt, tag)}</p>
         </div>
         <div className="grid gap-4 p-4 md:grid-cols-[1fr_auto] md:items-center">
           <div className="min-w-0 space-y-2">
-            <Link href={`/games/${game.id}`} className="block truncate font-display text-lg font-semibold text-brand-text hover:text-brand-primary">{game.away.name} <span className="font-normal text-brand-muted">at</span> {game.home.name}</Link>
+            <Link href={`/games/${game.id}`} className="block truncate font-display text-lg font-semibold text-brand-text hover:text-brand-primary">{t("keygames.matchup", { away: game.away.name, home: game.home.name })}</Link>
             <QuickPick game={game} authenticated={Boolean(user)} />
           </div>
           <div className="flex flex-col gap-2 md:w-60">
@@ -54,13 +54,13 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary"><BarChart3 className="h-4 w-4" /><MarketActionLabel /></span>
               </Link>
             ) : null}
-            <Link href={`/games/${game.id}`} className="btn-secondary min-h-11 justify-center">{live ? "Open live center" : "Game center & odds"} <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={`/games/${game.id}`} className="btn-secondary min-h-11 justify-center">{live ? t("nextGame.openLive") : t("nextGame.center")} <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
       {sticky ? (
         <StickyGameBar gameId={game.id} live={live} hasMarket={Boolean(market)} market={market ? live ? <Spoiler id={game.id}>{`${market.team} ${market.cents}¢`}</Spoiler> : `${market.team} ${market.cents}¢` : null}
-          label={live ? <>LIVE {game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore}–${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt).split(" · ")[1]}`} />
+          label={live ? <>{t("keygames.live")} {game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore}–${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt, tag).split(" · ")[1]}`} />
       ) : null}
     </>
   );

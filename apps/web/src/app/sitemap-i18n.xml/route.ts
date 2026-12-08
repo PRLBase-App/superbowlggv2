@@ -7,6 +7,9 @@ export const dynamic = "force-dynamic";
 type Page = { path: string; changefreq: SitemapEntry["changefreq"]; priority: number; lastmod?: Date };
 
 const HUBS: Page[] = [
+  { path: "/nfl", changefreq: "hourly", priority: 0.7 },
+  { path: "/nfl/teams", changefreq: "weekly", priority: 0.6 },
+  ...Array.from({ length: 18 }, (_, index): Page => ({ path: `/nfl/week/${index + 1}`, changefreq: "daily", priority: 0.5 })),
   { path: "/nfl/standings", changefreq: "hourly", priority: 0.8 },
   { path: "/nfl/scores", changefreq: "hourly", priority: 0.8 },
   { path: "/nfl/schedule", changefreq: "daily", priority: 0.7 },
@@ -31,6 +34,8 @@ export async function GET() {
     ...teams.flatMap((team): Page[] => [
       { path: `/nfl/teams/${team.slug}`, changefreq: "daily", priority: 0.6, lastmod: team.updatedAt },
       { path: `/nfl/playoffs/scenarios/${team.slug}`, changefreq: "daily", priority: 0.6 },
+      { path: `/nfl/teams/${team.slug}/schedule`, changefreq: "daily", priority: 0.5 },
+      { path: `/nfl/teams/${team.slug}/roster`, changefreq: "weekly", priority: 0.4 },
     ]),
   ];
   const entries: SitemapEntry[] = pages.flatMap((page) => {
