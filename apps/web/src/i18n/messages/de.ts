@@ -638,7 +638,7 @@ export const de: Messages = {
   "plus.f.badge": "Supporter-Badge & früher Zugang",
   "plus.f.badgeBody": "Ein PLUS-Badge an deinem Konto und jedes neue Tool vor allen anderen.",
   "plus.f.alerts": "Telegram-Alerts für jedes Team",
-  "plus.f.alertsBody": "Kickoff mit TV-Sender, Spielstände, Führungswechsel, enge 4. Viertel, Red Zone, Inactives, Verletzungen, Clinch und Aus.",
+  "plus.f.alertsBody": "Kickoff mit TV-Sender, Spielstände, Führungswechsel, enge 4. Viertel, Red Zone, Verletzungen, Clinch, Aus und Sprünge der Playoff-Chance.",
   "plus.f.bracket": "Playoff-Bracket-Tippspiel für deine Gruppe",
   "plus.f.bracketBody": "Unbegrenzt Mitglieder, Beitritt per Link, automatische Wertung, Pinnwand und Zahlungsübersicht (wir wickeln nie Geld ab).",
   "plus.f.squares": "Super-Bowl-Squares online",
@@ -718,4 +718,7 @@ export const de: Messages = {
   "ui.promo.scoresBody": "Versteckt alle Ergebnisse auf der Seite und in Alerts, bis du sie aufdeckst. Kommt im Dezember zu SBGG+.",
   "ui.promo.gameTitle": "Starte ein Tippspiel für dieses Spiel",
   "ui.promo.gameBody": "Tipps mit Freunden, automatische Wertung, ohne App. SBGG+-Tippspiele starten vor dem Wild-Card-Wochenende, Super-Bowl-Squares folgen.",
+  "alerts.promoTitle": "{team}-Alerts auf Telegram",
+  "alerts.promoBody": "Kickoff mit TV-Sender und Endstand, kostenlos. Jeder Score, Verletzungen, Playoff-News und mehr mit SBGG+.",
+  "alerts.promoCta": "Alerts aktivieren",
 };

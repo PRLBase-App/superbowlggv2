@@ -638,7 +638,7 @@ export const fr: Messages = {
   "plus.f.badge": "Badge de soutien et accès anticipé",
   "plus.f.badgeBody": "Un badge PLUS sur votre compte et chaque nouvel outil en avant-première.",
   "plus.f.alerts": "Alertes Telegram pour chaque équipe",
-  "plus.f.alertsBody": "Coup d'envoi avec chaîne TV, scores, changements de leader, 4e quart serré, red zone, inactifs, blessures, qualification et élimination.",
+  "plus.f.alertsBody": "Coup d'envoi avec chaîne TV, scores, changements de leader, 4e quart serré, red zone, blessures, qualification, élimination et variations des chances de playoffs.",
   "plus.f.bracket": "Pool du tableau des playoffs pour votre groupe",
   "plus.f.bracketBody": "Membres illimités, accès par lien, score automatique, mur de messages et suivi des paiements (nous ne gérons jamais d'argent).",
   "plus.f.squares": "Grille Super Bowl en ligne",
@@ -718,4 +718,7 @@ export const fr: Messages = {
   "ui.promo.scoresBody": "Masque tous les scores du site et des alertes jusqu'à ce que vous les révéliez. Arrive dans SBGG+ en décembre.",
   "ui.promo.gameTitle": "Créez un pool pour ce match",
   "ui.promo.gameBody": "Pronostics entre amis, score automatique, sans appli. Les pools SBGG+ ouvrent avant les wild cards ; la grille Super Bowl suit.",
+  "alerts.promoTitle": "Alertes des {team} sur Telegram",
+  "alerts.promoBody": "Coup d'envoi avec la chaîne TV et le score final, gratuitement. Chaque point, les blessures, la qualification et plus avec SBGG+.",
+  "alerts.promoCta": "Activer les alertes",
 };

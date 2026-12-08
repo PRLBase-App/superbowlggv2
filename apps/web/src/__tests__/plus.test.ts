@@ -34,7 +34,7 @@ vi.mock("@sbgg/db", () => ({
     user: { findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
   },
 }));
-vi.mock("@sbgg/core", () => ({ env: () => mocks.env }));
+vi.mock("@sbgg/core", async (importOriginal) => ({ ...(await importOriginal<typeof import("@sbgg/core")>()), env: () => mocks.env }));
 vi.mock("@/lib/session", () => ({ getSession: mocks.session }));
 
 import { entitles, pickMembership, upsertMembership, claimBillingEvent } from "@/lib/plus/membership";

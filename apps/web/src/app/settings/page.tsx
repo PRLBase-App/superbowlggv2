@@ -7,6 +7,7 @@ import { ProfileForm } from "@/components/profile-form";
 import { ThemeSelector } from "@/components/theme-selector";
 import { WalletLinkerLauncher } from "@/components/wallet-linker-launcher";
 import { MembershipPanel } from "@/components/membership-panel";
+import Link from "@/components/link";
 import { loadPlusStatus } from "@/lib/plus/membership";
 
 export const metadata: Metadata = { title: "Settings", description: "Manage your Superbowl.gg profile and account." };
@@ -24,6 +25,12 @@ export default async function SettingsPage() {
     loadPlusStatus(session.user.id),
     prisma.user.findUnique({ where: { id: session.user.id }, select: { stripeCustomerId: true } }),
   ]);
+  const alerts = await prisma.alertProfile.findUnique({ where: { userId: session.user.id }, select: { chatId: true, pausedAt: true, _count: { select: { teams: true } } } });
+  const alertSummary = !alerts?.chatId
+    ? "Kickoff and final score for your team on Telegram, free. Every team and every alert type with SBGG+."
+    : alerts.pausedAt
+      ? "Connected, but paused."
+      : `On for ${alerts._count.teams} team${alerts._count.teams === 1 ? "" : "s"}.`;
   const membership = plus.membership;
 
   return (
@@ -42,6 +49,13 @@ export default async function SettingsPage() {
           hasCardBilling: Boolean(billing?.stripeCustomerId && membership?.provider === "STRIPE"),
         }}
       />
+      <section className="card flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-bold text-brand-text">Telegram alerts</h2>
+          <p className="text-sm text-brand-muted">{alertSummary}</p>
+        </div>
+        <Link href="/settings/alerts" className="btn-primary">{alerts?.chatId ? "Manage alerts" : "Set up alerts"}</Link>
+      </section>
       <ThemeSelector initialTheme={session.user.themePreference} />
       {walletFlag?.enabled && process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ? <WalletLinkerLauncher initialWallets={wallets} initialDflowStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "DFLOW").map((row) => [row.walletId, row.eligibilityStatus]))} initialPolymarketStatuses={Object.fromEntries(dflowConnections.filter((row) => row.provider === "POLYMARKET").map((row) => [row.walletId, row.eligibilityStatus]))} /> : null}
       <ProfileForm

@@ -1,5 +1,6 @@
 import { prisma } from "@sbgg/db";
 import { parseCsv } from "./historical-games";
+import { recordInjuryAlerts } from "./alerts";
 
 /** Official weekly NFL injury reports republished by nflverse (free, open data). */
 export const nflverseInjuriesUrl = (season: number) => `https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_${season}.csv`;
@@ -57,10 +58,14 @@ export async function syncNflverseInjuries(season: { id: string; year: number; l
     return [{ playerId: player, teamId: team, leagueId: season.leagueId, gameId: game?.id ?? null, status: row.status, bodyPart: row.bodyPart, description: row.practice, reportedAt: new Date() }];
   });
   if (!data.length) return { processed: 0, week: report.week };
+  const before = await prisma.injury.findMany({ where: { leagueId: season.leagueId }, select: { playerId: true, status: true } });
   await prisma.$transaction([
     // The weekly report is a complete snapshot, so it replaces every earlier entry (including the old provider's).
     prisma.injury.deleteMany({ where: { leagueId: season.leagueId } }),
     prisma.injury.createMany({ data }),
   ]);
+  // Telegram alerts for players whose game status is new or changed (never fails the sync).
+  try { await recordInjuryAlerts(report.week, report.seasonType, before, data); }
+  catch (error) { console.warn("[alerts] injury changes not recorded", error instanceof Error ? error.message : error); }
   return { processed: data.length, week: report.week };
 }

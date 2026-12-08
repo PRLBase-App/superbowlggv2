@@ -656,7 +656,7 @@ export const en = {
   "plus.f.badge": "Supporter badge & early access",
   "plus.f.badgeBody": "A PLUS badge on your account and every new tool before everyone else.",
   "plus.f.alerts": "Telegram alerts for every team",
-  "plus.f.alertsBody": "Kickoff with TV channel, scores, lead changes, close 4th quarters, red zone, inactives, injury news, clinch and elimination.",
+  "plus.f.alertsBody": "Kickoff with TV channel, scores, lead changes, close 4th quarters, red zone, injury news, clinch, elimination and playoff-odds swings.",
   "plus.f.bracket": "Playoff bracket pool for your group",
   "plus.f.bracketBody": "Unlimited members, join by link, automatic scoring, message board and a payment tracker (we never handle money).",
   "plus.f.squares": "Hosted Super Bowl squares",
@@ -736,6 +736,9 @@ export const en = {
   "ui.promo.scoresBody": "Hide every score on the site and in alerts until you tap to reveal. Arrives in SBGG+ in December.",
   "ui.promo.gameTitle": "Start a pool for this game",
   "ui.promo.gameBody": "Picks with friends, automatic scoring, no app needed. SBGG+ pools open before Wild Card weekend; Super Bowl squares follow.",
+  "alerts.promoTitle": "{team} alerts on Telegram",
+  "alerts.promoBody": "Kickoff with TV channel and the final score, free. Every score, injury news, clinch alerts and more with SBGG+.",
+  "alerts.promoCta": "Turn on alerts",
 } as const;
 
 export type MessageKey = keyof typeof en;

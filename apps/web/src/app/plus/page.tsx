@@ -12,7 +12,7 @@ type When = "december" | "wildcard" | "superbowl" | "january";
 const FEATURES: Array<{ key: string; when?: When }> = [
   { key: "adfree" },
   { key: "badge" },
-  { key: "alerts", when: "december" },
+  { key: "alerts" },
   { key: "spoiler", when: "december" },
   { key: "predictor", when: "december" },
   { key: "bracket", when: "wildcard" },

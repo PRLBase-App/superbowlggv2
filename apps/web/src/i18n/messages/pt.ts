@@ -638,7 +638,7 @@ export const pt: Messages = {
   "plus.f.badge": "Selo de apoiador e acesso antecipado",
   "plus.f.badgeBody": "Um selo PLUS na sua conta e cada nova ferramenta antes de todo mundo.",
   "plus.f.alerts": "Alertas no Telegram para todos os times",
-  "plus.f.alertsBody": "Início com canal de TV, placares, viradas, 4º quarto apertado, red zone, inativos, lesões, classificação e eliminação.",
+  "plus.f.alertsBody": "Início com canal de TV, placares, viradas, 4º quarto apertado, red zone, lesões, classificação, eliminação e mudanças nas chances de playoffs.",
   "plus.f.bracket": "Bolão do chaveamento dos playoffs para o seu grupo",
   "plus.f.bracketBody": "Membros ilimitados, entrada por link, pontuação automática, mural e controle de pagamentos (nunca lidamos com dinheiro).",
   "plus.f.squares": "Quadradinhos do Super Bowl online",
@@ -718,4 +718,7 @@ export const pt: Messages = {
   "ui.promo.scoresBody": "Esconde os placares do site e dos alertas até você tocar. Chega ao SBGG+ em dezembro.",
   "ui.promo.gameTitle": "Crie um bolão para este jogo",
   "ui.promo.gameBody": "Palpites com amigos, pontuação automática e sem app. Os bolões do SBGG+ abrem antes do wild card; depois vêm os quadradinhos do Super Bowl.",
+  "alerts.promoTitle": "Alertas dos {team} no Telegram",
+  "alerts.promoBody": "Início com canal de TV e placar final, grátis. Cada ponto, lesões, classificação e mais com o SBGG+.",
+  "alerts.promoCta": "Ativar alertas",
 };

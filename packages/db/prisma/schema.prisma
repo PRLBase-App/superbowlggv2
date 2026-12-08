@@ -260,6 +260,7 @@ model User {
   /// Stripe customer for SBGG+ (one per user; the account may be shared with other brands).
   stripeCustomerId String?        @unique
   memberships     Membership[]
+  alertProfile    AlertProfile?
 
   @@index([email])
   @@index([role])
@@ -433,6 +434,7 @@ model Team {
   favorites UserFavoriteTeam[]
   gameStats GameTeamStats[]
   news      NewsItem[]
+  alertTeams AlertTeam[]
 
   @@index([leagueId])
   @@index([slug])
@@ -1885,4 +1887,90 @@ model BillingEvent {
 
   @@unique([provider, eventId])
   @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// TELEGRAM ALERTS
+// ─────────────────────────────────────────────────────────────
+
+enum AlertType {
+  KICKOFF
+  SCORE
+  LEAD_CHANGE
+  CLOSE_GAME
+  RED_ZONE
+  FINAL
+  INJURY
+  CLINCH
+  ODDS_MOVE
+}
+
+/// Telegram alerts for one account: the linked chat (via t.me/<bot>?start=<token>), alert types and pause state.
+model AlertProfile {
+  userId             String      @id
+  /// Telegram private chat id (int64 as text); null until the account is linked.
+  chatId             String?     @unique
+  telegramUsername   String?
+  /// Language of the alert messages (en, es, pt, fr, de).
+  locale             String      @default("en")
+  types              AlertType[] @default([KICKOFF, FINAL])
+  /// SBGG+: alerts never reveal scores.
+  spoilerFree        Boolean     @default(false)
+  /// Set by /stop, by unlinking or when the user blocks the bot.
+  pausedAt           DateTime?
+  linkedAt           DateTime?
+  /// SHA-256 of the pending one-time /start token.
+  linkTokenHash      String?     @unique
+  linkTokenExpiresAt DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teams AlertTeam[]
+}
+
+model AlertTeam {
+  userId    String
+  teamId    String
+  createdAt DateTime @default(now())
+
+  profile AlertProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  team    Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([userId, teamId])
+  @@index([teamId])
+}
+
+/// One detected alert (a touchdown, a kickoff, an injury report change …). `key` makes detection idempotent.
+model AlertEvent {
+  id           String      @id @default(cuid())
+  key          String      @unique
+  /// A subscriber gets the event when they enabled any of these types (a go-ahead touchdown is SCORE and LEAD_CHANGE).
+  types        AlertType[]
+  teamIds      String[]
+  gameId       String?
+  /// Language-neutral facts; messages are written per subscriber language at send time.
+  payload      Json
+  /// Baseline rows recorded on the first run are never sent.
+  suppressed   Boolean     @default(false)
+  dispatchedAt DateTime?
+  createdAt    DateTime    @default(now())
+
+  deliveries AlertDelivery[]
+
+  @@index([dispatchedAt, createdAt])
+}
+
+model AlertDelivery {
+  eventId String
+  userId  String
+  /// SENT | FAILED
+  status  String
+  error   String?
+  sentAt  DateTime @default(now())
+
+  event AlertEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, sentAt])
 }

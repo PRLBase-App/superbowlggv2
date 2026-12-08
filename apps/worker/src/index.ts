@@ -13,6 +13,7 @@ import { pingChangedUrls } from "./indexnow-ping";
 import { syncFuturesMarkets } from "./futures-markets";
 import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./espn-live";
 import { syncHistoricalGames } from "./historical-games";
+import { detectGameAlerts, detectSeasonAlerts, dispatchAlerts, startAlertFeed } from "./alerts";
 import {
   processReferrals,
   sendFollowNotifications,
@@ -272,6 +273,7 @@ async function waitForNextCycle(durationMs: number): Promise<void> {
 async function runLoop(): Promise<JobResult[]> {
   const stopSportsFeed = startSportsScoreFeed();
   const stopEspnFeed = startEspnLiveFeed();
+  const stopAlerts = startAlertFeed();
   const handleSigterm = () => requestStop("SIGTERM");
   const handleSigint = () => requestStop("SIGINT");
   process.once("SIGTERM", handleSigterm);
@@ -291,6 +293,7 @@ async function runLoop(): Promise<JobResult[]> {
   } finally {
     stopSportsFeed();
     stopEspnFeed();
+    stopAlerts();
     process.off("SIGTERM", handleSigterm);
     process.off("SIGINT", handleSigint);
   }
@@ -318,6 +321,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   espn: async () => syncEspnScoreboard(),
   "espn-details": async () => syncEspnGameDetails(),
   history: async () => syncHistoricalGames(),
+  alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),
 };
 
 async function main(): Promise<void> {
