@@ -7,11 +7,12 @@ import { getCurrentSlateWeek } from "@/lib/prediction-data";
 import { currentNflSeasonYear } from "@/lib/season";
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
+import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [week, standings] = await Promise.all([getCurrentSlateWeek(), getStandings()]);
+  const [week, standings, { t, locale }] = await Promise.all([getCurrentSlateWeek(), getStandings(), getI18n()]);
   const year = currentNflSeasonYear();
-  const weekLabel = week && week.seasonType !== "POST" ? ` Week ${week.week}` : week ? " Playoffs" : "";
+  const weekName = week && week.seasonType !== "POST" ? t("pr.week", { week: week.week }) : week ? t("pr.playoffs") : "";
   const top3 = [...standings]
     .map((s) => ({ ...s, diff: s.pointsFor - s.pointsAgainst }))
     .sort((a, b) => (b.wins - b.losses) - (a.wins - a.losses) || b.diff - a.diff)
@@ -19,16 +20,17 @@ export async function generateMetadata(): Promise<Metadata> {
     .map((s, idx) => `#${idx + 1} ${s.team.shortName} (${s.wins}-${s.losses})`)
     .join(", ");
   return buildPageMetadata({
-    title: [`NFL Power Rankings${weekLabel} (${year})`, ": All 32 Teams"],
-    description: `All 32 NFL teams ranked by record and point differential${weekLabel ? ` for${weekLabel}` : ""}.${top3 ? ` Current top 3: ${top3}.` : ""} Includes next matchups and playoff odds.`,
+    title: [t("pr.metaTitle", { label: weekName ? ` ${weekName}` : "", year }), t("pr.metaTitleSuffix")],
+    description: t("pr.metaDescription", { forLabel: weekName ? t("pr.forLabel", { label: weekName }) : "", top3: top3 ? t("pr.top3", { list: top3 }) : "" }),
     canonical: "/nfl/power-rankings",
+    locale,
   });
 }
 
 export const revalidate = 600;
 
 export default async function NflPowerRankingsPage() {
-  const standings = await getStandings();
+  const [standings, { t }] = await Promise.all([getStandings(), getI18n()]);
   // simple transparent model: wins, then point differential
   const ranked = [...standings]
     .map((s) => ({ ...s, diff: s.pointsFor - s.pointsAgainst }))
@@ -36,7 +38,7 @@ export default async function NflPowerRankingsPage() {
   const rankSchema = ranked.length ? {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "NFL Power Rankings — All 32 Teams",
+    name: t("pr.schemaName"),
     itemListElement: ranked.map((s, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -47,8 +49,8 @@ export default async function NflPowerRankingsPage() {
   return (
     <>
       {rankSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(rankSchema).replace(/</g, "\\u003c") }} /> : null}
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Power Rankings" }]} />
-      <SeoHubShell title="NFL Power Rankings" description="A transparent power ranking: win percentage first, point differential second. Updated as games settle.">
+      <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("common.nfl"), href: "/nfl" }, { label: t("pr.breadcrumb") }]} />
+      <SeoHubShell title={t("pr.title")} description={t("pr.description")}>
         <div className="space-y-2">
           {ranked.map((s, i) => (
             <Link key={s.id} href={`/nfl/teams/${s.team.slug}`} className="card card-hover flex items-center justify-between !p-3">

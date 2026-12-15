@@ -9,6 +9,12 @@ type Page = { path: string; changefreq: SitemapEntry["changefreq"]; priority: nu
 const HUBS: Page[] = [
   { path: "/nfl", changefreq: "hourly", priority: 0.7 },
   { path: "/nfl/teams", changefreq: "weekly", priority: 0.6 },
+  { path: "/nfl/news", changefreq: "hourly", priority: 0.6 },
+  { path: "/nfl/injuries", changefreq: "hourly", priority: 0.6 },
+  { path: "/nfl/players", changefreq: "daily", priority: 0.5 },
+  { path: "/nfl/power-rankings", changefreq: "daily", priority: 0.6 },
+  { path: "/nfl/stats", changefreq: "daily", priority: 0.6 },
+  { path: "/nfl/odds", changefreq: "hourly", priority: 0.7 },
   { path: "/super-bowl", changefreq: "daily", priority: 0.7 },
   { path: "/super-bowl/odds", changefreq: "hourly", priority: 0.6 },
   { path: "/super-bowl/squares", changefreq: "weekly", priority: 0.6 },
