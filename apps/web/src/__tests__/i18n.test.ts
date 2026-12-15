@@ -23,6 +23,9 @@ describe("i18n routing", () => {
     expect(isLocalizedPath("/nfl/week/7")).toBe(true);
     expect(isLocalizedPath("/nfl/week/7/predictions")).toBe(false);
     expect(isLocalizedPath("/")).toBe(true);
+    expect(isLocalizedPath("/games")).toBe(true);
+    expect(isLocalizedPath("/games/clx9abc123")).toBe(true);
+    expect(isLocalizedPath("/nfl/players/patrick-mahomes")).toBe(true);
     expect(isLocalizedPath("/nfl/odds")).toBe(true);
     expect(isLocalizedPath("/nfl/odds-calculator")).toBe(false);
     expect(isLocalizedPath("/nfl/players")).toBe(true);
@@ -30,7 +33,6 @@ describe("i18n routing", () => {
     expect(isLocalizedPath("/super-bowl/squares")).toBe(true);
     expect(isLocalizedPath("/super-bowl/odds")).toBe(true);
     expect(isLocalizedPath("/super-bowl/prop-bets")).toBe(false);
-    expect(isLocalizedPath("/nfl/players/patrick-mahomes")).toBe(false);
     expect(isLocalizedPath("/blog/some-post")).toBe(false);
     expect(isLocalizedPath("/nfl/schedule?type=pre&week=2")).toBe(true);
   });

@@ -34,7 +34,7 @@ describe("September 26 SEO cycle regressions", () => {
   it("gives the canonical game center one visible matchup heading", () => {
     const page = readFileSync(new URL("../app/games/[gameId]/page.tsx", import.meta.url), "utf8");
     expect(page.match(/<h1\b/g)).toHaveLength(1);
-    expect(page).toMatch(/<h1[^>]*>\s*\{game\.awayTeam\.name\} vs \{game\.homeTeam\.name\}\s*<\/h1>/);
+    expect(page).toMatch(/<h1[^>]*>\s*\{t\("gm\.pageTitle", \{ away: game\.awayTeam\.name, home: game\.homeTeam\.name \}\)\}\s*<\/h1>/);
   });
   it("renders normalized canonical metadata for week and predictions owners", async () => {
     const params = Promise.resolve({ week: "04" });

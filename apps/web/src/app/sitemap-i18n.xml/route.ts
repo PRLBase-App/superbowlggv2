@@ -8,6 +8,7 @@ type Page = { path: string; changefreq: SitemapEntry["changefreq"]; priority: nu
 
 const HUBS: Page[] = [
   { path: "/", changefreq: "hourly", priority: 1 },
+  { path: "/games", changefreq: "hourly", priority: 0.8 },
   { path: "/nfl", changefreq: "hourly", priority: 0.7 },
   { path: "/nfl/teams", changefreq: "weekly", priority: 0.6 },
   { path: "/nfl/news", changefreq: "hourly", priority: 0.6 },
