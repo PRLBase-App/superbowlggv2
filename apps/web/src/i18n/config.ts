@@ -20,6 +20,7 @@ export function isLocale(value: unknown): value is Locale {
  * redirects to English, so untranslated pages never appear twice.
  */
 const LOCALIZED_ROUTES: RegExp[] = [
+  /^\/$/,
   /^\/nfl$/,
   /^\/nfl\/teams$/,
   /^\/nfl\/teams\/[a-z0-9-]+\/schedule$/,
