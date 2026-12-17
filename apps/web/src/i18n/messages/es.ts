@@ -293,7 +293,7 @@ export const es: Messages = {
   "playoffs.metaTitleSuffix": ": siembra 1–7 y chances",
   "playoffs.metaDescription": "Panorama de playoffs NFL {year} actualizado {day}: siembra proyectada 1–7 de la AFC y la NFC, carrera por los comodines, desempates y chances.{leaders}",
   "playoffs.metaLeaders": " {afc} y {nfc} lideran la carrera.",
-  "playoffs.title": "Panorama de playoffs NFL {year}",
+  "playoffs.title": "Panorama y siembra de playoffs NFL {year}",
   "playoffs.description": "Líderes de división de la AFC y la NFC, aspirantes a comodín, chances simuladas de playoffs y notas sobre desempates.",
   "playoffs.linkPredictor": "Simulador de playoffs",
   "playoffs.linkEliminated": "Clasificados y eliminados",
@@ -1754,4 +1754,7 @@ export const es: Messages = {
   "pp.analysis": "Análisis de partidos",
   "pp.footnote": "Un guion significa que un valor no está disponible o que un agregado incluye observaciones faltantes. Un cero medido aparece como 0. Los registros de partidos no demuestran una cobertura completa de la temporada.",
   "pp.sources": "Fuentes de datos y correcciones",
+  "standings.titleCurrent": "Posiciones de la NFL {year} por división: AFC y NFC",
+  "scores.titleCurrent": "Resultados de la NFL {year}: en vivo y finales",
+  "sbHub.h1": "Super Bowl LXI (2027): fecha, estadio, cuotas e historia",
 };

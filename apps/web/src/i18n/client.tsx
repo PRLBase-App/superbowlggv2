@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_TAG, isLocale, isLocalizedPath, localizePath, splitLocalePath, type Locale } from "./config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_TAG, LOCALE_TIME_ZONE, isLocale, isLocalizedPath, localizePath, splitLocalePath, type Locale } from "./config";
 import type { MessageKey } from "./messages";
 import { format, type Vars } from "./format";
 
@@ -19,6 +19,7 @@ export function useI18n() {
   return useMemo(() => ({
     locale,
     tag: LOCALE_TAG[locale],
+    timeZone: LOCALE_TIME_ZONE[locale],
     t: (key: MessageKey, vars?: Vars) => format(messages[key] ?? key, vars),
     href: (path: string) => localizePath(path, locale),
   }), [locale, messages]);

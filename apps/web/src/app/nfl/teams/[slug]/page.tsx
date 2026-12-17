@@ -62,7 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const isFranchise = team.conference === "AFC" || team.conference === "NFC";
 
   // Keep Team + Standings + Record + Year + W-L + Playoff Odds within 60 chars across all 32 teams.
-  const head = t("team.metaTitle", { short, year, record: snapshot.record ?? "" });
+  // French searches use the full name ("équipe miami dolphins"), so the French title leads with it.
+  const head = t("team.metaTitle", { short: locale === "fr" ? team.name : short, year, record: snapshot.record ?? "" });
   const title = snapshot.record
     ? odds != null
       ? [head, t("team.metaOdds", { odds }), place]

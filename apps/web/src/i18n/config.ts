@@ -6,6 +6,12 @@ export const LOCALE_COOKIE = "sbgg.lang";
 
 /** BCP 47 tags for Intl formatting. Spanish targets US Hispanics and Latin America, Portuguese targets Brazil. */
 export const LOCALE_TAG: Record<Locale, string> = { en: "en-US", es: "es-US", pt: "pt-BR", fr: "fr-FR", de: "de-DE" };
+
+/**
+ * Time zone for kickoffs and dates per edition. English and Spanish (US Hispanic + Mexico audience) keep US Eastern,
+ * the NFL's reference zone; Brazil, France and Germany read their own local time.
+ */
+export const LOCALE_TIME_ZONE: Record<Locale, string> = { en: "America/New_York", es: "America/New_York", pt: "America/Sao_Paulo", fr: "Europe/Paris", de: "Europe/Berlin" };
 /** hreflang / <html lang> values: language-wide so Portugal, Spain, Canada, Austria and Switzerland match too. */
 export const HREFLANG: Record<Locale, string> = { en: "en", es: "es", pt: "pt", fr: "fr", de: "de" };
 export const LOCALE_NAME: Record<Locale, string> = { en: "English", es: "Español", pt: "Português", fr: "Français", de: "Deutsch" };

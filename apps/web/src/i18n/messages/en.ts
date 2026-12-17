@@ -173,8 +173,8 @@ export const en = {
   "hubs.draftOrder.hint": "Projected first round & tiebreaks",
 
   // ── Standings ──
-  "standings.metaTitle": "NFL Standings {year} ({day}): AFC, NFC",
-  "standings.metaTitleSuffix": " & Playoff Odds",
+  "standings.metaTitle": "NFL Standings {year} by Division ({day})",
+  "standings.metaTitleSuffix": ": AFC, NFC & Playoff Odds",
   "standings.metaDescription": "Updated {day}{leaders}. All 8 NFL divisions with W-L records, games back, streaks & live playoff odds.",
   "standings.metaLeaders": ": {leaders} lead the AFC and NFC",
   "standings.and": " and ",
@@ -300,10 +300,10 @@ export const en = {
 
   // ── Playoff picture ──
   "playoffs.metaTitle": "{year} NFL Playoff Picture ({day})",
-  "playoffs.metaTitleSuffix": ": Seeds 1–7 & Odds",
+  "playoffs.metaTitleSuffix": ": Seeding 1–7 & Odds",
   "playoffs.metaDescription": "Live {year} NFL playoff picture updated {day}: projected AFC & NFC seeds 1–7, wildcard race, tiebreakers and playoff odds.{leaders}",
   "playoffs.metaLeaders": " {afc} & {nfc} lead the race.",
-  "playoffs.title": "{year} NFL Playoff Picture",
+  "playoffs.title": "{year} NFL Playoff Picture and Seeding",
   "playoffs.description": "Current-season AFC and NFC division leaders, wildcard contenders, simulated playoff chances and tiebreaker notes.",
   "playoffs.linkPredictor": "Playoff predictor",
   "playoffs.linkEliminated": "Clinched & eliminated",
@@ -1772,6 +1772,9 @@ export const en = {
   "pp.analysis": "Game analysis",
   "pp.footnote": "A dash means a value is unavailable or an aggregate includes missing observations. A measured zero appears as 0. Game records do not prove complete season coverage.",
   "pp.sources": "Data sources and corrections",
+  "standings.titleCurrent": "NFL Standings {year} by Division: AFC & NFC",
+  "scores.titleCurrent": "NFL Scores {year}: Live and Final Results",
+  "sbHub.h1": "Super Bowl LXI (2027): Date, Stadium, Odds and History",
 } as const;
 
 export type MessageKey = keyof typeof en;

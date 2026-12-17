@@ -69,7 +69,7 @@ export default async function SuperBowlHubPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)) }} />
       <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("sb.superBowl") }]} />
       <SeoHubShell
-        title={t("sb.superBowl")}
+        title={t("sbHub.h1")}
         description={t("sbHub.description")}
         links={[
           { href: "/super-bowl/predictions", label: t("sb.link.predictions") },

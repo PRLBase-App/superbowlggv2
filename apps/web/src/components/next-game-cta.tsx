@@ -11,9 +11,9 @@ import { Spoiler } from "@/components/spoiler";
 
 const ET = "America/New_York";
 
-function kickoff(iso: string, tag = "en-US"): string {
+function kickoff(iso: string, tag = "en-US", timeZone = ET): string {
   const date = new Date(iso);
-  return `${date.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone: ET })} · ${date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone: ET })} ET`;
+  return `${date.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone })} · ${date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" })}`;
 }
 
 /**
@@ -29,7 +29,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
     select: { id: true },
   });
   if (!next) return null;
-  const [user, [game], markets, { t, tag }] = await Promise.all([getSessionUser(), getSlateGames({ gameIds: [next.id], now }), marketsFor([next.id], now), getI18n()]);
+  const [user, [game], markets, { t, tag, timeZone }] = await Promise.all([getSessionUser(), getSlateGames({ gameIds: [next.id], now }), marketsFor([next.id], now), getI18n()]);
   if (!game) return null;
   const market = markets.get(game.id);
   const live = game.status === "LIVE";
@@ -40,7 +40,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
       <section className="card mb-6 overflow-hidden !p-0" aria-label={title}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-surface2 px-4 py-2.5">
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-brand-primary">{live ? <Radio className="h-4 w-4 text-brand-danger" /> : null}{title}</p>
-          <p className="text-xs font-semibold text-brand-muted">{live ? <>{game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : kickoff(game.scheduledAt, tag)}</p>
+          <p className="text-xs font-semibold text-brand-muted">{live ? <>{game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore} – ${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : kickoff(game.scheduledAt, tag, timeZone)}</p>
         </div>
         <div className="grid gap-4 p-4 md:grid-cols-[1fr_auto] md:items-center">
           <div className="min-w-0 space-y-2">
@@ -60,7 +60,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
       </section>
       {sticky ? (
         <StickyGameBar gameId={game.id} live={live} hasMarket={Boolean(market)} market={market ? live ? <Spoiler id={game.id}>{`${market.team} ${market.cents}¢`}</Spoiler> : `${market.team} ${market.cents}¢` : null}
-          label={live ? <>{t("keygames.live")} {game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore}–${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt, tag).split(" · ")[1]}`} />
+          label={live ? <>{t("keygames.live")} {game.away.abbreviation} <Spoiler id={game.id}>{`${game.awayScore}–${game.homeScore}`}</Spoiler> {game.home.abbreviation}</> : `${game.away.abbreviation} @ ${game.home.abbreviation} · ${kickoff(game.scheduledAt, tag, timeZone).split(" · ")[1]}`} />
       ) : null}
     </>
   );
@@ -68,7 +68,7 @@ export async function NextGameCta({ teamId, sticky = false, heading }: { teamId:
 
 /** Strip of the most relevant open games (live first) for league-wide pages such as standings and scores. */
 export async function KeyGamesStrip({ title: titleProp, limit = 3 }: { title?: string; limit?: number }) {
-  const { t, tag } = await getI18n();
+  const { t, tag, timeZone } = await getI18n();
   const title = titleProp ?? t("keygames.title");
   const now = new Date();
   const [liveIds, nextIds] = await Promise.all([
@@ -89,7 +89,7 @@ export async function KeyGamesStrip({ title: titleProp, limit = 3 }: { title?: s
           const market = markets.get(game.id);
           return (
             <article key={game.id} className="card min-w-0 space-y-3 !p-4">
-              <div className="flex items-center justify-between text-xs"><span className="font-semibold text-brand-muted">{game.status === "LIVE" ? t("keygames.live") : kickoff(game.scheduledAt, tag)}</span>{market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary">{market.team} {market.cents}¢</Link> : null}</div>
+              <div className="flex items-center justify-between text-xs"><span className="font-semibold text-brand-muted">{game.status === "LIVE" ? t("keygames.live") : kickoff(game.scheduledAt, tag, timeZone)}</span>{market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary">{market.team} {market.cents}¢</Link> : null}</div>
               <Link href={`/games/${game.id}`} className="block truncate text-sm font-semibold text-brand-text hover:text-brand-primary">{t("keygames.matchup", { away: game.away.name, home: game.home.name })}</Link>
               <QuickPick game={game} authenticated={Boolean(user)} compact />
             </article>

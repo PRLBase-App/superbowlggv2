@@ -11,11 +11,11 @@ import { useI18n } from "@/i18n/client";
 
 const ET = "America/New_York";
 
-function kickoffLabel(iso: string, tag: string): string {
+function kickoffLabel(iso: string, tag: string, timeZone: string = ET): string {
   const date = new Date(iso);
-  const day = date.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone: ET });
-  const time = date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone: ET });
-  return `${day} · ${time} ET`;
+  const day = date.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric", timeZone });
+  const time = date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" });
+  return `${day} · ${time}`;
 }
 
 export function SlateCard({ game, authenticated, onChange, compact = false, market }: {
@@ -25,13 +25,13 @@ export function SlateCard({ game, authenticated, onChange, compact = false, mark
   compact?: boolean;
   market?: TickerMarket | null;
 }) {
-  const { t, tag } = useI18n();
+  const { t, tag, timeZone } = useI18n();
   const live = game.status === "LIVE";
   const final = game.status === "FINAL";
   return (
     <article className="card flex min-w-0 flex-col gap-3 !p-4">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-brand-muted">{game.seasonType === "POST" ? t("ui.slate.playoffs") : t("ui.slate.week", { week: game.week })} · {kickoffLabel(game.scheduledAt, tag)}</span>
+        <span className="font-semibold text-brand-muted">{game.seasonType === "POST" ? t("ui.slate.playoffs") : t("ui.slate.week", { week: game.week })} · {kickoffLabel(game.scheduledAt, tag, timeZone)}</span>
         <span className="flex items-center gap-1.5">
           {market ? <Link href={`/games/${game.id}#markets`} className="rounded-md bg-brand-primary/10 px-1.5 py-0.5 font-bold text-brand-primary hover:bg-brand-primary/20" title={t("ui.slate.priceTitle", { provider: market.provider === "DFLOW" ? "Kalshi via dFlow" : "Polymarket" })}>{live || final ? <Spoiler id={game.id}>{market.team} {market.cents}¢</Spoiler> : <>{market.team} {market.cents}¢{market.change ? (market.change > 0 ? " ▲" : " ▼") : ""}</>}</Link> : null}
           {live ? <span className="rounded-full bg-brand-danger/15 px-2 py-0.5 font-bold text-brand-danger">{t("ui.slate.live")}</span> : final ? <span className="rounded-full bg-brand-muted/15 px-2 py-0.5 font-bold text-brand-muted">{t("ui.slate.final")}</span> : null}

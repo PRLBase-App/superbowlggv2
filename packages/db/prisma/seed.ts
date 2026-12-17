@@ -97,9 +97,10 @@ async function main() {
   const now = new Date();
   for (const article of editorialSeedArticles) {
     const { sourceLinks, publishedAt, ...content } = article;
-    const existing = await prisma.article.findUnique({ where: { slug: article.slug }, select: { publishedAt: true } });
-    // Live articles are never rewritten by a deploy. Scheduled ones (publishedAt in the future) keep their copy in sync until they go live.
-    if (existing && !(existing.publishedAt && existing.publishedAt > now)) continue;
+    const existing = await prisma.article.findUnique({ where: { slug: article.slug }, select: { publishedAt: true, status: true } });
+    // Live articles are never rewritten by a deploy. Scheduled ones (publishedAt in the future) keep their copy in sync until they go live,
+    // unless an editor withdrew them (status no longer PUBLISHED): a deploy must not republish a pulled article.
+    if (existing && (existing.status !== "PUBLISHED" || !(existing.publishedAt && existing.publishedAt > now))) continue;
     const data = {
       ...content,
       sourceLinks: sourceLinks as Prisma.InputJsonValue,

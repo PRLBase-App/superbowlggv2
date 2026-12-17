@@ -92,4 +92,18 @@ export async function getNextMeeting(a: MatchupTeam, b: MatchupTeam, now = new D
   });
 }
 
+/** The pair's most recent finished game within `days` (search interest peaks on game day and the days after). */
+export async function getRecentMeeting(a: MatchupTeam, b: MatchupTeam, now = new Date(), days = 7) {
+  return prisma.game.findFirst({
+    where: { OR: [{ awayTeamId: a.id, homeTeamId: b.id }, { awayTeamId: b.id, homeTeamId: a.id }], status: "FINAL", scheduledAt: { gte: new Date(now.getTime() - days * 86_400_000), lte: now } },
+    orderBy: { scheduledAt: "desc" },
+    select: { id: true, scheduledAt: true, homeTeamId: true, homeScore: true, awayScore: true },
+  });
+}
+
+/** True when a game is close enough to today that searchers want that game, not the series history. */
+export function isGameWeek(date: Date | null | undefined, now = new Date(), days = 7): boolean {
+  return Boolean(date && Math.abs(date.getTime() - now.getTime()) <= days * 86_400_000);
+}
+
 export const GAME_TYPE_LABEL: Record<string, string> = { REG: "Regular season", WC: "Wild Card", DIV: "Divisional round", CON: "Conference championship", SB: "Super Bowl" };

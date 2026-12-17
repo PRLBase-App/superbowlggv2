@@ -6,8 +6,9 @@ import Link from "@/components/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, SeoHubShell } from "@/components/seo-shell";
 import { SlateCard } from "@/components/slate";
+import { Spoiler } from "@/components/spoiler";
 import { faqJsonLd, recordText } from "@/lib/answers";
-import { GAME_TYPE_LABEL, getMatchupSummary, getMatchupTeams, getNextMeeting, matchupSlug, resolveMatchup, type MatchupTeam } from "@/lib/matchups";
+import { GAME_TYPE_LABEL, getMatchupSummary, getMatchupTeams, getNextMeeting, getRecentMeeting, isGameWeek, matchupSlug, resolveMatchup, type MatchupTeam } from "@/lib/matchups";
 import { getSlateGames } from "@/lib/prediction-data";
 import { marketsFor } from "@/lib/ticker";
 import { getSessionUser } from "@/lib/session";
@@ -20,13 +21,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const matchup = await resolveMatchup(slug);
   if (!matchup) return { title: "Matchup not found" };
   const { a, b } = matchup;
-  const [summary, next] = await Promise.all([getMatchupSummary(a, b), getNextMeeting(a, b)]);
+  const [summary, next, recent] = await Promise.all([getMatchupSummary(a, b), getNextMeeting(a, b), getRecentMeeting(a, b)]);
   const leader = summary.aWins === summary.bWins ? null : summary.aWins > summary.bWins ? a : b;
   const series = leader ? `${leader.shortName} lead ${Math.max(summary.aWins, summary.bWins)}-${Math.min(summary.aWins, summary.bWins)}${summary.ties ? `-${summary.ties}` : ""}` : `series tied ${summary.aWins}-${summary.bWins}`;
   const nextText = next ? `, next game ${next.scheduledAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ET })}` : "";
   const year = currentNflSeasonYear();
   const hi = Math.max(summary.aWins, summary.bWins);
   const lo = Math.min(summary.aWins, summary.bWins);
+  const shortDate = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ET });
+  // Game week: searchers want this game (score, kickoff, TV), so the title leads with it; the series stays as context.
+  if (recent && (!next || !isGameWeek(next.scheduledAt))) {
+    const aScore = recent.homeTeamId === a.id ? recent.homeScore : recent.awayScore;
+    const bScore = recent.homeTeamId === a.id ? recent.awayScore : recent.homeScore;
+    return buildPageMetadata({
+      title: [`${a.shortName} vs ${b.shortName} (${shortDate(recent.scheduledAt)})`, `: Final Score ${aScore ?? ""}-${bScore ?? ""}`, " & Head-to-Head"],
+      description: `${a.name} vs ${b.name} final score from ${dateText(recent.scheduledAt)}: ${a.shortName} ${aScore ?? "–"}, ${b.shortName} ${bScore ?? "–"}. Box score, plus the head-to-head series since 1999 (${series}).`,
+      canonical: `/nfl/matchups/${matchup.canonical}`,
+    });
+  }
+  if (next && isGameWeek(next.scheduledAt)) {
+    return buildPageMetadata({
+      title: [`${a.shortName} vs ${b.shortName} (${shortDate(next.scheduledAt)})`, ": Time, TV, Odds", " & Head-to-Head"],
+      description: `${a.name} vs ${b.name} on ${next.scheduledAt.toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: ET })} ET${next.broadcast ? ` on ${next.broadcast}` : ""}: odds, free pick and the head-to-head series since 1999 (${series}).`,
+      canonical: `/nfl/matchups/${matchup.canonical}`,
+    });
+  }
   return buildPageMetadata({
     title: [
       `${a.shortName} vs ${b.shortName}`,
@@ -51,7 +70,7 @@ export default async function MatchupPage({ params }: { params: Promise<{ slug: 
   if (!matchup) notFound();
   if (matchup.canonical !== slug.toLowerCase()) permanentRedirect(`/nfl/matchups/${matchup.canonical}`);
   const { a, b } = matchup;
-  const [summary, next, teams, user] = await Promise.all([getMatchupSummary(a, b), getNextMeeting(a, b), getMatchupTeams(), getSessionUser()]);
+  const [summary, next, recent, teams, user] = await Promise.all([getMatchupSummary(a, b), getNextMeeting(a, b), getRecentMeeting(a, b), getMatchupTeams(), getSessionUser()]);
   const [nextGame] = next ? await getSlateGames({ gameIds: [next.id] }) : [];
   const market = next ? (await marketsFor([next.id], new Date())).get(next.id) ?? null : null;
   const nameOf = (id: string | null) => (id === a.id ? a.name : id === b.id ? b.name : "Neither team");
@@ -75,6 +94,17 @@ export default async function MatchupPage({ params }: { params: Promise<{ slug: 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL", href: "/nfl" }, { label: "Matchups", href: "/nfl/matchups" }, { label: `${a.shortName} vs ${b.shortName}` }]} />
       <SeoHubShell title={`${a.shortName} vs ${b.shortName}`} description={`Head-to-head history since 1999, last meeting${next ? ", next game, odds and a free pick" : ""}.`} links={[{ href: `/nfl/teams/${a.slug}`, label: a.name }, { href: `/nfl/teams/${b.slug}`, label: b.name }, { href: "/nfl/matchups", label: "All rivalries" }]}>
+        {recent ? (() => {
+          const aScore = recent.homeTeamId === a.id ? recent.homeScore : recent.awayScore;
+          const bScore = recent.homeTeamId === a.id ? recent.awayScore : recent.homeScore;
+          return (
+            <section className="card mb-6 border-brand-primary/40" aria-labelledby="latest-result">
+              <h2 id="latest-result" className="text-xs font-bold uppercase tracking-wide text-brand-primary">Latest result · {dateText(recent.scheduledAt)}</h2>
+              <p className="mt-2 font-display text-2xl font-bold text-brand-text"><Spoiler id={recent.id}>{`${a.shortName} ${aScore ?? "–"}, ${b.shortName} ${bScore ?? "–"}`}</Spoiler></p>
+              <Link href={`/games/${recent.id}`} className="mt-2 inline-block text-sm font-semibold text-brand-primary hover:underline">Box score, stats and recap →</Link>
+            </section>
+          );
+        })() : null}
         <p className="card mb-6 text-[15px] leading-7 text-brand-text" data-answer>{answer}</p>
         {nextGame ? <div className="mb-6"><h2 className="mb-3 font-display text-xl font-semibold text-brand-text">Next meeting</h2><SlateCard game={nextGame} authenticated={Boolean(user)} market={market} /></div> : null}
         <section className="mb-6 grid gap-3 sm:grid-cols-4">

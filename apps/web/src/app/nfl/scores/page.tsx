@@ -115,7 +115,7 @@ export default async function NflScoresPage() {
       <Breadcrumbs items={[{ label: t("common.home"), href: "/" }, { label: t("common.nfl"), href: "/nfl" }, { label: t("common.scores") }]} />
       {scoresSchema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scoresSchema).replace(/</g, "\\u003c") }} /> : null}
       {faq.length ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)).replace(/</g, "\\u003c") }} /> : null}
-      <SeoHubShell title={t("scores.title", { label })} description={historical ? t("scores.historicalShell") : t("scores.description")} links={[{ href: "/nfl/tv-schedule", label: t("scores.linkTv") }, { href: "/nfl/standings", label: t("scores.linkStandings") }, { href: "/widgets?widget=live-scores", label: t("scores.linkEmbed") }]}>
+      <SeoHubShell title={historical || !season ? t("scores.title", { label }) : t("scores.titleCurrent", { year: season.year })} description={historical ? t("scores.historicalShell") : t("scores.description")} links={[{ href: "/nfl/tv-schedule", label: t("scores.linkTv") }, { href: "/nfl/standings", label: t("scores.linkStandings") }, { href: "/widgets?widget=live-scores", label: t("scores.linkEmbed") }]}>
         <p className="spoiler-only mb-4 w-full rounded-xl bg-brand-gold/10 px-4 py-2 text-sm text-brand-text ring-1 ring-brand-gold/40">{t("ui.spoiler.tapHint")}</p>
         {liveGames.length ? (
           <section className="mb-8 space-y-3">
