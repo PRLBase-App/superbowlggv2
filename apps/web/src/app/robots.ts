@@ -20,6 +20,11 @@ export default function robots(): MetadataRoute.Robots {
         crawlDelay: 5,
       },
       {
+        // ByteDance's crawler ignores crawl budgets and feeds no answer engine our audience uses.
+        userAgent: "Bytespider",
+        disallow: "/",
+      },
+      {
         userAgent: "*",
         allow: "/",
         disallow: ["/api/", "/admin/", "/auth/", "/wallet", "/settings", "/notifications", "/referrals", "/go/"],
