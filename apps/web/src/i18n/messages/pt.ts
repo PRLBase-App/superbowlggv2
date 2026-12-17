@@ -1757,4 +1757,6 @@ export const pt: Messages = {
   "standings.titleCurrent": "Classificação da NFL {year} por divisão: AFC e NFC",
   "scores.titleCurrent": "Placares da NFL {year}: ao vivo e finais",
   "sbHub.h1": "Super Bowl LXI (2027): data, estádio, odds e história",
+  "footer.link.cfb": "Futebol universitário",
+  "footer.link.orphans": "Times órfãos de dinastia",
 };

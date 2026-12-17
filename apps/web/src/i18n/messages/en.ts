@@ -1775,6 +1775,8 @@ export const en = {
   "standings.titleCurrent": "NFL Standings {year} by Division: AFC & NFC",
   "scores.titleCurrent": "NFL Scores {year}: Live and Final Results",
   "sbHub.h1": "Super Bowl LXI (2027): Date, Stadium, Odds and History",
+  "footer.link.cfb": "College football",
+  "footer.link.orphans": "Dynasty orphan teams",
 } as const;
 
 export type MessageKey = keyof typeof en;

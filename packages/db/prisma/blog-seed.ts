@@ -3,6 +3,7 @@ import { expansionSeedArticlesV2 } from "./blog-seed-expansion-2";
 import { dailySeedArticlesPart1 } from "./blog-seed-daily-2026-12-part1";
 import { dailySeedArticlesPart2 } from "./blog-seed-daily-2026-12-part2";
 import { dailySeedArticlesPart3 } from "./blog-seed-daily-2026-12-part3";
+import { featureSeedArticles } from "./blog-seed-features-2026-12";
 
 export interface EditorialSeedArticle {
   slug: string;
@@ -1512,4 +1513,8 @@ Use both prior games and the upcoming fixture in the calculation. Label whether 
   },
   ...expansionSeedArticles,
   ...expansionSeedArticlesV2,
+  ...dailySeedArticlesPart1,
+  ...dailySeedArticlesPart2,
+  ...dailySeedArticlesPart3,
+  ...featureSeedArticles,
 ];
