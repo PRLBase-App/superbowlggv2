@@ -1,14 +1,18 @@
 import { Prisma, prisma } from "@sbgg/db";
 
 export {
+  articleFaq,
   articleHeadings,
+  articleKeyTakeaways,
+  articlePlainText,
   articleReadingMinutes,
   articleSources,
   articleWordCount,
   safeJsonLd,
   slugify,
+  stripKeyTakeaways,
 } from "@/lib/article-utils";
-export type { ArticleSource } from "@/lib/article-utils";
+export type { ArticleFaqItem, ArticleSource } from "@/lib/article-utils";
 
 export const articleWithAuthor = Prisma.validator<Prisma.ArticleDefaultArgs>()({
   include: { author: true },

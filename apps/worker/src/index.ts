@@ -10,6 +10,7 @@ import { syncMarketQuotes } from "./market-quotes";
 import { marketDiscoveryFailure, syncNflMarketMappings } from "./market-mappings";
 import { reconcileTradingOrders } from "./trading-reconciliation";
 import { pingChangedUrls } from "./indexnow-ping";
+import { postNewArticlesToChannel } from "./article-telegram";
 import { syncFuturesMarkets } from "./futures-markets";
 import { startEspnLiveFeed, syncEspnGameDetails, syncEspnScoreboard } from "./espn-live";
 import { syncHistoricalGames } from "./historical-games";
@@ -195,6 +196,8 @@ async function runDue(): Promise<JobResult[]> {
   }
   try { await pingChangedUrls(); }
   catch { console.warn("[indexnow] change detection unavailable"); }
+  try { await postNewArticlesToChannel(); }
+  catch (error) { console.warn("[article-telegram] channel post unavailable", error instanceof Error ? error.message : error); }
   try { await reconcileTradingOrders(); }
   catch { console.warn("[trading] reconciliation unavailable; unresolved orders remain blocked"); }
   if (Date.now() - lastMarketMappingRefresh >= 10 * MINUTE) {
@@ -350,6 +353,7 @@ const commands: Record<string, () => Promise<JobResult | JobResult[]>> = {
   history: async () => syncHistoricalGames(),
   "playoff-field": async () => syncPlayoffField(),
   "pool-reminders": async () => ({ processed: (await sendPoolReminders()).sent }),
+  "article-telegram": async () => ({ processed: (await postNewArticlesToChannel()).sent }),
   squares: async () => ({ processed: (await resolveSuperBowlBoards()) + (await autoDrawSquares()) }),
   watchability: async () => rateFinishedGames({ sinceDays: 400, backfill: true }),
   alerts: async () => ({ processed: (await detectGameAlerts()) + (await detectSeasonAlerts()), metadata: await dispatchAlerts() }),

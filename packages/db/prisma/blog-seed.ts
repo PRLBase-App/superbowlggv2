@@ -1,5 +1,8 @@
 import { expansionSeedArticles } from "./blog-seed-expansion";
 import { expansionSeedArticlesV2 } from "./blog-seed-expansion-2";
+import { dailySeedArticlesPart1 } from "./blog-seed-daily-2026-12-part1";
+import { dailySeedArticlesPart2 } from "./blog-seed-daily-2026-12-part2";
+import { dailySeedArticlesPart3 } from "./blog-seed-daily-2026-12-part3";
 
 export interface EditorialSeedArticle {
   slug: string;

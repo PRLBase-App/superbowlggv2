@@ -94,19 +94,20 @@ async function main() {
     create: editorialAuthor,
   });
 
+  const now = new Date();
   for (const article of editorialSeedArticles) {
     const { sourceLinks, publishedAt, ...content } = article;
-    await prisma.article.upsert({
-      where: { slug: article.slug },
-      update: {},
-      create: {
-        ...content,
-        sourceLinks: sourceLinks as Prisma.InputJsonValue,
-        publishedAt: publishedAt ? new Date(publishedAt) : new Date(),
-        status: "PUBLISHED",
-        authorId: articleAuthor.id,
-      },
-    });
+    const existing = await prisma.article.findUnique({ where: { slug: article.slug }, select: { publishedAt: true } });
+    // Live articles are never rewritten by a deploy. Scheduled ones (publishedAt in the future) keep their copy in sync until they go live.
+    if (existing && !(existing.publishedAt && existing.publishedAt > now)) continue;
+    const data = {
+      ...content,
+      sourceLinks: sourceLinks as Prisma.InputJsonValue,
+      publishedAt: publishedAt ? new Date(publishedAt) : now,
+      status: "PUBLISHED" as const,
+      authorId: articleAuthor.id,
+    };
+    await prisma.article.upsert({ where: { slug: article.slug }, update: data, create: data });
   }
 }
 

@@ -7,7 +7,7 @@ import { ArticleCard } from "@/components/article-card";
 import { ArticleContent } from "@/components/article-content";
 import { Breadcrumbs } from "@/components/seo-shell";
 import { Badge } from "@/components/ui";
-import { articleHeadings, articleReadingMinutes, articleSources, articleWordCount, getPublishedArticle, getRelatedArticles, safeJsonLd } from "@/lib/articles";
+import { articleFaq, articleHeadings, articleKeyTakeaways, articleReadingMinutes, articleSources, articleWordCount, getPublishedArticle, getRelatedArticles, safeJsonLd, stripKeyTakeaways } from "@/lib/articles";
 import { prisma } from "@sbgg/db";
 import { ExternalMarkets } from "@/components/external-markets";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
@@ -49,7 +49,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     prisma.articleGame.findMany({ where: { articleId: article.id }, include: { game: { include: { homeTeam: true, awayTeam: true } } } }),
   ]);
   const sources = articleSources(article.sourceLinks);
-  const headings = articleHeadings(article.body);
+  const cleanBody = stripKeyTakeaways(article.body.replace(/\s*\[\[E:[A-Za-z0-9_.:-]+\]\]/g, ""));
+  const takeaways = articleKeyTakeaways(article.body);
+  const faq = articleFaq(article.body);
+  const headings = articleHeadings(cleanBody);
   const published = article.publishedAt ?? article.createdAt;
   const canonical = `https://superbowl.gg/blog/${article.slug}`;
   const authorType = article.author.type === "PERSON" ? "Person" : "Organization";
@@ -81,12 +84,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       { "@type": "ListItem", position: 3, name: article.title, item: canonical },
     ],
   };
+  const faqJsonLd = faq.length
+    ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) }
+    : null;
   const oddsEducation = /odds|spread|moneyline|market/i.test(`${article.category} ${article.title}`);
 
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      {faqJsonLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }} /> : null}
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "NFL Analysis", href: "/blog" }, { label: article.category }]} />
 
       <article>
@@ -113,7 +120,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         <div className="mx-auto mt-8 grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,760px)_270px] lg:items-start">
           <div className="min-w-0 rounded-[24px] border border-brand-border bg-brand-surface px-5 py-7 shadow-sm sm:px-9 sm:py-10">
-            <ArticleContent body={article.body.replace(/\s*\[\[E:[A-Za-z0-9_.:-]+\]\]/g, "")} />
+            {takeaways.length ? (
+              <aside aria-labelledby="key-takeaways" className="mb-8 rounded-2xl border border-brand-primary/30 bg-brand-primary/5 p-5">
+                <h2 id="key-takeaways" className="font-display text-lg font-bold text-brand-text">Key takeaways</h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-brand-text">{takeaways.map((item) => <li key={item}>{item}</li>)}</ul>
+              </aside>
+            ) : null}
+            <ArticleContent body={cleanBody} />
 
             {oddsEducation ? (
               <aside className="mt-10 rounded-2xl border border-brand-warning/30 bg-brand-warning/10 p-5 text-sm leading-6 text-brand-text">
