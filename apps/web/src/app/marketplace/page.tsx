@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { getMarketplaceOffers, getAffiliateOffers } from "@/lib/data";
+import { getVisibleOffersForUser } from "@/lib/plus/offers";
 import { getSessionUser } from "@/lib/session";
 import { Badge, SectionTitle, EmptyState } from "@/components/ui";
 import { prisma } from "@sbgg/db";
@@ -14,12 +14,16 @@ export const metadata: Metadata = {
 export const revalidate = 60;
 
 export default async function MarketplacePage() {
-  const [offers, affiliateOffers, user] = await Promise.all([getMarketplaceOffers(), getAffiliateOffers(), getSessionUser()]);
-  const redemptions = user ? await prisma.marketplaceRedemption.findMany({
-    where: { userId: user.id },
-    include: { offer: true },
-    orderBy: { createdAt: "desc" },
-  }) : [];
+  const user = await getSessionUser();
+  const [visibleOffers, redemptions] = await Promise.all([
+    getVisibleOffersForUser(user?.id),
+    user ? prisma.marketplaceRedemption.findMany({
+      where: { userId: user.id },
+      include: { offer: true },
+      orderBy: { createdAt: "desc" },
+    }) : Promise.resolve([]),
+  ]);
+  const { plus, offers, affiliateOffers } = visibleOffers;
 
   return (
     <div className="space-y-8">
@@ -50,7 +54,9 @@ export default async function MarketplacePage() {
         </section>
       ) : null}
 
-      {offers.length === 0 && affiliateOffers.length === 0 ? (
+      {plus ? (
+        <EmptyState title="Offers are hidden with SBGG+" body="SBGG+ removes marketplace and sponsored offers. Your redemption history remains available above." />
+      ) : offers.length === 0 && affiliateOffers.length === 0 ? (
         <EmptyState title="No offers right now" body="New offers land here regularly." />
       ) : null}
 

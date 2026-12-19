@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { AnalyticsLoader } from "@/components/analytics-loader";
 import "./globals.css";
 import { SiteHeader } from "@/components/header";
+import { MobilePlusBanner } from "@/components/mobile-plus-banner";
 import { SiteFooter } from "@/components/footer";
 import { PendingPicksPublisher } from "@/components/pending-picks-publisher";
 import { THEME_BOOT_SCRIPT } from "@/components/theme-toggle";
@@ -13,6 +14,7 @@ import { getSessionUser } from "@/lib/session";
 import { getPlusStatus } from "@/lib/plus/membership";
 import { plusSalesOpen } from "@/lib/plus/availability";
 import { PlusProvider } from "@/components/plus-context";
+import { isPlusBannerDismissed } from "@/lib/plus/banner-dismissal";
 import { brand, env } from "@sbgg/core";
 import { HREFLANG, LOCALE_COOKIE, isLocalizedPath } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -101,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await getSessionUser();
   const plus = (await getPlusStatus(user?.id)).active;
   const plusOpen = plusSalesOpen();
+  const plusBannerDismissed = isPlusBannerDismissed(requestHeaders.get("cookie"));
   const spoilerFree = plus && Boolean(user?.spoilerFree);
   const googleAnalyticsId = env().GOOGLE_ANALYTICS_ID;
   // Translated pages get their canonical and hreflang from page metadata.
@@ -140,6 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale} messages={clientMessages(locale)}>
           <PlusProvider active={plus} open={plusOpen}>
           <SiteHeader user={user} plus={plus} plusOpen={plusOpen} />
+          <MobilePlusBanner signedIn={Boolean(user)} initialDismissed={plusBannerDismissed} />
           <main className="mx-auto min-h-[60vh] max-w-[1440px] px-4 py-6 pb-24 sm:px-6 md:pb-6">{children}</main>
           <SiteFooter />
           <PendingPicksPublisher authenticated={Boolean(user)} />

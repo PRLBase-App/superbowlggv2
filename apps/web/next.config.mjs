@@ -23,6 +23,10 @@ const nextConfig = {
   transpilePackages: ["@sbgg/core", "@sbgg/db", "@sbgg/sports", "@sbgg/odds", "@sbgg/gamification", "@sbgg/affiliate", "@sbgg/seo", "@sbgg/auth"],
   poweredByHeader: false,
   webpack(config, { isServer }) {
+    // Solana's buffer-layout dependency otherwise bundles bigint-buffer's native
+    // bindings() loader into Next's SSR chunks, where the .node file cannot be found.
+    // Its official browser build is the same pure-JS implementation on every layer.
+    config.resolve.alias = { ...config.resolve.alias, "bigint-buffer$": "bigint-buffer/dist/browser.js" };
     if (isServer) config.plugins.push(new PrismaPlugin());
     return config;
   },

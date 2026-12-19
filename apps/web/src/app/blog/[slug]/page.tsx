@@ -13,6 +13,7 @@ import { ExternalMarkets } from "@/components/external-markets";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { matchupSlug } from "@/lib/matchups";
 import { buildPageMetadata } from "@/lib/seo-titles";
+import { absoluteSiteUrl, buildSportsEventJsonLd } from "@/lib/event-schema";
 
 export const revalidate = 300;
 
@@ -46,7 +47,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!article) notFound();
   const [related, games] = await Promise.all([
     getRelatedArticles(article),
-    prisma.articleGame.findMany({ where: { articleId: article.id }, include: { game: { include: { homeTeam: true, awayTeam: true } } } }),
+    prisma.articleGame.findMany({ where: { articleId: article.id }, include: { game: { include: { homeTeam: true, awayTeam: true, league: true } } } }),
   ]);
   const sources = articleSources(article.sourceLinks);
   const cleanBody = stripKeyTakeaways(article.body.replace(/\s*\[\[E:[A-Za-z0-9_.:-]+\]\]/g, ""));
@@ -56,6 +57,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const published = article.publishedAt ?? article.createdAt;
   const canonical = `https://superbowl.gg/blog/${article.slug}`;
   const authorType = article.author.type === "PERSON" ? "Person" : "Organization";
+  const aboutGames = games.map(({ game }) => buildSportsEventJsonLd({
+    name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
+    url: absoluteSiteUrl(`/games/${game.id}`),
+    startDate: game.scheduledAt,
+    status: game.status,
+    venue: game.venue,
+    homeTeam: { name: game.homeTeam.name, url: absoluteSiteUrl(`/nfl/teams/${game.homeTeam.slug}`) },
+    awayTeam: { name: game.awayTeam.name, url: absoluteSiteUrl(`/nfl/teams/${game.awayTeam.slug}`) },
+    image: absoluteSiteUrl(`/games/${game.id}/opengraph-image`),
+    league: game.league,
+    week: game.week,
+    seasonType: game.seasonType,
+  })).filter((event): event is Record<string, unknown> => event !== null);
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -73,7 +87,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     publisher: { "@type": "Organization", name: "Superbowl.gg", url: "https://superbowl.gg", logo: { "@type": "ImageObject", url: "https://superbowl.gg/android-chrome-512x512.png" } },
     image: article.heroImageUrl || "https://superbowl.gg/opengraph-image",
     citation: sources.map((source) => source.url),
-    about: games.map(({ game }) => ({ "@type": "SportsEvent", name: `${game.awayTeam.name} at ${game.homeTeam.name}`, url: `https://superbowl.gg/games/${game.id}`, startDate: game.scheduledAt.toISOString() })),
+    about: aboutGames,
   };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",

@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const day = easternDay(new Date(), locale);
   return buildPageMetadata({
     // "NFL Standings" stays first: this URL ranks across Bing/Yahoo/DuckDuckGo and Google.
-    title: [t("standings.metaTitle", { year: season.year, day }), t("standings.metaTitleSuffix")],
+    title: t("standings.metaTitle", { year: season.year }),
     description: t("standings.metaDescription", { day, leaders: leaders.length ? t("standings.metaLeaders", { leaders: leaders.join(t("standings.and")) }) : "" }),
     canonical: "/nfl/standings",
     locale,

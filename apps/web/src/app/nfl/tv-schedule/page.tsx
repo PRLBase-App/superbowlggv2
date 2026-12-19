@@ -13,6 +13,7 @@ import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 import { getI18n } from "@/i18n/server";
 import type { I18n } from "@/i18n/translate";
+import { absoluteSiteUrl, buildWebPageItemListJsonLd } from "@/lib/event-schema";
 
 function weekName(slate: { seasonType: string; week: number } | null, { t }: Pick<I18n, "t">): string {
   if (!slate) return t("tv.thisWeek");
@@ -41,7 +42,7 @@ export const revalidate = 300;
 
 export default async function TvSchedulePage() {
   const i18n = await getI18n();
-  const { t } = i18n;
+  const { t, href } = i18n;
   const slate = await getCurrentSlateWeek();
   const name = weekName(slate, i18n);
   const games = slate ? await getSlateGames({ seasonType: slate.seasonType, week: slate.week }) : [];
@@ -68,21 +69,13 @@ export default async function TvSchedulePage() {
       days: [...byDay.entries()].map(([day, rows]) => `${day}: ${rows.map((game) => `${game.away.abbreviation} ${t("common.at")} ${game.home.abbreviation}${channel.get(game.id) ? ` (${channel.get(game.id)}, ${time(game.scheduledAt)} ${et})` : ""}`).join(", ")}`).join(". "),
     })
     : null;
-  const tvSchema = games.length ? {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: t("tv.listName", { week: name }),
-    itemListElement: games.map((game, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "SportsEvent",
-        name: `${game.away.name} at ${game.home.name}`,
-        url: `https://superbowl.gg/games/${game.id}`,
-        startDate: game.scheduledAt,
-      },
+  const tvSchema = games.length ? buildWebPageItemListJsonLd(
+    t("tv.listName", { week: name }),
+    games.map((game) => ({
+      name: `${game.away.name} at ${game.home.name}`,
+      url: absoluteSiteUrl(href(`/games/${game.id}`)),
     })),
-  } : null;
+  ) : null;
 
   return (
     <>

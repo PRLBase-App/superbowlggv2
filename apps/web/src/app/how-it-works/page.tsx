@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "How it works",
-  description: "How Superbowl.gg works: predict, earn, redeem.",
+  title: "How NFL Pick'em Works: Free Picks & Scoring",
+  description: "Learn how free NFL picks, scoring, XP, coins and rewards work on Superbowl.gg.",
   alternates: { canonical: "/how-it-works" },
 };
 

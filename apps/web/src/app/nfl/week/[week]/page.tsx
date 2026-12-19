@@ -9,6 +9,7 @@ import { Badge, TeamBadge, EmptyState } from "@/components/ui";
 import { getGames, getSeason } from "@/lib/data";
 import { Spoiler } from "@/components/spoiler";
 import { getI18n } from "@/i18n/server";
+import { absoluteSiteUrl, buildWebPageItemListJsonLd } from "@/lib/event-schema";
 
 export async function generateMetadata({ params }: { params: Promise<{ week: string }> }): Promise<Metadata> {
   const { week: rawWeek } = await params;
@@ -34,7 +35,13 @@ export default async function NflWeekPage({ params }: { params: Promise<{ week: 
   const [games, season, { t, kickoff, status, href }] = await Promise.all([getGames({ week: weekNum, limit: 40 }), getSeason(), getI18n()]);
   if (week !== String(weekNum)) permanentRedirect(href("/nfl/week/" + weekNum));
 
-  const weekSchema = { "@context": "https://schema.org", "@type": "ItemList", name: t("weekPage.title", { week: weekNum }), itemListElement: games.map((g, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "SportsEvent", name: `${g.awayTeam.name} at ${g.homeTeam.name}`, startDate: g.scheduledAt.toISOString() } })) };
+  const weekSchema = buildWebPageItemListJsonLd(
+    t("weekPage.title", { week: weekNum }),
+    games.map((game) => ({
+      name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
+      url: absoluteSiteUrl(href(`/games/${game.id}`)),
+    })),
+  );
 
   return (
     <>

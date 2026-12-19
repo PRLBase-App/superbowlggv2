@@ -7,7 +7,8 @@ import { SlateCard } from "@/components/slate";
 import { marketsFor } from "@/lib/ticker";
 import { SuperBowlFavorites } from "@/components/futures-markets";
 import { FieldPattern } from "@/components/field-art";
-import { getAffiliateOffers, getGames, getLeaderboard, getMarketplaceOffers, getNews, getPredictionFeed, getSeason, getStandings, getTeams } from "@/lib/data";
+import { getGames, getLeaderboard, getNews, getPredictionFeed, getSeason, getStandings, getTeams } from "@/lib/data";
+import { getVisibleOffersForUser } from "@/lib/plus/offers";
 import { Badge, Card, EmptyState, SectionTitle, TeamBadge } from "@/components/ui";
 import { pickOddsLabel, selectionLabel } from "@/lib/prediction-label";
 import { NewsCard } from "@/components/news-card";
@@ -38,21 +39,21 @@ export default async function HomePage() {
   const FAQ = ([1, 2, 3, 4] as const).map((n) => ({ question: t(`home.faq${n}Q`), answer: t(`home.faq${n}A`) }));
   const currentYear = currentNflSeasonYear();
   const [user, slate, nextOpenIds] = await Promise.all([getSessionUser(), getCurrentSlateWeek(), getNextOpenGameIds(3)]);
-  const [slateGames, nextOpenGames, games, liveGames, trending, leaderboard, offers, affiliateOffers, standings, season, teams, news, editorial] = await Promise.all([
+  const [slateGames, nextOpenGames, games, liveGames, trending, leaderboard, standings, season, teams, news, editorial, visibleOffers] = await Promise.all([
     slate ? getSlateGames({ seasonType: slate.seasonType, week: slate.week, userId: user?.id }) : Promise.resolve([]),
     nextOpenIds.length ? getSlateGames({ gameIds: nextOpenIds, userId: user?.id }) : Promise.resolve([]),
     getGames({ status: "SCHEDULED", limit: 8 }),
     getGames({ status: "LIVE", limit: 4 }),
     getPredictionFeed({ filter: "trending", limit: 6 }),
     getLeaderboard("allTime", 5),
-    getMarketplaceOffers(),
-    getAffiliateOffers(),
     getStandings(),
     getSeason(),
     getTeams(),
     getNews(5),
     getPublishedArticles({ limit: 3 }),
+    getVisibleOffersForUser(user?.id),
   ]);
+  const { offers, affiliateOffers } = visibleOffers;
 
   const today = new Date().toDateString();
   const todayGames = games.filter((game) => game.scheduledAt.toDateString() === today);

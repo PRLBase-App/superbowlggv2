@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const year = (data?.season ?? new Date().getFullYear()) + 1;
   const top = data?.picks.slice(0, 3) ?? [];
   return buildPageMetadata({
-    title: [t("draft.metaTitle", { year, week: data?.week ? t("eliminated.metaWeek", { week: data.week }) : "" }), t("draft.metaTitleSuffix", { count: top.length || 3 })],
+    title: [t("draft.metaTitle", { year }), t("draft.metaTitleSuffix", { count: top.length || 3 })],
     description: top.length
       ? t("draft.metaDescription", { year, top: top.map((p) => `${p.pick}. ${p.team.shortName} (${p.team.wins}-${p.team.losses}${p.team.ties ? `-${p.team.ties}` : ""})`).join(", "), day: easternDay(data!.computedAt, locale) })
       : t("draft.metaFallback", { year }),

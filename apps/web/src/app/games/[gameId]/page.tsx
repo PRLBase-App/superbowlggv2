@@ -25,6 +25,7 @@ import { Spoiler, SpoilerBlock, WatchRating } from "@/components/spoiler";
 import { getSpoilerFree, hasResult, watchLabelKey } from "@/lib/spoiler";
 import { getI18n } from "@/i18n/server";
 import type { I18n } from "@/i18n/translate";
+import { absoluteSiteUrl, buildSportsEventJsonLd } from "@/lib/event-schema";
 
 export async function generateMetadata({ params }: { params: Promise<{ gameId: string }> }): Promise<Metadata> {
   const { gameId } = await params;
@@ -71,14 +72,6 @@ function normalizedName(value: string): string {
   return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
 }
 
-function schemaEventStatus(status: string): string {
-  if (status === "LIVE") return "https://schema.org/EventInProgress";
-  if (status === "FINAL") return "https://schema.org/EventCompleted";
-  if (status === "CANCELLED") return "https://schema.org/EventCancelled";
-  if (status === "POSTPONED" || status === "SUSPENDED") return "https://schema.org/EventPostponed";
-  return "https://schema.org/EventScheduled";
-}
-
 export default async function GameCenterPage({ params }: { params: Promise<{ gameId: string }> }) {
   const { gameId } = await params;
   const [game, full, user, injuries, predictionOptions, linkedArticles] = await Promise.all([
@@ -93,27 +86,38 @@ export default async function GameCenterPage({ params }: { params: Promise<{ gam
   const spreads = markets.find((m) => m.key === "spreads");
   const totals = markets.find((m) => m.key === "totals");
 
-  const locationName = game.venue || game.homeTeam.stadium;
-  const meta = {
-    "@context": "https://schema.org",
-    "@type": "SportsEvent",
-    name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
-    startDate: game.scheduledAt.toISOString(),
-    ...(locationName ? { location: { "@type": "StadiumOrArena", name: locationName } } : {}),
-    homeTeam: { "@type": "SportsTeam", name: game.homeTeam.name },
-    awayTeam: { "@type": "SportsTeam", name: game.awayTeam.name },
-    eventStatus: schemaEventStatus(game.status),
-  };
-
   const [liveCenter, i18n] = await Promise.all([getLiveCenterState(game.id), getI18n()]);
-  const { t, kickoff, status: statusText, tag } = i18n;
+  const { t, kickoff, status: statusText, tag, href } = i18n;
   const weekTitle = gameWeekText(t, game.seasonType, game.week);
+  const meta = buildSportsEventJsonLd({
+    name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
+    url: absoluteSiteUrl(href(`/games/${game.id}`)),
+    startDate: game.scheduledAt,
+    status: game.status,
+    venue: game.venue,
+    homeTeam: { name: game.homeTeam.name, url: absoluteSiteUrl(href(`/nfl/teams/${game.homeTeam.slug}`)) },
+    awayTeam: { name: game.awayTeam.name, url: absoluteSiteUrl(href(`/nfl/teams/${game.awayTeam.slug}`)) },
+    description: hasResult(game.status)
+      ? t("gm.descFinal", { away: game.awayTeam.name, home: game.homeTeam.name, week: weekTitle, awayScore: game.awayScore, homeScore: game.homeScore })
+      : t("gm.descScheduled", {
+        away: game.awayTeam.name,
+        home: game.homeTeam.name,
+        week: weekTitle,
+        kickoff: kickoff(game.scheduledAt),
+        tv: game.broadcast ? t("gm.descTv", { tv: game.broadcast }) : "",
+        market: "",
+      }),
+    image: absoluteSiteUrl(`/games/${game.id}/opengraph-image`),
+    league: game.league,
+    week: game.week,
+    seasonType: game.seasonType,
+  });
   const awayShort = game.awayTeam.shortName;
   const homeShort = game.homeTeam.shortName;
   const confidenceText = (value: string) => (value === "LOW" || value === "MEDIUM" || value === "HIGH" ? t(`pred.conf.${value}`) : value);
   return (
     <div className="space-y-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta) }} />
+      {meta ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(meta).replace(/</g, "\\u003c") }} /> : null}
       <Breadcrumbs items={[
         { label: t("common.home"), href: "/" },
         { label: t("common.nfl"), href: "/nfl" },

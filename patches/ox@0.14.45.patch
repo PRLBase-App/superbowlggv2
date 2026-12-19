@@ -1,0 +1,11 @@
+diff --git a/_esm/tempo/internal/virtualMasterPool.js b/_esm/tempo/internal/virtualMasterPool.js
+--- a/_esm/tempo/internal/virtualMasterPool.js
++++ b/_esm/tempo/internal/virtualMasterPool.js
+@@ -26,6 +26,6 @@
+ export async function resolveNode() {
+     const id = 'node:worker_threads';
+-    const { Worker } = await import(id);
++    const { Worker } = await import(/* webpackIgnore: true */ id);
+     const { wasmBase64 } = await import('./mine.wasm.js');
+     const workerSource = getNodeWorkerSource();
+     return {

@@ -9,6 +9,7 @@ import { SUPER_BOWLS, superBowlChampionships, superBowlRoman } from "@/lib/super
 import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { getI18n } from "@/i18n/server";
+import { absoluteSiteUrl, buildSportsEventJsonLd } from "@/lib/event-schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getI18n();
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 3600;
 
 export default async function SuperBowlHubPage() {
-  const { t, tag, date: formatDate } = await getI18n();
+  const { t, tag, date: formatDate, href } = await getI18n();
   const latest = SUPER_BOWLS[SUPER_BOWLS.length - 1]!;
   const champs = superBowlChampionships();
 
@@ -48,19 +49,22 @@ export default async function SuperBowlHubPage() {
     ...(previous.winner !== "TBD" ? [{ question: t("sbHub.faqLastQ"), answer: t("sbHub.faqLastA", { winner: previous.winner, loser: previous.loser, score: previous.score, last: lastName, year: previous.year, mvp: previous.mvp }) }] : []),
     ...(leader ? [{ question: t("sbHub.faqMostQ"), answer: t(tied.length > 1 ? "sbHub.faqMostTiedA" : "sbHub.faqMostA", { teams, count: leader.count }) }] : []),
   ];
+  const eventSchema = buildSportsEventJsonLd({
+    name,
+    url: absoluteSiteUrl(href("/super-bowl")),
+    startDate: latest.scheduledDate ?? "",
+    status: "SCHEDULED",
+    venue: latest.venue,
+    description: `${name}: the National Football League championship game.`,
+    image: absoluteSiteUrl(`/super-bowl/opengraph-image?v=${latest.number}`),
+    organizer: { name: "National Football League", url: "https://www.nfl.com/" },
+    sport: "American football",
+  });
   const hubSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "Super Bowl Hub",
-    about: {
-      "@type": "SportsEvent",
-      name,
-      ...(latest.scheduledDate ? { startDate: latest.scheduledDate } : {}),
-      eventStatus: "https://schema.org/EventScheduled",
-      sport: "American football",
-      location: { "@type": "StadiumOrArena", name: latest.venue, address: latest.city },
-      organizer: { "@type": "SportsOrganization", name: "National Football League" },
-    },
+    ...(eventSchema ? { about: eventSchema } : {}),
   };
 
   return (

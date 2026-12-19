@@ -3,7 +3,7 @@ import { cache } from "react";
 import { bracketResults, isCompleteField, parseBracketScoring, rankBrackets, type BracketPicks, type BracketResults, type BracketRound, type BracketScoring, type FieldSeed } from "@sbgg/core";
 import { prisma } from "@sbgg/db";
 
-/** Free organizers: one pool of up to 10 members. SBGG+: effectively unlimited. */
+/** Free organizers: one pool of up to 10 members. SBGG+: up to 50 pools with 500 members each. */
 export const POOL_LIMITS = { free: { pools: 1, members: 10 }, plus: { pools: 50, members: 500 } } as const;
 export const poolLimits = (plus: boolean) => (plus ? POOL_LIMITS.plus : POOL_LIMITS.free);
 

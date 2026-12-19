@@ -17,6 +17,7 @@ import { PlusPromo } from "@/components/plus-promo";
 import { getI18n } from "@/i18n/server";
 import { Spoiler, SpoilerBlock, WatchRating } from "@/components/spoiler";
 import { watchLabelKey } from "@/lib/spoiler";
+import { absoluteSiteUrl, buildWebPageItemListJsonLd } from "@/lib/event-schema";
 
 /** Latest completed week (regular season or playoffs) for the current season. */
 async function latestFinalWeek() {
@@ -54,7 +55,7 @@ export const revalidate = 30;
 
 export default async function NflScoresPage() {
   const i18n = await getI18n();
-  const { t, locale } = i18n;
+  const { t, locale, href } = i18n;
   const en = locale === "en";
   const latest = await latestFinalWeek();
   const [finalGames, liveGames, upcoming, season] = await Promise.all([
@@ -93,22 +94,13 @@ export default async function NflScoresPage() {
     ...(liveGames.length ? [{ question: t("scores.faqLiveQ"), answer: liveGames.map((g) => `${g.awayTeam.shortName} ${g.awayScore}, ${g.homeTeam.shortName} ${g.homeScore}`).join("; ") + "." }] : []),
   ] : [];
   const scoreListGames = [...liveGames, ...latestWeekGames.slice(0, 8), ...upcoming.slice(0, 6)];
-  const scoresSchema = scoreListGames.length ? {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: `NFL Scores ${weekName || label}`,
-    itemListElement: scoreListGames.map((g, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "SportsEvent",
-        name: `${g.awayTeam.name} at ${g.homeTeam.name}`,
-        url: `https://superbowl.gg/games/${g.id}`,
-        startDate: g.scheduledAt.toISOString(),
-        eventStatus: g.status === "LIVE" ? "https://schema.org/EventInProgress" : g.status === "FINAL" ? "https://schema.org/EventCompleted" : "https://schema.org/EventScheduled",
-      },
+  const scoresSchema = scoreListGames.length ? buildWebPageItemListJsonLd(
+    `NFL Scores ${weekName || label}`,
+    scoreListGames.map((game) => ({
+      name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
+      url: absoluteSiteUrl(href(`/games/${game.id}`)),
     })),
-  } : null;
+  ) : null;
 
   return (
     <>

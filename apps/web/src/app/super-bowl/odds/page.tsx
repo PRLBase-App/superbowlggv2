@@ -6,7 +6,7 @@ import { SuperBowlFavorites } from "@/components/futures-markets";
 import { RegionPartnerOffers } from "@/components/trade-actions";
 import { faqJsonLd } from "@/lib/answers";
 import { SUPER_BOWLS } from "@/lib/super-bowl-data";
-import { buildPageMetadata, easternDay } from "@/lib/seo-titles";
+import { buildPageMetadata } from "@/lib/seo-titles";
 import { RelatedNflHubs } from "@/components/related-nfl-hubs";
 import { prisma } from "@sbgg/db";
 import { getI18n } from "@/i18n/server";
@@ -14,7 +14,7 @@ import { getI18n } from "@/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getI18n();
   return buildPageMetadata({
-    title: [t("sbOdds.metaTitle", { day: easternDay(new Date(), locale) }), t("sbOdds.metaTitleSuffix")],
+    title: t("sbOdds.metaTitle"),
     description: t("sbOdds.metaDescription"),
     canonical: "/super-bowl/odds",
     locale,

@@ -9,6 +9,7 @@ import { ExternalMarkets } from "@/components/external-markets";
 import { getGames, getSeason } from "@/lib/data";
 import { isHistoricalNflSeason } from "@/lib/season";
 import { getI18n } from "@/i18n/server";
+import { absoluteSiteUrl, buildWebPageItemListJsonLd } from "@/lib/event-schema";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ type?: string }> }): Promise<Metadata> {
   const { t, locale } = await getI18n();
@@ -39,7 +40,7 @@ export const revalidate = 60;
 
 export default async function NflSchedulePage({ searchParams }: { searchParams: Promise<{ week?: string; type?: string }> }) {
   const i18n = await getI18n();
-  const { t } = i18n;
+  const { t, href } = i18n;
   const sp = await searchParams;
   const season = await getSeason();
   const label = season ? t(isHistoricalNflSeason(season.year) ? "common.archiveLabel" : "common.seasonLabel", { year: season.year }) : "NFL";
@@ -76,16 +77,13 @@ export default async function NflSchedulePage({ searchParams }: { searchParams: 
 
   const games = await getGames({ week, seasonType: type === "pre" ? "PRE" : "REGULAR", limit: 40 });
 
-  const schedSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: type === "pre" ? t("schedule.listNamePre", { week }) : t("schedule.listName", { week }),
-    itemListElement: games.map((g, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      item: { "@type": "SportsEvent", name: `${g.awayTeam.name} at ${g.homeTeam.name}`, startDate: g.scheduledAt.toISOString() },
+  const schedSchema = buildWebPageItemListJsonLd(
+    type === "pre" ? t("schedule.listNamePre", { week }) : t("schedule.listName", { week }),
+    games.map((game) => ({
+      name: `${game.awayTeam.name} at ${game.homeTeam.name}`,
+      url: absoluteSiteUrl(href(`/games/${game.id}`)),
     })),
-  };
+  );
 
   return (
     <>
